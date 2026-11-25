@@ -80,7 +80,7 @@
         <li><strong>伺服器存什麼：</strong>每一局的題目、你每題選的選項與用時、分數、勝負，以及六科與混合各自的積分。這份對戰紀錄和你裝置上的作答紀錄分開存（對戰答過的題也會照一般作答記進你的裝置）。</li>
         <li><strong>影子對手：</strong>隨機配對打完的局，會被當成「影子」讓其他玩家挑戰：同一組題目、照你當時每題的選項與用時重播，對手看得到你的暱稱與頭像。被你封鎖的人配不到你的影子。</li>
         <li><strong>好友：</strong>加好友（用「暱稱 #短 ID」搜尋、好友連結或對戰結束畫面）要對方同意。好友看得到你的積分、場數與勝率，並列在好友榜；在「我的 › 設定 › 社群」關掉「分享戰績給好友」後，好友只看得到暱稱與頭像。沒有公開排行榜。</li>
-        <li><strong>邀請連結：</strong>好友連結 7 天內有效、熟人對戰邀請 10 分鐘內有效；拿到連結的人都能用，請只傳給認識的人。</li>
+        <li><strong>邀請連結：</strong>好友連結 7 天內有效、熟人對戰邀請 10 分鐘內有效，過期 7 天後從伺服器刪除；拿到連結的人都能用，請只傳給認識的人。</li>
         <li><strong>保存期間：</strong>對戰紀錄、積分、好友關係保留到你刪除帳號。App 裡只看得到你最近 50 局。</li>
       </ul>
     </section>
@@ -157,7 +157,7 @@
         <li><strong>檢舉房友：</strong>伺服器記下檢舉當下對方的暱稱、頭像、狀態簽名與房名；檢舉信附對方的「暱稱 #短 ID」、狀態簽名全文、房名與你的短 ID。</li>
         <li><strong>檢舉對手或好友：</strong>伺服器記下檢舉當下對方的暱稱與頭像，不另外寄信。</li>
         <li><strong>停權：</strong>違反<a href="../support/#comments">社群規範</a>的帳號會被停權，不能登入、對戰、留言或使用讀書室。被停權的人刪除帳號後，伺服器仍保留他 Apple／Google 識別碼的<strong>單向雜湊</strong>（無法還原，不含其他資料），只用來防止他重新註冊規避停權。</li>
-        <li>檢舉紀錄保留到處理完畢後、雙方任一方刪除帳號為止。</li>
+        <li>檢舉紀錄在處理完 180 天後刪除（留言的檢舉只刪你寫的說明，保留「有人檢舉過」的紀錄，讓被隱藏的留言維持隱藏）；任一方刪除帳號時也會一起刪除。</li>
       </ul>
     </section>
 
@@ -170,7 +170,7 @@
             <li>你的留言與回覆變成「此留言已刪除」（內文與暱稱清除），別人回覆你的串不會斷。</li>
             <li>你是房主的讀書室轉給最早加入的成員；沒有其他成員就解散。</li>
             <li>對手那一局保留一個沒有身份的席位（只有分數），無法連回你。</li>
-            <li>例外：被停權者識別碼的單向雜湊（第 12 節）；Apple 授權憑證在撤銷完成前加密保留（不含你的帳號 ID，最多重試約 7 天）。</li>
+            <li>例外：被停權者識別碼的單向雜湊（第 12 節）；Apple 授權憑證在撤銷完成前加密保留（不含你的帳號 ID；最多重試約 7 天，仍失敗再保留約 30 天後刪除）。</li>
           </ul>
           裝置上的作答紀錄不受影響。</li>
         <li><strong>逐則刪除留言：</strong>在留言的「⋯ › 刪除」；想一次刪除全部留言但保留帳號，請來信附上「暱稱 #短 ID」。</li>
@@ -283,7 +283,7 @@
         <li><strong>What the server stores:</strong> for each match, the questions, the option you chose and the time you took for each, your score and result, and your ratings for each of the six subjects and Mixed. This is kept separately from the study records on your device (questions answered in battles are also recorded on your device like any other answer).</li>
         <li><strong>Replay opponents:</strong> completed random matches may be used as a “replay” for other players to challenge: the same questions, replaying your choices and times, with your nickname and avatar shown. People you block are never matched with your replays.</li>
         <li><strong>Friends:</strong> adding a friend (by “nickname #ID”, a friend link, or the results screen) requires their consent. Friends see your rating, number of matches, and win rate, and you appear on their friends leaderboard; turn off “分享戰績給好友” (Share stats with friends) in “我的 (Me) › 設定 (Settings) › 社群 (Community)” and friends see only your nickname and avatar. There is no public leaderboard.</li>
-        <li><strong>Invite links:</strong> friend links are valid for 7 days and friendly-match invitations for 10 minutes. Anyone with the link can use it, so share it only with people you know.</li>
+        <li><strong>Invite links:</strong> friend links are valid for 7 days and friendly-match invitations for 10 minutes, and are deleted from the server 7 days after they expire. Anyone with the link can use it, so share it only with people you know.</li>
         <li><strong>How long it is kept:</strong> battle records, ratings, and friendships are kept until you delete your account. The app shows your most recent 50 matches.</li>
       </ul>
     </section>
@@ -360,7 +360,7 @@
         <li><strong>Reporting a room member:</strong> the server records their nickname, avatar, status line, and the room name at the time of the report; the email contains their “nickname #ID”, full status line, room name, and your short ID.</li>
         <li><strong>Reporting an opponent or friend:</strong> the server records their nickname and avatar at the time of the report; no email is sent.</li>
         <li><strong>Suspension:</strong> accounts that violate the <a href="../support/#comments-en">community guidelines</a> are suspended and cannot sign in, battle, post, or use study rooms. If a suspended user deletes their account, the server keeps a <strong>one-way hash</strong> of their Apple/Google identifier (irreversible, with no other data), used only to stop them from signing up again to evade the suspension.</li>
-        <li>Reports are kept after they are handled, until either party deletes their account.</li>
+        <li>Reports are deleted 180 days after they are handled (for comment reports only the note you wrote is deleted, keeping the record that the comment was reported so hidden comments stay hidden), or earlier when either party deletes their account.</li>
       </ul>
     </section>
 
@@ -373,7 +373,7 @@
             <li>your comments and replies become “此留言已刪除” (deleted comment) with their text and nickname removed, so other people’s replies stay in place;</li>
             <li>rooms you own pass to the earliest-joined member, or are disbanded if no one else is in them;</li>
             <li>your opponents’ matches keep a seat without any identity (score only) that cannot be traced back to you;</li>
-            <li>exceptions: the one-way hash for suspended users (section 12), and the encrypted Apple authorization credential until revocation succeeds (without your account ID; retried for about 7 days at most).</li>
+            <li>exceptions: the one-way hash for suspended users (section 12), and the encrypted Apple authorization credential until revocation succeeds (without your account ID; retried for about 7 days, then deleted about 30 days later if it still fails).</li>
           </ul>
           Study records on your device are not affected.</li>
         <li><strong>Deleting comments one by one:</strong> “⋯ › 刪除 (Delete)” on the comment. To delete all your comments but keep your account, email us with your “nickname #ID”.</li>
