@@ -4,143 +4,210 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>隱私政策｜我要成為物治王</title>
-<meta name="description" content="「我要成為物治王」iOS 與 Android App 的隱私政策：不收集作答紀錄；題目留言板公開哪些資料、讀書室的資料存在哪裡、Android 版的備份、如何刪除。">
+<meta name="description" content="「我要成為物治王」iOS 與 Android App 的隱私政策：刷題不用帳號、作答紀錄不上傳；登入後伺服器存哪些資料、匿名的選項統計、對戰、留言板、讀書室、如何刪除帳號。">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <main>
-  <!-- 內容改了要一起改「生效日期」，中英文兩段都要改 -->
+  <!-- 內容改了要一起改「生效日期」，中英文兩段都要改；這一版要等 1.2.0 上架當天才 push -->
   <p class="app">我要成為物治王</p>
   <h1>隱私政策</h1>
-  <p class="meta">生效日期：2026 年 11 月 8 日</p>
+  <p class="meta">生效日期：2026 年 11 月 25 日</p>
   <nav class="lang"><a href="#zh">中文</a><a href="#en">English</a></nav>
 
   <div id="zh">
     <section class="card summary">
-      <p><strong>「我要成為物治王」不收集你的作答紀錄，也不分享或販售任何資料。</strong>沒有帳號、沒有廣告，也沒有任何分析或追蹤工具。你的作答紀錄只存在你自己的裝置和你自己的 iCloud 帳號裡，開發者看不到。</p>
-      <p>唯一的例外是你<strong>主動在題目留言板發表</strong>的內容：留言和你取的暱稱會公開給所有使用者看（見<a href="#zh-board">第 3 節</a>）。不留言，就沒有任何關於你的內容會公開。</p>
-      <p>如果你使用<strong>讀書室</strong>，你的暱稱、頭像與狀態簽名只給同一間的房友看；房間資料存在房主的 iCloud，開發者讀不到（見<a href="#zh-room">第 4 節</a>）。按「許願詳解」只會送出題號與匿名 ID（見<a href="#zh-explain">第 5 節</a>）。</p>
-      <p><strong>Android 版</strong>沒有留言板、讀書室與許願詳解，App 不會送出任何作答紀錄或個人資料；作答紀錄只存在你的手機和你自己的 Google 帳號備份裡。第 1–9 節以 iPhone／iPad 版為準，Android 版不一樣的地方寫在<a href="#zh-android">第 10 節</a>。</p>
+      <p><strong>刷題、模擬考、錯題本不用帳號，你的作答紀錄不會上傳，也不分享或販售任何資料。</strong>沒有廣告，也沒有任何分析或追蹤工具。作答紀錄只存在你的裝置和你自己的 iCloud（Android 是你自己的 Google 備份），開發者看不到。</p>
+      <p>唯一的例外是<strong>匿名的選項統計</strong>：每題你第一次選的選項會匿名上傳，用來顯示「大家都選哪個」，不帶帳號或任何能認出你的資料，可以在設定關掉（見<a href="#zh-stats">第 4 節</a>）。</p>
+      <p><strong>對戰、好友、題目留言板、讀書室與許願詳解</strong>要用 Apple 或 Google 帳號登入。登入後，開發者的伺服器會存登入服務給的識別碼、你的暱稱與頭像、你發的內容和對戰紀錄，<strong>不存 email 或姓名</strong>（見<a href="#zh-account">第 3 節</a>）。不登入就不會有這些資料。</p>
+      <p>iPhone／iPad 版與 Android 版的功能相同，不一樣的地方寫在<a href="#zh-android">第 15 節</a>。你可以隨時在 App 裡刪除帳號（見<a href="#zh-delete">第 13 節</a>）。</p>
     </section>
 
     <section class="card">
-      <h2>1. 你的資料存在哪裡</h2>
+      <h2>1. 你的作答紀錄存在哪裡</h2>
       <ul>
         <li><strong>裝置上：</strong>作答紀錄、模擬考、錯題本、收藏、筆記與設定都存在你的裝置上。</li>
         <li><strong>iCloud 同步：</strong>如果你的裝置登入了 iCloud，這些資料會透過 Apple 的 iCloud（CloudKit 私人資料庫）同步到你自己的 iCloud 帳號，讓同一個 Apple 帳號的裝置看到相同紀錄。這份資料只有你能存取，開發者無法讀取。iCloud 的資料處理適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。</li>
         <li><strong>備份檔：</strong>App 會在「檔案」App 的「我的 iPhone › 物治王」資料夾自動備份；你也可以自選一個備份資料夾或手動匯出備份檔。這些檔案只存在你選的位置，由你自己管理。</li>
+        <li><strong>不上傳到開發者：</strong>登入帳號也不會把作答紀錄上傳到開發者的伺服器。例外只有兩個：第 4 節的匿名選項統計，以及對戰時的作答（第 5 節）。</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>2. 網路連線</h2>
-      <p>App 主動連上網路只有四種情況：</p>
+      <p>App 只在下面這些情況連上網路：</p>
       <ul>
-        <li><strong>題庫更新：</strong>向 GitHub 檢查與下載題庫更新（公開的題目檔案）。這個連線不會送出任何個人資料或作答紀錄；GitHub 和一般網站一樣可能記錄 IP 位址等連線資訊，適用 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隱私權聲明</a>。</li>
-        <li><strong>題目留言板：</strong>你打開某一題的留言時，透過 Apple 的 iCloud（CloudKit）讀取或送出留言（見第 3 節）。</li>
-        <li><strong>讀書室：</strong>你打開讀書室、改狀態或「敲一下」時，透過 Apple 的 iCloud（CloudKit）讀寫房間資料與傳送推播（見第 4 節）。</li>
-        <li><strong>許願詳解：</strong>你按「許願詳解」或取消時，透過 Apple 的 iCloud（CloudKit）寫入或刪除一筆紀錄（見第 5 節）。</li>
+        <li><strong>題庫更新：</strong>向 GitHub 檢查與下載題庫更新（公開的題目檔案），不送出任何個人資料或作答紀錄；GitHub 和一般網站一樣可能記錄 IP 位址等連線資訊，適用 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隱私權聲明</a>。</li>
+        <li><strong>開發者的伺服器：</strong>選項統計（第 4 節）、登入（第 3 節）、對戰與好友（第 5 節）、題目留言板（第 6 節）、讀書室（第 7 節）、許願詳解（第 8 節）連到開發者在 Cloudflare 上的伺服器（第 10 節）。</li>
+        <li><strong>登入服務：</strong>你按「用 Apple 登入」或「用 Google 登入」時，由 Apple 或 Google 處理登入。</li>
+        <li><strong>推播：</strong>讀書室的敲一下與對戰邀請透過 Apple（APNs）或 Google（Firebase 雲端通訊）送到你的裝置（第 9 節）。</li>
+        <li><strong>iCloud：</strong>作答紀錄同步（第 1 節）；認領搬家前的舊留言、處理搬家前的舊讀書室（第 6、7 節）。</li>
+        <li><strong>打賞：</strong>透過 App Store 完成購買（第 11 節）。</li>
       </ul>
-      <p>除了留言板、讀書室與許願詳解，不連網也能使用全部功能。</p>
+      <p>刷題、模擬考、錯題本、數據、搜尋、收藏筆記與題目詳解不連網也能使用。</p>
+    </section>
+
+    <section class="card" id="zh-account">
+      <h2>3. 帳號與登入</h2>
+      <p>帳號只用在對戰、好友、題目留言板、讀書室與許願詳解。不登入照樣能使用其他全部功能。</p>
+      <ul>
+        <li><strong>登入：</strong>用 Apple 或 Google 登入。伺服器只保存登入服務給的<strong>使用者識別碼</strong>（一串代表「同一個人」的代碼），<strong>不保存 email、姓名或電話</strong>。一個帳號可以同時綁 Apple 與 Google，方便換手機。</li>
+        <li><strong>公開的身份：</strong>系統給每個帳號一組 8 碼的短 ID，顯示成「暱稱 #短 ID」；暱稱自己取、頭像只能從 App 內建的圖案選（不能上傳照片）。請不要在暱稱裡寫真實姓名或聯絡方式。</li>
+        <li><strong>登入狀態：</strong>伺服器保存登入狀態的憑證（只存雜湊），有效 90 天，使用中會自動延長；登出就刪除這台裝置的憑證。</li>
+        <li><strong>Apple 授權：</strong>用 Apple 登入時，伺服器會加密保存 Apple 給的授權憑證，只用來在你刪除帳號時向 Apple 撤銷授權，撤銷完成就刪除。</li>
+        <li><strong>社群規範：</strong>你同意社群規範的時間存在帳號上。</li>
+        <li><strong>限流：</strong>為了防止濫用，伺服器會以 IP 位址與帳號計算短時間內的請求次數；IP 只以無法還原的雜湊值存在短期計數表裡，最長 2 天自動刪除，不和其他資料放在一起。伺服器不記錄請求內容或 IP 的日誌。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="zh-stats">
+      <h2>4. 選項統計</h2>
+      <p>答完題後，選項旁會顯示大家第一次作答時選各選項的比例（一題累計少於 30 人不顯示）。</p>
+      <ul>
+        <li><strong>上傳什麼：</strong>每一題你<strong>第一次</strong>作答選的選項（例如「113-1-NEURO-031 選 B」），以及題庫版本。沒選選項的不上傳；錯題重刷、重答不再上傳。</li>
+        <li><strong>不上傳什麼：</strong>不帶帳號、裝置 ID、作答時間、對錯或任何能認出你的資料。上傳不需要登入，登入了也不會帶上帳號。</li>
+        <li><strong>伺服器存什麼：</strong>只存「每題每個選項有幾個人選」的人數，不存單筆紀錄；題庫版本只用來檢查、不保存。</li>
+        <li><strong>第一次使用：</strong>更新後首頁會出一張說明卡，你按「好」之前不會上傳任何東西；按「好」時會把以前的作答補傳一次（每題最早那一次），按「不要分享」就不上傳。</li>
+        <li><strong>怎麼關：</strong>「我的 › 設定 › 社群 › 選項統計」關掉「匿名分享我的選項」就不再上傳，還沒送出的也會清掉。關掉「顯示大家的選擇」則不顯示比例、也不連網抓。</li>
+        <li><strong>無法撤回：</strong>已上傳的人數裡沒有任何識別資料，開發者也分不出哪一筆是你的，所以無法刪除或撤回。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="zh-battle">
+      <h2>5. 對戰與好友</h2>
+      <ul>
+        <li><strong>對戰時對手看得到：</strong>你的暱稱、頭像、短 ID，以及這個範圍的積分。對戰中沒有聊天或自由輸入的文字。</li>
+        <li><strong>伺服器存什麼：</strong>每一局的題目、你每題選的選項與用時、分數、勝負，以及六科與混合各自的積分。這份對戰紀錄和你裝置上的作答紀錄分開存（對戰答過的題也會照一般作答記進你的裝置）。</li>
+        <li><strong>影子對手：</strong>隨機配對打完的局，會被當成「影子」讓其他玩家挑戰：同一組題目、照你當時每題的選項與用時重播，對手看得到你的暱稱與頭像。被你封鎖的人配不到你的影子。</li>
+        <li><strong>好友：</strong>加好友（用「暱稱 #短 ID」搜尋、好友連結或對戰結束畫面）要對方同意。好友看得到你的積分、場數與勝率，並列在好友榜；在「我的 › 設定 › 社群」關掉「分享戰績給好友」後，好友只看得到暱稱與頭像。沒有公開排行榜。</li>
+        <li><strong>邀請連結：</strong>好友連結 7 天內有效、熟人對戰邀請 10 分鐘內有效；拿到連結的人都能用，請只傳給認識的人。</li>
+        <li><strong>保存期間：</strong>對戰紀錄、積分、好友關係保留到你刪除帳號。App 裡只看得到你最近 50 局。</li>
+      </ul>
     </section>
 
     <section class="card" id="zh-board">
-      <h2>3. 題目留言板</h2>
-      <p>每一題都有公開的留言板。只看留言不會送出你的任何資料；你留言、回覆、按「有幫助」或檢舉時，才會送出下列資料：</p>
+      <h2>6. 題目留言板</h2>
+      <p>每一題都有公開的留言板。看留言不用登入；留言、回覆、按「有幫助」、檢舉要登入。</p>
       <ul>
-        <li><strong>公開顯示的內容：</strong>留言與回覆的內文、你取的暱稱與頭像（頭像只能從 App 內建的圖案選，不能上傳照片），以及系統產生的 4 碼後綴（例如「小明 #4F2A」），所有使用者都看得到。回覆會標出你回的是誰（「@對方暱稱」）。請不要在留言或暱稱裡寫真實姓名、聯絡方式等個人資料。</li>
-        <li><strong>暱稱與頭像：</strong>你在 App 裡設定的暱稱與頭像平常只存在你自己的 iCloud。第一次留言時，會另存一份到公開資料庫，之後改名或換頭像就更新這一份，所以你以前的留言也會一起換。從沒留言就不會公開。</li>
-        <li><strong>匿名使用者 ID：</strong>Apple 的 CloudKit 會給每位使用者一個本 App 專用的匿名 ID，用來認出「同一個人」（標示自己的留言、刪除、封鎖、停權）。這個 ID 不含你的 Apple 帳號、姓名或 email，開發者也無法由它查出你是誰。留言、「有幫助」與檢舉都以這個 ID 記錄；App 不會顯示誰按了有幫助或檢舉了誰。</li>
+        <li><strong>公開顯示的內容：</strong>留言與回覆的內文、你的「暱稱 #短 ID」與頭像，所有使用者都看得到（不用登入也看得到）。回覆會標出你回的是誰（「@對方暱稱」）。改暱稱或頭像後，以前的留言也會一起換。請不要在留言裡寫真實姓名、聯絡方式等個人資料。</li>
         <li><strong>其他欄位：</strong>留言時間、題號、留言當時的題庫版本與正解（答案更正後用來標示「留言時正解為 B」）。</li>
-        <li><strong>存放位置：</strong>Apple 的 iCloud（CloudKit 公開資料庫），適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。開發者可以在 Apple 提供的管理後台看到這些資料，只用於處理檢舉與維護留言板秩序。</li>
-        <li><strong>保存期間：</strong>留言會保留到你自己刪除、開發者依<a href="../support/#comments">社群規範</a>移除，或留言板停止服務為止。</li>
-        <li><strong>檢舉：</strong>檢舉會記錄在 CloudKit；App 也會開啟郵件讓你寄出檢舉信，信裡附被檢舉留言的前 50 字、題號，以及你的暱稱後綴。</li>
-        <li><strong>封鎖名單與暱稱設定：</strong>你封鎖的使用者名單與暱稱設定存在你的裝置與你自己的 iCloud（私人資料庫），跟作答紀錄一樣只有你能存取。</li>
+        <li><strong>有幫助、檢舉、封鎖：</strong>以你的帳號記在伺服器；App 不會顯示誰按了有幫助或檢舉了誰。封鎖名單存在你的帳號上，和對戰的封鎖是同一份。</li>
+        <li><strong>登入時讀留言：</strong>App 會帶上你的登入狀態，讓伺服器標出你按過的有幫助、濾掉你封鎖的人；伺服器不記錄你讀了哪些留言。</li>
+        <li><strong>存放位置：</strong>開發者的伺服器（第 10 節）。開發者看得到這些資料，只用於顯示留言板、處理檢舉與維護秩序。</li>
+        <li><strong>保存期間：</strong>保留到你自己刪除、開發者依<a href="../support/#comments">社群規範</a>移除、你刪除帳號，或留言板停止服務為止。</li>
+        <li><strong>搬家前的舊留言：</strong>留言板以前存在 Apple 的 iCloud（CloudKit 公開資料庫），已全部搬到開發者的伺服器，作者先記成當時 CloudKit 給的匿名 ID、顯示舊的暱稱與 4 碼後綴。搬家前的資料另以唯讀方式留在 CloudKit，讓還沒更新的舊版 App 看得到，舊版全部淘汰後由開發者刪除；想提早刪除請來信。</li>
+        <li><strong>認領舊留言：</strong>你登入帳號後，如果裝置登入了 iCloud，App 會自動向伺服器證明你是哪些舊留言的作者：在 CloudKit 公開資料庫寫一筆暫時的證明（你的帳號 ID 與一次性代碼，其他使用者讀不到），伺服器用 Apple 提供的管道讀取後，只記下「這個 iCloud 身份對應到哪個帳號」，舊留言、有幫助、檢舉與許願就改歸到你的帳號；證明用完 App 會刪除。對應關係不公開。從沒留過言、或沒有登入 iCloud 就不會做。</li>
       </ul>
       <p>這些資料不用於廣告或追蹤，也不提供給任何第三方。</p>
     </section>
 
     <section class="card" id="zh-room">
-      <h2>4. 讀書室</h2>
-      <p>讀書室是幾個熟人共用的小房間（最多 8 人），只能用房主傳的邀請連結加入。房友看得到彼此的頭像、暱稱與狀態簽名，可以「敲一下」提醒對方刷題。讀書室<strong>不顯示任何讀書數據或上線狀態</strong>（題數、連續天數、是不是正在讀書都不會出現）。</p>
+      <h2>7. 讀書室</h2>
+      <p>讀書室是幾個熟人共用的小房間（最多 8 人），只能用邀請連結加入。房友看得到彼此的頭像、暱稱與狀態簽名，可以「敲一下」提醒對方刷題，或邀對方來一場對戰。讀書室<strong>不顯示任何讀書數據或上線狀態</strong>（題數、連續天數、是不是正在讀書都不會出現）。</p>
       <ul>
-        <li><strong>房友看得到的內容：</strong>你的暱稱、頭像、4 碼後綴（同留言板），以及你寫的狀態簽名（最多 30 字），還有房名。只有同一間的成員看得到，不會公開給其他使用者。請不要在狀態簽名或房名寫真實姓名、聯絡方式等個人資料。</li>
-        <li><strong>存放位置：</strong>房間資料（房名、每位成員的暱稱、頭像與狀態簽名）存在<strong>房主自己的 iCloud</strong>，透過 Apple 的 CloudKit 共享給成員，適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。<strong>開發者讀不到房間內容</strong>，也看不到誰在哪一間。</li>
-        <li><strong>邀請連結：</strong>拿到連結的人都能加入，請只傳給認識的人。房主可以隨時關閉邀請連結，已加入的人不受影響。</li>
-        <li><strong>敲一下：</strong>敲一下時，App 會在 CloudKit 公開資料庫寫一筆紀錄：寄件人與收件人用<strong>匿名金鑰</strong>表示（由房間專屬的密碼算出，只有房友算得出來，外人與開發者都查不出是誰敲了誰），另外帶寄件人的「暱稱 #後綴」與寄件人輸入的句子（最多 30 字），Apple 依這筆紀錄推播給收件人。寄件端 App 會在一天後刪除這筆紀錄。</li>
-        <li><strong>推播通知：</strong>要你允許通知才會收到敲一下。App 會在 CloudKit 存一個接收條件（你的匿名金鑰與房友的匿名金鑰），讓 Apple 把敲一下推播給你；在「我的 › 設定 › 讀書室」關掉「接收敲一下」就會刪除這個條件。</li>
-        <li><strong>靜音名單：</strong>你靜音的房友存在你的裝置與你自己的 iCloud（私人資料庫），跟作答紀錄一樣只有你能存取。</li>
-        <li><strong>檢舉：</strong>App 會開啟郵件讓你寄出檢舉信，信裡附被檢舉房友的「暱稱 #後綴」、狀態簽名全文、房名，以及你的暱稱後綴。</li>
-        <li><strong>停權：</strong>違反<a href="../support/#comments">社群規範</a>的使用者會被停止使用社群功能（留言板與讀書室一起）：不能建立、加入讀書室或敲一下，其他人也看不到他的狀態簽名。停權以第 3 節的匿名使用者 ID 記錄在 CloudKit 公開資料庫的設定裡。</li>
+        <li><strong>房友看得到的內容：</strong>你的「暱稱 #短 ID」、頭像、狀態簽名（最多 30 字）與房名。只有同一間的成員看得到。請不要在狀態簽名或房名寫真實姓名、聯絡方式等個人資料。</li>
+        <li><strong>存放位置：</strong>房名、成員與狀態簽名存在開發者的伺服器（第 10 節），開發者看得到，只用於讀書室運作與處理檢舉。伺服器不記錄你什麼時候打開讀書室或是否在線上。</li>
+        <li><strong>邀請連結：</strong>拿到連結的人都能加入，請只傳給認識的人。房主可以關閉邀請連結；房主移出成員時會換一條新連結，舊連結失效。</li>
+        <li><strong>敲一下：</strong>你輸入的句子（最多 30 字）連同你的「暱稱 #短 ID」由伺服器轉成推播送給對方（第 9 節），<strong>句子不寫進資料庫或日誌</strong>；伺服器只記「你下次什麼時候能再敲他」（1 小時後自動刪除）。</li>
+        <li><strong>靜音：</strong>你靜音的房友存在你的帳號上；被靜音的人不會知道。</li>
         <li><strong>保存期間：</strong>你離開讀書室時，你的成員資料會一起刪除；房主解散讀書室時，整間的資料會刪除。</li>
+        <li><strong>搬家前的舊讀書室：</strong>以前的讀書室存在房主自己的 iCloud，開發者讀不到，沒有搬到伺服器。新版 App 會提示你離開舊讀書室（房主是解散），舊房間的資料就從 iCloud 刪除。</li>
       </ul>
     </section>
 
     <section class="card" id="zh-explain">
-      <h2>5. 題目詳解與許願詳解</h2>
+      <h2>8. 題目詳解與許願詳解</h2>
       <p>題目詳解是預先產生、隨題庫一起下載到你裝置上的內容。看詳解不需要連網，也不會送出任何資料。</p>
-      <p>還沒有詳解的題目可以按「許願詳解」，告訴開發者你想看這題的詳解。只有你按下時才會送出下列資料：</p>
       <ul>
-        <li><strong>送出的內容：</strong>題號，以及你的匿名使用者 ID（和留言板用的是同一個，見第 3 節）。不送出你的作答、答案或任何其他資料。</li>
-        <li><strong>用途：</strong>開發者依每一題的許願人數決定補寫詳解的順序。App 不會顯示誰許了願，也不顯示人數。</li>
-        <li><strong>存放位置：</strong>Apple 的 iCloud（CloudKit 公開資料庫），適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。開發者可以在 Apple 提供的管理後台看到題號與匿名 ID，只用於安排詳解的補寫順序。</li>
-        <li><strong>取消：</strong>再按一次「已許願」就取消，這筆紀錄會立刻刪除。</li>
-        <li><strong>保存期間：</strong>保留到你取消，或該題補上詳解後由開發者清理為止。</li>
+        <li><strong>許願詳解：</strong>還沒有詳解的題目可以按「許願詳解」，伺服器以你的帳號記下題號；不送出你的作答或答案。開發者依每一題的許願人數決定補寫詳解的順序；App 不會顯示誰許了願，也不顯示人數。</li>
+        <li><strong>取消與保存：</strong>再按一次「已許願」就取消，紀錄立刻刪除；否則保留到你刪除帳號，或該題補上詳解後由開發者清理。</li>
       </ul>
-      <p>這些資料不用於廣告或追蹤，也不提供給任何第三方。</p>
+    </section>
+
+    <section class="card" id="zh-push">
+      <h2>9. 推播通知</h2>
+      <ul>
+        <li><strong>用途：</strong>只用來送讀書室的敲一下與房友的對戰邀請，不送廣告或行銷訊息。要你允許通知才會顯示。</li>
+        <li><strong>推播 token：</strong>登入帳號、而且「我的 › 設定 › 社群 › 讀書室」的「接收敲一下」開著時，App 會把系統給這台裝置的推播 token 存到伺服器，綁在這台裝置的登入狀態上。關掉「接收敲一下」、登出或刪除帳號時就刪除；Apple 或 Google 回報 token 失效時也會刪除。每台裝置的開關各自獨立。</li>
+        <li><strong>送出：</strong>iPhone／iPad 由伺服器直接透過 Apple 的推播服務（APNs）送出；Android 透過 Google 的 Firebase 雲端通訊（見第 15 節）。推播內容是寄件人的「暱稱 #短 ID」與那句話（或對戰邀請），手機暫時收不到時由 Apple／Google 暫存（敲一下最多 1 小時、對戰邀請到邀請過期）。</li>
+        <li><strong>不洩漏設定：</strong>你靜音或封鎖了某人時，他照樣看到「已敲」，不會知道你沒收到。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="zh-providers">
+      <h2>10. 伺服器與服務供應商</h2>
+      <ul>
+        <li><strong>Cloudflare：</strong>開發者的伺服器與資料庫架在 Cloudflare（Workers、D1），代開發者處理第 3–9 節的資料，適用 <a href="https://www.cloudflare.com/zh-tw/privacypolicy/">Cloudflare 隱私權政策</a>。</li>
+        <li><strong>Apple：</strong>Apple 登入、APNs 推播、iCloud／CloudKit，適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。</li>
+        <li><strong>Google：</strong>Google 登入；Android 版的 Firebase 雲端通訊，適用 <a href="https://policies.google.com/privacy?hl=zh-TW">Google 隱私權政策</a>。</li>
+        <li>本 App 沒有使用任何廣告、分析、當機回報或追蹤 SDK，也不會和任何人分享或販售資料。</li>
+        <li>如果你在 iPhone 的「設定 › 隱私權與安全性 › 分析與改進」開啟「與 App 開發者分享」，Apple 可能提供不含個人身分的當機報告給開發者；這由 Apple 處理，你可以隨時在同一處關閉。</li>
+      </ul>
     </section>
 
     <section class="card">
-      <h2>6. 打賞（App 內購買）</h2>
+      <h2>11. 打賞（App 內購買）</h2>
       <p>「請作者喝咖啡」的付款由 Apple 的 App Store 處理，開發者拿不到你的姓名、Apple 帳號或付款資訊。App 只在你的裝置上記錄請過幾杯咖啡，用來顯示感謝文字。打賞不會解鎖任何功能。</p>
     </section>
 
-    <section class="card">
-      <h2>7. 第三方</h2>
-      <p>本 App 沒有使用任何廣告、分析、當機回報或追蹤 SDK，也不會和任何人分享或販售資料。</p>
-      <p>如果你在 iPhone 的「設定 › 隱私權與安全性 › 分析與改進」開啟「與 App 開發者分享」，Apple 可能提供不含個人身分的當機報告給開發者；這由 Apple 處理，你可以隨時在同一處關閉。</p>
-    </section>
-
-    <section class="card">
-      <h2>8. 刪除你的資料</h2>
+    <section class="card" id="zh-moderation">
+      <h2>12. 檢舉與停權</h2>
       <ul>
-        <li>刪除 App 會移除裝置上的資料（「檔案」App 裡的自動備份也會一起刪除）。</li>
-        <li>存在 iCloud 的資料：到 iPhone「設定 ›［你的名字］› iCloud › 管理儲存空間」刪除本 App 的資料。</li>
-        <li>你自選資料夾裡的備份檔或匯出的檔案，直接刪除該檔案即可。</li>
-        <li><strong>留言：</strong>刪除 App 或 iCloud 資料<strong>不會</strong>刪掉你在留言板發表的留言。在留言的「⋯ › 刪除」可以逐則刪除，內文與暱稱會一起清除（有人回覆的話，會留下「此留言已刪除」）。想一次刪除全部留言，請來信附上你的「暱稱 #後綴」與其中一則留言的題號，我們會刪除該 ID 的所有留言與公開的暱稱，並回信告知。</li>
-        <li><strong>讀書室：</strong>刪除 App <strong>不會</strong>讓你離開讀書室，請先在讀書室按「離開」（房主是「解散」），你的成員資料就會刪除。房間存在房主的 iCloud，房主解散讀書室或刪除本 App 的 iCloud 資料時，整間一起刪除。</li>
-        <li><strong>許願詳解：</strong>在那一題再按一次「已許願」就會刪除該筆紀錄。想一次刪除全部許願，請來信附上你的「暱稱 #後綴」，我們會刪除該 ID 的所有許願紀錄。</li>
+        <li><strong>檢舉留言：</strong>伺服器以你的帳號記下檢舉的留言、類型與你填的說明；App 也會開啟郵件讓你寄出檢舉信，信裡附留言 ID、題號、類型、留言前 50 字與你的短 ID。</li>
+        <li><strong>檢舉房友：</strong>伺服器記下檢舉當下對方的暱稱、頭像、狀態簽名與房名；檢舉信附對方的「暱稱 #短 ID」、狀態簽名全文、房名與你的短 ID。</li>
+        <li><strong>檢舉對手或好友：</strong>伺服器記下檢舉當下對方的暱稱與頭像，不另外寄信。</li>
+        <li><strong>停權：</strong>違反<a href="../support/#comments">社群規範</a>的帳號會被停權，不能登入、對戰、留言或使用讀書室。被停權的人刪除帳號後，伺服器仍保留他 Apple／Google 識別碼的<strong>單向雜湊</strong>（無法還原，不含其他資料），只用來防止他重新註冊規避停權。</li>
+        <li>檢舉紀錄保留到處理完畢後、雙方任一方刪除帳號為止。</li>
       </ul>
-      <p>除了留言板與許願詳解的資料，開發者手上沒有你的任何資料（讀書室的內容開發者讀不到），所以也沒有其他需要向開發者申請刪除或匯出的資料。</p>
+    </section>
+
+    <section class="card" id="zh-delete">
+      <h2 id="delete-account">13. 刪除你的資料</h2>
+      <ul>
+        <li><strong>刪除帳號：</strong>「我的 › 設定 › 社群 › 刪除帳號」。沒辦法打開 App 的話，請來信附上你的「暱稱 #短 ID」；我們會先請你證明是帳號本人（例如把暱稱改成我們指定的字），確認後代為刪除並回信。刪除後伺服器上這個帳號的資料會立即刪除：
+          <ul>
+            <li>登入識別碼、暱稱、頭像、登入狀態、推播 token、積分、對戰紀錄與影子、好友與邀請、封鎖與靜音名單、有幫助、許願、你發出與收到的檢舉，以及讀書室成員資料。</li>
+            <li>你的留言與回覆變成「此留言已刪除」（內文與暱稱清除），別人回覆你的串不會斷。</li>
+            <li>你是房主的讀書室轉給最早加入的成員；沒有其他成員就解散。</li>
+            <li>對手那一局保留一個沒有身份的席位（只有分數），無法連回你。</li>
+            <li>例外：被停權者識別碼的單向雜湊（第 12 節）；Apple 授權憑證在撤銷完成前加密保留（不含你的帳號 ID，最多重試約 7 天）。</li>
+          </ul>
+          裝置上的作答紀錄不受影響。</li>
+        <li><strong>逐則刪除留言：</strong>在留言的「⋯ › 刪除」；想一次刪除全部留言但保留帳號，請來信附上「暱稱 #短 ID」。</li>
+        <li><strong>選項統計：</strong>無法刪除（第 4 節）。</li>
+        <li><strong>作答紀錄：</strong>刪除 App 會移除裝置上的資料（「檔案」App 裡的自動備份也會一起刪除）；存在 iCloud 的資料到 iPhone「設定 ›［你的名字］› iCloud › 管理儲存空間」刪除；你自選資料夾裡的備份檔直接刪除該檔案即可。</li>
+        <li><strong>刪除 App 不會刪除帳號</strong>，也不會讓你離開讀書室；請先在 App 裡刪除帳號。</li>
+      </ul>
     </section>
 
     <section class="card">
-      <h2>9. 兒童隱私</h2>
-      <p>本 App 不收集任何人的作答紀錄或個人資料。留言板是公開的，留言板與讀書室都不適合 13 歲以下兒童使用；如果你發現 13 歲以下兒童在留言中留下個人資料，請來信，我們會刪除。</p>
+      <h2>14. 兒童隱私</h2>
+      <p>本 App 分級 18+。留言板是公開的，社群功能不適合未成年人使用；如果你發現 13 歲以下兒童在留言或暱稱中留下個人資料，請來信，我們會刪除。</p>
     </section>
 
     <section class="card" id="zh-android">
-      <h2>10. Android 版</h2>
-      <p>Android 版有刷題、模擬考、錯題本、數據、搜尋、收藏與筆記、題目詳解與打賞，<strong>沒有題目留言板、讀書室與許願詳解</strong>，所以第 3、4 節與第 5 節的許願詳解都不適用。題目詳解和 iPhone 版一樣，隨題庫下載、離線可看，不送出任何資料。其他和 iPhone 版不一樣的地方如下：</p>
+      <h2>15. Android 版</h2>
+      <p>Android 版的功能與第 2–14 節相同（登入、選項統計、對戰、留言板、讀書室、許願詳解），不一樣的地方如下：</p>
       <ul>
-        <li><strong>資料存在哪裡：</strong>作答紀錄、模擬考、錯題本、收藏、筆記與設定都存在你的手機上，不會同步到 iCloud 或任何伺服器。每次離開 App，會在手機上自動備份一份（存在 App 自己的儲存空間）。</li>
-        <li><strong>Google 備份：</strong>如果你的手機開啟了 Google 備份，Android 會把本 App 的作答紀錄與設定備份到你自己的 Google 帳號，換手機或重新安裝時自動還原；用傳輸線或無線把資料轉移到新手機時，也會一起帶過去。這份備份由 Google 處理、存在你自己的 Google 帳號，開發者無法讀取，適用 <a href="https://policies.google.com/privacy?hl=zh-TW">Google 隱私權政策</a>。</li>
+        <li><strong>作答紀錄：</strong>存在你的手機上，不會同步到 iCloud 或任何伺服器。每次離開 App，會在手機上自動備份一份（存在 App 自己的儲存空間）。</li>
+        <li><strong>Google 備份：</strong>如果你的手機開啟了 Google 備份，Android 會把本 App 的作答紀錄與設定備份到你自己的 Google 帳號，換手機或重新安裝時自動還原；用傳輸線或無線把資料轉移到新手機時，也會一起帶過去。這份備份由 Google 處理，開發者無法讀取，適用 <a href="https://policies.google.com/privacy?hl=zh-TW">Google 隱私權政策</a>。</li>
         <li><strong>備份資料夾與備份檔：</strong>你可以用系統的檔案選擇器自選一個備份資料夾，或手動匯出備份檔。這些檔案只存在你選的位置，由你自己管理；選的如果是雲端硬碟等雲端服務的資料夾，適用該服務的隱私權政策。備份檔和 iPhone 版是同一種格式。</li>
-        <li><strong>網路連線：</strong>只有兩種情況：題庫更新（向 GitHub 檢查與下載公開的題目檔案，同第 2 節），以及打賞時透過 Google Play 完成購買與確認交易。除此之外，不連網也能使用全部功能。</li>
-        <li><strong>打賞（App 內購買）：</strong>「請作者喝咖啡」的付款由 Google Play 處理，開發者拿不到你的付款資訊。Google 會依 Google Play 的規定，在開發者後台提供處理訂單所需的訂單紀錄，開發者只用來處理退款與帳務。App 只在你的手機上記錄請過幾杯咖啡，用來顯示感謝文字。打賞不會解鎖任何功能。</li>
-        <li><strong>第三方：</strong>和第 7 節一樣，沒有使用任何廣告、分析、當機回報或追蹤 SDK。如果你在 Android 開啟了「使用情形與診斷資訊」，Google 可能透過 Google Play 提供不含個人身分的當機與無回應報告給開發者；這由 Google 處理，你可以隨時在手機設定裡關閉。</li>
-        <li><strong>刪除你的資料：</strong>解除安裝 App（或在系統設定清除本 App 的儲存空間）會刪除手機上的資料，包括 App 自己的自動備份。解除安裝<strong>不會</strong>刪掉 Google 帳號裡的備份，可以在手機設定的備份選項或 Google One 管理、刪除。你自選資料夾裡的備份檔或匯出的檔案，直接刪除該檔案即可。除了你寄來的信與 Google Play 的訂單紀錄，開發者手上沒有你的任何資料，所以沒有需要向開發者申請刪除或匯出的資料。</li>
+        <li><strong>推播：</strong>Android 版使用 Google 的 Firebase 雲端通訊（只用推播元件，不含 Firebase 的分析或其他元件）。App 啟動時 Firebase 會向 Google 註冊這台裝置，產生推播 token 與 Firebase 安裝 ID；只有在你登入、而且「接收敲一下」開著時，推播 token 才會存到開發者的伺服器（第 9 節）。</li>
+        <li><strong>沒有舊資料：</strong>Android 版沒有搬家前的留言板與讀書室，第 6、7 節的「搬家前」與「認領」不適用。</li>
+        <li><strong>打賞：</strong>付款由 Google Play 處理，開發者拿不到你的付款資訊。Google 會依 Google Play 的規定，在開發者後台提供處理訂單所需的訂單紀錄，開發者只用來處理退款與帳務。</li>
+        <li><strong>第三方：</strong>如果你在 Android 開啟了「使用情形與診斷資訊」，Google 可能透過 Google Play 提供不含個人身分的當機與無回應報告給開發者；這由 Google 處理，你可以隨時在手機設定裡關閉。</li>
+        <li><strong>刪除資料：</strong>解除安裝 App（或清除本 App 的儲存空間）會刪除手機上的資料，包括 App 自己的自動備份，但<strong>不會</strong>刪除帳號或 Google 帳號裡的備份（可以在手機設定的備份選項或 Google One 管理）。</li>
       </ul>
     </section>
 
     <section class="card">
-      <h2>11. 政策變更</h2>
+      <h2>16. 政策變更</h2>
       <p>本政策若有變更，會更新這一頁並修改上方的生效日期。如果未來 App 要收集更多資料，會先更新本頁，以及 App Store 與 Google Play 上的隱私權標示。</p>
     </section>
 
     <section class="card">
-      <h2>12. 聯絡我們</h2>
-      <p>對本政策有任何問題，或要申請刪除留言，請來信：</p>
+      <h2>17. 聯絡我們</h2>
+      <p>對本政策有任何問題，或要申請刪除帳號、留言，請來信：</p>
       <p class="mail"><a href="mailto:inchloom@gmail.com">inchloom@gmail.com</a></p>
       <p>你寄來的信（包括回報問題、檢舉信）會讓開發者看到你的 email 地址與信件內容，只用來回覆與處理問題。</p>
     </section>
@@ -150,133 +217,200 @@
 
   <div id="en" lang="en">
     <h1>Privacy Policy</h1>
-    <p class="meta">Effective date: November 8, 2026</p>
+    <p class="meta">Effective date: November 25, 2026</p>
 
     <section class="card summary">
-      <p><strong>“我要成為物治王” (PT King) does not collect your study records, and does not share or sell any data.</strong> There are no accounts, no ads, and no analytics or tracking tools. Your study records stay on your own devices and in your own iCloud account; the developer cannot see them.</p>
-      <p>The only exception is what you <strong>choose to post on the question comment board</strong>: your comments and the nickname you choose are visible to all users (see <a href="#en-board">section 3</a>). If you don’t post, nothing about you is made public.</p>
-      <p>If you use a <strong>study room</strong>, your nickname, avatar, and status line are visible only to the members of that room; room data is stored in the room owner’s iCloud, and the developer cannot read it (see <a href="#en-room">section 4</a>). Requesting an explanation sends only the question number and your anonymous ID (see <a href="#en-explain">section 5</a>).</p>
-      <p>The <strong>Android version</strong> has no comment board, study rooms, or explanation requests, and the app sends no study records or personal data; your records stay on your phone and in your own Google Account backup. Sections 1–9 describe the iPhone/iPad version; see <a href="#en-android">section 10</a> for how the Android version differs.</p>
+      <p><strong>Practice, mock exams, and the wrong-answer list need no account. Your study records are not uploaded, and no data is shared or sold.</strong> There are no ads and no analytics or tracking tools. Your study records stay on your devices and in your own iCloud (on Android, your own Google backup); the developer cannot see them.</p>
+      <p>The one exception is <strong>anonymous answer stats</strong>: the option you choose the first time you answer each question is uploaded anonymously to show which options people chose, with no account or anything that identifies you, and you can turn it off (see <a href="#en-stats">section 4</a>).</p>
+      <p><strong>Battles, friends, the question comment board, study rooms, and explanation requests</strong> require signing in with Apple or Google. Once you sign in, the developer’s server stores the identifier from the sign-in service, your nickname and avatar, what you post, and your battle records—<strong>never your email or name</strong> (see <a href="#en-account">section 3</a>). If you don’t sign in, none of this exists.</p>
+      <p>The iPhone/iPad and Android versions have the same features; differences are in <a href="#en-android">section 15</a>. You can delete your account in the app at any time (see <a href="#en-delete">section 13</a>).</p>
     </section>
 
     <section class="card">
-      <h2>1. Where your data is stored</h2>
+      <h2>1. Where your study records are stored</h2>
       <ul>
         <li><strong>On your device:</strong> answer history, mock exams, wrong-answer lists, bookmarks, notes, and settings are stored on your device.</li>
         <li><strong>iCloud sync:</strong> if your device is signed in to iCloud, this data is synced to your own iCloud account through Apple’s iCloud (CloudKit private database), so your devices using the same Apple Account show the same records. Only you can access this data; the developer cannot read it. iCloud is governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</li>
         <li><strong>Backup files:</strong> the app automatically saves backups to “On My iPhone › 物治王” in the Files app. You can also choose your own backup folder or export a backup file manually. These files exist only where you put them and are managed by you.</li>
+        <li><strong>Not uploaded to the developer:</strong> signing in does not upload your study records to the developer’s server. The only exceptions are the anonymous answer stats (section 4) and your answers during battles (section 5).</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>2. Network connections</h2>
-      <p>The app connects to the internet in only four cases:</p>
+      <p>The app connects to the internet only in these cases:</p>
       <ul>
         <li><strong>Question bank updates:</strong> checking for and downloading updates (public files) from GitHub. No personal data or study records are sent. Like any website, GitHub may log connection information such as IP addresses, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</li>
-        <li><strong>Question comment board:</strong> when you open the comments for a question, the app reads or posts comments through Apple’s iCloud (CloudKit); see section 3.</li>
-        <li><strong>Study rooms:</strong> when you open a study room, change your status, or send a nudge, the app reads and writes room data and sends push notifications through Apple’s iCloud (CloudKit); see section 4.</li>
-        <li><strong>Explanation requests:</strong> when you request an explanation or cancel a request, the app writes or deletes one record through Apple’s iCloud (CloudKit); see section 5.</li>
+        <li><strong>The developer’s server:</strong> answer stats (section 4), sign-in (section 3), battles and friends (section 5), the comment board (section 6), study rooms (section 7), and explanation requests (section 8) connect to the developer’s server on Cloudflare (section 10).</li>
+        <li><strong>Sign-in services:</strong> when you tap “Sign in with Apple” or “Sign in with Google”, Apple or Google handles the sign-in.</li>
+        <li><strong>Push notifications:</strong> study room nudges and battle invitations are delivered through Apple (APNs) or Google (Firebase Cloud Messaging); see section 9.</li>
+        <li><strong>iCloud:</strong> syncing study records (section 1); claiming comments posted before the move and handling old study rooms (sections 6 and 7).</li>
+        <li><strong>Tips:</strong> purchases through the App Store (section 11).</li>
       </ul>
-      <p>Apart from the comment board, study rooms, and explanation requests, all features work offline.</p>
+      <p>Practice, mock exams, the wrong-answer list, stats, search, bookmarks and notes, and explanations all work offline.</p>
+    </section>
+
+    <section class="card" id="en-account">
+      <h2>3. Accounts and sign-in</h2>
+      <p>Accounts are used only for battles, friends, the comment board, study rooms, and explanation requests. Every other feature works without signing in.</p>
+      <ul>
+        <li><strong>Sign-in:</strong> sign in with Apple or Google. The server keeps only the <strong>user identifier</strong> from the sign-in service (a code that recognizes the same person) and <strong>never stores your email, name, or phone number</strong>. One account can be linked to both Apple and Google, so you can switch phones.</li>
+        <li><strong>Public identity:</strong> each account gets an 8-character short ID, shown as “nickname #ID”. You choose your nickname; avatars are picked from the app’s built-in icons (photos cannot be uploaded). Please don’t put your real name or contact details in your nickname.</li>
+        <li><strong>Sign-in sessions:</strong> the server stores a session credential (as a hash only), valid for 90 days and extended while in use; signing out deletes it for that device.</li>
+        <li><strong>Apple authorization:</strong> when you sign in with Apple, the server stores Apple’s authorization credential encrypted, used only to revoke the authorization with Apple when you delete your account, and deleted once revoked.</li>
+        <li><strong>Community guidelines:</strong> the time you accepted the community guidelines is stored with your account.</li>
+        <li><strong>Rate limiting:</strong> to prevent abuse, the server counts requests per IP address and per account over short periods. IP addresses are kept only as irreversible hashes in short-lived counters, deleted automatically within 2 days, and never stored alongside other data. The server keeps no logs of request contents or IP addresses.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="en-stats">
+      <h2>4. Answer stats</h2>
+      <p>After you answer, each option shows the share of people who chose it on their first attempt (not shown for questions with fewer than 30 people).</p>
+      <ul>
+        <li><strong>What is uploaded:</strong> the option you chose the <strong>first time</strong> you answered each question (e.g. “113-1-NEURO-031: B”) and the question bank version. Unanswered questions are not uploaded; re-answering or reviewing wrong answers uploads nothing.</li>
+        <li><strong>What is not uploaded:</strong> no account, device ID, time, correctness, or anything that identifies you. Uploading needs no sign-in, and your account is not attached even if you are signed in.</li>
+        <li><strong>What the server stores:</strong> only the count of people per option per question—no individual records. The question bank version is only checked, not stored.</li>
+        <li><strong>First use:</strong> after updating, a card on the Home screen explains this; nothing is uploaded until you tap “好” (OK), which also uploads your earlier answers once (the earliest attempt of each question). Tapping “不要分享” (Don’t share) turns sharing off.</li>
+        <li><strong>Turning it off:</strong> in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 選項統計 (Answer stats)”, turn off “匿名分享我的選項” (Share my choices anonymously) to stop uploading; anything not yet sent is discarded. Turning off “顯示大家的選擇” (Show everyone’s choices) hides the percentages and stops fetching them.</li>
+        <li><strong>Cannot be withdrawn:</strong> the uploaded counts contain no identifying information and the developer cannot tell which are yours, so they cannot be deleted or withdrawn.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="en-battle">
+      <h2>5. Battles and friends</h2>
+      <ul>
+        <li><strong>What opponents see:</strong> your nickname, avatar, short ID, and your rating for that subject. There is no chat or free text in battles.</li>
+        <li><strong>What the server stores:</strong> for each match, the questions, the option you chose and the time you took for each, your score and result, and your ratings for each of the six subjects and Mixed. This is kept separately from the study records on your device (questions answered in battles are also recorded on your device like any other answer).</li>
+        <li><strong>Replay opponents:</strong> completed random matches may be used as a “replay” for other players to challenge: the same questions, replaying your choices and times, with your nickname and avatar shown. People you block are never matched with your replays.</li>
+        <li><strong>Friends:</strong> adding a friend (by “nickname #ID”, a friend link, or the results screen) requires their consent. Friends see your rating, number of matches, and win rate, and you appear on their friends leaderboard; turn off “分享戰績給好友” (Share stats with friends) in “我的 (Me) › 設定 (Settings) › 社群 (Community)” and friends see only your nickname and avatar. There is no public leaderboard.</li>
+        <li><strong>Invite links:</strong> friend links are valid for 7 days and friendly-match invitations for 10 minutes. Anyone with the link can use it, so share it only with people you know.</li>
+        <li><strong>How long it is kept:</strong> battle records, ratings, and friendships are kept until you delete your account. The app shows your most recent 50 matches.</li>
+      </ul>
     </section>
 
     <section class="card" id="en-board">
-      <h2>3. Question comment board</h2>
-      <p>Each question has a public comment board. Just reading comments sends none of your data. When you post, reply, mark a comment as “helpful”, or report one, the following is sent:</p>
+      <h2>6. Question comment board</h2>
+      <p>Each question has a public comment board. Reading needs no sign-in; posting, replying, marking “helpful”, and reporting do.</p>
       <ul>
-        <li><strong>Publicly visible content:</strong> the text of your comments and replies, the nickname and avatar you choose (avatars are picked from the app’s built-in icons; photos cannot be uploaded), and a 4-character suffix generated by the system (e.g. “Ming #4F2A”). All users can see these. A reply shows who it answers (“@their nickname”). Please don’t put your real name, contact details, or other personal information in comments or nicknames.</li>
-        <li><strong>Nickname and avatar:</strong> the nickname and avatar you set in the app are normally stored only in your own iCloud. When you post for the first time, a copy is saved to the public database; changing your nickname or avatar later updates that copy, so your earlier comments change too. If you never post, they are never made public.</li>
-        <li><strong>Anonymous user ID:</strong> Apple’s CloudKit gives each user an anonymous ID specific to this app, used to recognize the same person (marking your own comments, deleting, blocking, suspending). It does not contain your Apple Account, name, or email, and the developer cannot use it to find out who you are. Comments, “helpful” marks, and reports are recorded with this ID; the app never shows who marked or reported what.</li>
+        <li><strong>Publicly visible content:</strong> the text of your comments and replies, your “nickname #ID”, and avatar, visible to all users (even without signing in). A reply shows who it answers (“@their nickname”). Changing your nickname or avatar updates your earlier comments too. Please don’t put your real name, contact details, or other personal information in comments.</li>
         <li><strong>Other fields:</strong> time posted, question number, and the question bank version and official answer at the time of posting (used to show “the answer was B when this was posted” after a correction).</li>
-        <li><strong>Where it is stored:</strong> Apple’s iCloud (CloudKit public database), governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>. The developer can see this data in Apple’s management console and uses it only to handle reports and keep the board in order.</li>
-        <li><strong>How long it is kept:</strong> until you delete it, the developer removes it under the <a href="../support/#comments-en">community guidelines</a>, or the comment board is discontinued.</li>
-        <li><strong>Reports:</strong> a report is recorded in CloudKit, and the app also opens an email for you to send to the developer, containing the first 50 characters of the reported comment, the question number, and your nickname suffix.</li>
-        <li><strong>Block list and nickname setting:</strong> the users you block and your nickname setting are stored on your device and in your own iCloud (private database); like your study records, only you can access them.</li>
+        <li><strong>Helpful marks, reports, blocks:</strong> recorded on the server with your account; the app never shows who marked or reported what. Your block list is stored with your account and is the same list used for battles.</li>
+        <li><strong>Reading while signed in:</strong> the app sends your session so the server can mark your helpful votes and filter out people you block; the server does not record which comments you read.</li>
+        <li><strong>Where it is stored:</strong> the developer’s server (section 10). The developer can see this data and uses it only to run the board, handle reports, and keep it in order.</li>
+        <li><strong>How long it is kept:</strong> until you delete it, the developer removes it under the <a href="../support/#comments-en">community guidelines</a>, you delete your account, or the board is discontinued.</li>
+        <li><strong>Comments from before the move:</strong> the board used to be stored in Apple’s iCloud (CloudKit public database) and has been moved entirely to the developer’s server; their authors are first recorded by the anonymous ID CloudKit gave them, showing the old nickname and 4-character suffix. A read-only copy remains in CloudKit so older app versions can still show it; the developer deletes it once older versions are retired, or earlier on request by email.</li>
+        <li><strong>Claiming your old comments:</strong> after you sign in, if your device is signed in to iCloud, the app automatically proves to the server which old comments are yours: it writes a temporary proof to the CloudKit public database (your account ID and a one-time code, unreadable by other users); the server reads it through Apple’s service and records only which account this iCloud identity belongs to, and your old comments, helpful marks, reports, and requests move to your account. The app deletes the proof afterwards. The link is never made public. Nothing happens if you never posted or aren’t signed in to iCloud.</li>
       </ul>
       <p>This data is not used for advertising or tracking and is not provided to any third party.</p>
     </section>
 
     <section class="card" id="en-room">
-      <h2>4. Study rooms</h2>
-      <p>A study room is a small shared room for people who know each other (up to 8), joined only through an invite link from the room owner. Members see each other’s avatar, nickname, and status line, and can “nudge” each other to study. Study rooms <strong>show no study statistics or online status</strong> (no question counts, streaks, or whether someone is studying).</p>
+      <h2>7. Study rooms</h2>
+      <p>A study room is a small shared room for a few people who know each other (up to 8), joined only via an invite link. Members see each other’s avatar, nickname, and status line, and can “nudge” each other to practice or invite each other to a battle. Study rooms <strong>never show study statistics or online status</strong> (question counts, streaks, and whether someone is studying are never displayed).</p>
       <ul>
-        <li><strong>What members can see:</strong> your nickname, avatar, and 4-character suffix (as on the comment board), the status line you write (max 30 characters), and the room name. Only members of the same room can see these; they are not public. Please don’t put your real name, contact details, or other personal information in your status line or the room name.</li>
-        <li><strong>Where it is stored:</strong> room data (the room name and each member’s nickname, avatar, and status line) is stored in <strong>the room owner’s own iCloud</strong> and shared with members through Apple’s CloudKit sharing, governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>. <strong>The developer cannot read room contents</strong> or see who is in which room.</li>
-        <li><strong>Invite link:</strong> anyone with the link can join, so share it only with people you know. The owner can turn the link off at any time; people who already joined are not affected.</li>
-        <li><strong>Nudges:</strong> when you nudge someone, the app writes a record to the CloudKit public database. Sender and recipient are identified by <strong>anonymous keys</strong> derived from a secret known only to room members, so outsiders and the developer cannot tell who nudged whom. The record also contains the sender’s “nickname #suffix” and the message the sender typed (max 30 characters), and Apple uses it to send the recipient a push notification. The sender’s app deletes the record after one day.</li>
-        <li><strong>Push notifications:</strong> you receive nudges only if you allow notifications. The app stores a delivery condition in CloudKit (your anonymous key and your roommates’ anonymous keys) so Apple can push nudges to you; turning off “接收敲一下 (Receive nudges)” in 我的 (Me) › 設定 (Settings) › 讀書室 (Study Room) deletes it.</li>
-        <li><strong>Mute list:</strong> the members you mute are stored on your device and in your own iCloud (private database); like your study records, only you can access them.</li>
-        <li><strong>Reports:</strong> the app opens an email for you to send to the developer, containing the reported member’s “nickname #suffix”, their full status line, the room name, and your nickname suffix.</li>
-        <li><strong>Suspension:</strong> users who break the <a href="../support/#comments-en">community guidelines</a> can be suspended from community features (the comment board and study rooms together): they cannot create or join rooms or send nudges, and others no longer see their status line. Suspensions are recorded by the anonymous user ID described in section 3, in a settings record in the CloudKit public database.</li>
-        <li><strong>How long it is kept:</strong> when you leave a room, your member data is deleted; when the owner dissolves the room, all of its data is deleted.</li>
+        <li><strong>What members see:</strong> your “nickname #ID”, avatar, status line (up to 30 characters), and the room name—visible only to members of that room. Please don’t put your real name or contact details in your status line or room name.</li>
+        <li><strong>Where it is stored:</strong> room names, members, and status lines are stored on the developer’s server (section 10). The developer can see them and uses them only to run study rooms and handle reports. The server does not record when you open a room or whether you are online.</li>
+        <li><strong>Invite links:</strong> anyone with the link can join, so share it only with people you know. The owner can close the link; when the owner removes a member, a new link replaces the old one.</li>
+        <li><strong>Nudges:</strong> the message you type (up to 30 characters) and your “nickname #ID” are turned into a push notification by the server (section 9). <strong>The message is never written to a database or log</strong>; the server keeps only when you may nudge that person again (deleted after an hour).</li>
+        <li><strong>Mute:</strong> members you mute are stored with your account; they are not told.</li>
+        <li><strong>How long it is kept:</strong> when you leave a room, your member data is deleted; when the owner disbands it, all of the room’s data is deleted.</li>
+        <li><strong>Rooms from before the move:</strong> earlier rooms were stored in the owner’s own iCloud, which the developer cannot read, and were not moved. The new app asks you to leave the old room (the owner disbands it), which deletes it from iCloud.</li>
       </ul>
     </section>
 
     <section class="card" id="en-explain">
-      <h2>5. Explanations and explanation requests</h2>
-      <p>Question explanations are generated in advance and downloaded to your device together with the question bank. Reading them needs no internet connection and sends no data.</p>
-      <p>On a question that has no explanation yet, you can tap “許願詳解 (Request explanation)” to tell the developer you would like one. Only when you tap it is the following sent:</p>
+      <h2>8. Explanations and explanation requests</h2>
+      <p>Explanations are generated in advance and downloaded to your device with the question bank. Reading them needs no internet and sends no data.</p>
       <ul>
-        <li><strong>What is sent:</strong> the question number and your anonymous user ID (the same one used by the comment board; see section 3). Your answers and all other data stay on your device.</li>
-        <li><strong>Purpose:</strong> the developer uses the number of requests per question to decide which explanations to write first. The app never shows who requested an explanation, nor how many people did.</li>
-        <li><strong>Where it is stored:</strong> Apple’s iCloud (CloudKit public database), governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>. The developer can see the question number and anonymous ID in Apple’s management console and uses them only to prioritize explanations.</li>
-        <li><strong>Cancelling:</strong> tap “已許願 (Requested)” again to cancel; the record is deleted immediately.</li>
-        <li><strong>How long it is kept:</strong> until you cancel, or until the developer clears it after the explanation has been added.</li>
+        <li><strong>Explanation requests:</strong> for questions without an explanation, tapping “許願詳解” (Request explanation) records the question number with your account on the server; none of your answers are sent. The developer writes explanations in order of the number of requests; the app never shows who requested or how many.</li>
+        <li><strong>Cancelling and retention:</strong> tap “已許願” (Requested) again to cancel and the record is deleted immediately; otherwise it is kept until you delete your account, or cleaned up by the developer after the explanation is added.</li>
       </ul>
-      <p>This data is not used for advertising or tracking and is not shared with any third party.</p>
     </section>
 
-    <section class="card">
-      <h2>6. Tips (in-app purchases)</h2>
-      <p>“Buy the developer a coffee” payments are handled by Apple’s App Store. The developer does not receive your name, Apple Account, or payment information. The app only keeps a count of coffees on your device to show a thank-you message. Tips do not unlock any features.</p>
-    </section>
-
-    <section class="card">
-      <h2>7. Third parties</h2>
-      <p>The app contains no advertising, analytics, crash-reporting, or tracking SDKs, and no data is shared with or sold to anyone.</p>
-      <p>If you turn on “Share With App Developers” in Settings › Privacy &amp; Security › Analytics &amp; Improvements, Apple may provide the developer with crash reports that do not identify you. This is handled by Apple, and you can turn it off there at any time.</p>
-    </section>
-
-    <section class="card">
-      <h2>8. Deleting your data</h2>
+    <section class="card" id="en-push">
+      <h2>9. Push notifications</h2>
       <ul>
-        <li>Deleting the app removes its data from your device (including the automatic backups in the Files app).</li>
-        <li>Data in iCloud: go to Settings › [your name] › iCloud › Manage Storage on your iPhone and delete this app’s data.</li>
-        <li>Backups in a folder you chose, or files you exported, can be deleted like any other file.</li>
-        <li><strong>Comments:</strong> deleting the app or its iCloud data does <strong>not</strong> delete comments you posted on the board. You can delete them one by one via “⋯ › Delete”; the text and nickname are both removed (if there are replies, a “comment deleted” placeholder remains). To delete all your comments at once, email us your “nickname #suffix” and the question number of one of your comments; we will delete all comments and the public nickname for that ID and reply to confirm.</li>
-        <li><strong>Study rooms:</strong> deleting the app does <strong>not</strong> remove you from a study room. Tap “離開 (Leave)” in the room first (for the owner, “解散 (Dissolve)”), and your member data is deleted. The room is stored in the owner’s iCloud; it is deleted entirely when the owner dissolves it or deletes this app’s iCloud data.</li>
-        <li><strong>Explanation requests:</strong> tap “已許願 (Requested)” again on that question to delete the record. To delete all your requests at once, email us your “nickname #suffix” and we will delete every request recorded under that ID.</li>
+        <li><strong>Purpose:</strong> only study room nudges and battle invitations from roommates—never ads or marketing. They appear only if you allow notifications.</li>
+        <li><strong>Push token:</strong> when you are signed in and “接收敲一下” (Receive nudges) in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 讀書室 (Study room)” is on, the app stores the push token your system assigns to this device on the server, tied to this device’s session. It is deleted when you turn the switch off, sign out, or delete your account, or when Apple or Google reports it invalid. The switch is separate for each device.</li>
+        <li><strong>Delivery:</strong> on iPhone/iPad the server sends notifications directly through Apple’s push service (APNs); on Android through Google’s Firebase Cloud Messaging (see section 15). A notification contains the sender’s “nickname #ID” and the message (or the battle invitation); Apple/Google hold it briefly if your phone is unreachable (up to an hour for nudges, until the invitation expires for battles).</li>
+        <li><strong>Your settings stay private:</strong> if you mute or block someone, they still see “nudged” and are not told you didn’t receive it.</li>
       </ul>
-      <p>Apart from the comment board and explanation requests, the developer holds none of your data (study room contents cannot be read by the developer), so there is nothing else to request for deletion or export.</p>
+    </section>
+
+    <section class="card" id="en-providers">
+      <h2>10. Server and service providers</h2>
+      <ul>
+        <li><strong>Cloudflare:</strong> the developer’s server and database run on Cloudflare (Workers, D1), which processes the data in sections 3–9 on the developer’s behalf, governed by the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</li>
+        <li><strong>Apple:</strong> Sign in with Apple, APNs push, and iCloud/CloudKit, governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</li>
+        <li><strong>Google:</strong> Sign in with Google, and Firebase Cloud Messaging in the Android version, governed by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
+        <li>The app uses no advertising, analytics, crash reporting, or tracking SDKs, and never shares or sells data.</li>
+        <li>If you turn on “Share With App Developers” under “Settings › Privacy &amp; Security › Analytics &amp; Improvements” on your iPhone, Apple may provide the developer with crash reports that contain no personal identity. This is handled by Apple, and you can turn it off in the same place at any time.</li>
+      </ul>
     </section>
 
     <section class="card">
-      <h2>9. Children’s privacy</h2>
-      <p>The app does not collect study records or personal data from anyone. The comment board is public, and neither the comment board nor study rooms are intended for children under 13; if you find personal information posted by a child under 13, please email us and we will delete it.</p>
+      <h2>11. Tips (in-app purchases)</h2>
+      <p>Payments for “Buy the Developer a Coffee” are handled by Apple’s App Store; the developer never receives your name, Apple Account, or payment information. The app only records on your device how many coffees you have bought, to show a thank-you message. Tips do not unlock any features.</p>
+    </section>
+
+    <section class="card" id="en-moderation">
+      <h2>12. Reports and suspensions</h2>
+      <ul>
+        <li><strong>Reporting a comment:</strong> the server records the comment, the reason, and any note you add, with your account; the app also opens an email for you to send, containing the comment ID, question number, reason, the first 50 characters of the comment, and your short ID.</li>
+        <li><strong>Reporting a room member:</strong> the server records their nickname, avatar, status line, and the room name at the time of the report; the email contains their “nickname #ID”, full status line, room name, and your short ID.</li>
+        <li><strong>Reporting an opponent or friend:</strong> the server records their nickname and avatar at the time of the report; no email is sent.</li>
+        <li><strong>Suspension:</strong> accounts that violate the <a href="../support/#comments-en">community guidelines</a> are suspended and cannot sign in, battle, post, or use study rooms. If a suspended user deletes their account, the server keeps a <strong>one-way hash</strong> of their Apple/Google identifier (irreversible, with no other data), used only to stop them from signing up again to evade the suspension.</li>
+        <li>Reports are kept after they are handled, until either party deletes their account.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="en-delete">
+      <h2 id="delete-account-en">13. Deleting your data</h2>
+      <ul>
+        <li><strong>Delete your account:</strong> “我的 (Me) › 設定 (Settings) › 社群 (Community) › 刪除帳號 (Delete account)”. If you can’t open the app, email us with your “nickname #ID”; we will first ask you to prove the account is yours (for example, by changing your nickname to a word we give you), then delete it and reply. Deleting removes this account’s data from the server immediately:
+          <ul>
+            <li>your sign-in identifiers, nickname, avatar, sessions, push tokens, ratings, battle records and replays, friends and invitations, block and mute lists, helpful marks, explanation requests, reports you made or received, and study room memberships;</li>
+            <li>your comments and replies become “此留言已刪除” (deleted comment) with their text and nickname removed, so other people’s replies stay in place;</li>
+            <li>rooms you own pass to the earliest-joined member, or are disbanded if no one else is in them;</li>
+            <li>your opponents’ matches keep a seat without any identity (score only) that cannot be traced back to you;</li>
+            <li>exceptions: the one-way hash for suspended users (section 12), and the encrypted Apple authorization credential until revocation succeeds (without your account ID; retried for about 7 days at most).</li>
+          </ul>
+          Study records on your device are not affected.</li>
+        <li><strong>Deleting comments one by one:</strong> “⋯ › 刪除 (Delete)” on the comment. To delete all your comments but keep your account, email us with your “nickname #ID”.</li>
+        <li><strong>Answer stats:</strong> cannot be deleted (section 4).</li>
+        <li><strong>Study records:</strong> deleting the app removes data on the device (including the automatic backups in the Files app). Data in iCloud can be deleted in iPhone “Settings › [your name] › iCloud › Manage Storage”. Backup files in a folder you chose can simply be deleted.</li>
+        <li><strong>Deleting the app does not delete your account</strong> or remove you from a study room; delete your account in the app first.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>14. Children’s privacy</h2>
+      <p>The app is rated 18+. The comment board is public and the community features are not suitable for minors. If you find that a child under 13 has left personal information in a comment or nickname, please email us and we will delete it.</p>
     </section>
 
     <section class="card" id="en-android">
-      <h2>10. Android version</h2>
-      <p>The Android version offers practice, mock exams, wrong answers, stats, search, bookmarks and notes, explanations, and tips. It <strong>has no question comment board, study rooms, or explanation requests</strong>, so sections 3 and 4, and the explanation requests in section 5, do not apply. Explanations work as on iPhone: they are downloaded with the question bank, readable offline, and send no data. Other differences from the iPhone version:</p>
+      <h2>15. Android version</h2>
+      <p>The Android version has the same features as sections 2–14 (sign-in, answer stats, battles, comments, study rooms, explanation requests), with these differences:</p>
       <ul>
-        <li><strong>Where your data is stored:</strong> answer history, mock exams, wrong-answer lists, bookmarks, notes, and settings are stored on your phone and are not synced to iCloud or any server. Each time you leave the app, it saves an automatic backup on your phone (in the app’s own storage).</li>
-        <li><strong>Google backup:</strong> if Google backup is turned on for your phone, Android backs up this app’s records and settings to your own Google Account and restores them automatically when you switch phones or reinstall the app; they also come along when you transfer data to a new phone by cable or wirelessly. This backup is handled by Google and stored in your own Google Account; the developer cannot read it. It is governed by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
-        <li><strong>Backup folder and backup files:</strong> you can choose a backup folder through the system file picker, or export a backup file manually. These files exist only where you put them and are managed by you; if you choose a folder in a cloud service such as Google Drive, that service’s privacy policy applies. Backup files use the same format as the iPhone version.</li>
-        <li><strong>Network connections:</strong> only two cases: question bank updates (checking for and downloading public files from GitHub, as in section 2), and tips, which are purchased and confirmed through Google Play. All other features work offline.</li>
-        <li><strong>Tips (in-app purchases):</strong> “Buy the developer a coffee” payments are handled by Google Play; the developer does not receive your payment information. Google provides the developer with the order records needed to process orders under Google Play’s rules, which the developer uses only for refunds and accounting. The app only keeps a count of coffees on your phone to show a thank-you message. Tips do not unlock any features.</li>
-        <li><strong>Third parties:</strong> as in section 7, the app contains no advertising, analytics, crash-reporting, or tracking SDKs. If you have turned on “Usage &amp; diagnostics” on Android, Google may provide the developer with crash and app-not-responding reports through Google Play that do not identify you. This is handled by Google, and you can turn it off in your phone’s settings at any time.</li>
-        <li><strong>Deleting your data:</strong> uninstalling the app (or clearing its storage in system settings) removes its data from your phone, including its automatic backups. Uninstalling does <strong>not</strong> delete the backup in your Google Account; you can manage or delete it in your phone’s backup settings or in Google One. Backups in a folder you chose, or files you exported, can be deleted like any other file. Apart from emails you send and Google Play order records, the developer holds none of your data, so there is nothing to request for deletion or export.</li>
+        <li><strong>Study records:</strong> stored on your phone and never synced to iCloud or any server. Each time you leave the app, a backup is saved on your phone (in the app’s own storage).</li>
+        <li><strong>Google backup:</strong> if Google backup is on, Android backs up the app’s records and settings to your own Google Account and restores them when you switch phones or reinstall; they also move when you transfer data to a new phone by cable or wirelessly. This backup is handled by Google and cannot be read by the developer; it is governed by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
+        <li><strong>Backup folder and files:</strong> you can choose a backup folder with the system file picker or export a backup file manually. These files exist only where you put them and are managed by you; if you choose a folder in a cloud service such as Google Drive, that service’s privacy policy applies. Backup files use the same format as the iPhone version.</li>
+        <li><strong>Push:</strong> the Android version uses Google’s Firebase Cloud Messaging (the messaging component only—no Firebase analytics or other components). When the app starts, Firebase registers the device with Google, creating a push token and a Firebase installation ID; the push token is stored on the developer’s server only when you are signed in and “Receive nudges” is on (section 9).</li>
+        <li><strong>No old data:</strong> the Android version never had the pre-move comment board or study rooms, so the “before the move” and “claiming” parts of sections 6 and 7 do not apply.</li>
+        <li><strong>Tips:</strong> payments are handled by Google Play; the developer never receives your payment information. As required by Google Play, Google provides the order records needed to process orders in the developer console, which the developer uses only for refunds and accounting.</li>
+        <li><strong>Third parties:</strong> if you have turned on “Usage &amp; diagnostics” on Android, Google may provide crash and ANR reports without personal identity to the developer through Google Play. This is handled by Google, and you can turn it off in your phone’s settings at any time.</li>
+        <li><strong>Deleting data:</strong> uninstalling the app (or clearing its storage) deletes the data on your phone, including the app’s own automatic backups, but <strong>does not</strong> delete your account or the backup in your Google Account (manage it in your phone’s backup settings or Google One).</li>
       </ul>
     </section>
 
     <section class="card">
-      <h2>11. Changes to this policy</h2>
+      <h2>16. Changes to this policy</h2>
       <p>If this policy changes, this page will be updated along with the effective date above. If the app ever starts collecting more data, this page and the privacy labels on the App Store and Google Play will be updated first.</p>
     </section>
 
     <section class="card">
-      <h2>12. Contact</h2>
-      <p>Questions about this policy, or requests to delete your comments? Email:</p>
+      <h2>17. Contact</h2>
+      <p>Questions about this policy, or requests to delete your account or comments? Email:</p>
       <p class="mail"><a href="mailto:inchloom@gmail.com">inchloom@gmail.com</a></p>
       <p>Emails you send (including problem reports and report emails) show the developer your email address and message, which are used only to reply and handle the issue.</p>
     </section>
