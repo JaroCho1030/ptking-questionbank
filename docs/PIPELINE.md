@@ -79,7 +79,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 
 選項數按鍵計算，空文字的附圖選項也算；現有 SQLite 固定 A–D，因此全部為 4。重複 ID 或不是 A–D 的選項結構會讓 build 失敗。新 schema 若支援其他選項數，需同步調整這項檢查。
 
-發布順序：本機以預定版本執行 `python -m pipeline.build --version <版本>` → 在後端 repo 執行 `npm run prepare-question-data -- <question_catalog.json>`，檢查版本／題數、測試並先部署 Worker → 才在題庫 main 打 tag、push 發布 GitHub Release。預部署清單與 Release 必須來自相同題庫 commit、相同版本；其間若改題庫，需重新 build 與更新 Worker。Worker 將清單打包進程式，不會在請求時連 GitHub；新增題目未進清單前上傳會被略過、留言／許願寫入會被拒絕。
+發布順序：本機以預定版本執行 `python -m pipeline.build --version <版本>` → 在後端 repo 執行 `npm run prepare-question-data -- <question_catalog.json>`，檢查版本／題數、測試 → 對目標 D1 套 migration，並用同版清單執行選項統計預建腳本直到完成（用到每日寫入預算，大量新題要分日做；細節見後端 `server/README.md`）→ 部署 Worker → 才在題庫 main 打 tag、push 發布 GitHub Release。預部署清單與 Release 必須來自相同題庫 commit、相同版本；其間若改題庫，需重新 build 與更新 Worker。Worker 將清單打包進程式，不會在請求時連 GitHub；新增題目未進清單前上傳會被略過、留言／許願寫入會被拒絕。
 
 ## 主題標記
 
