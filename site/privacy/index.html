@@ -68,7 +68,7 @@
         <li><strong>不上傳什麼：</strong>不帶帳號、裝置 ID、作答時間、對錯或任何能認出你的資料。上傳不需要登入，登入了也不會帶上帳號。</li>
         <li><strong>伺服器存什麼：</strong>只存「每題每個選項有幾個人選」的人數，不存單筆紀錄；題庫版本只用來檢查、不保存。</li>
         <li><strong>第一次使用：</strong>更新後首頁會出一張說明卡，你按「好」之前不會上傳任何東西；按「好」時會把以前的作答補傳一次（每題最早那一次），按「不要分享」就不上傳。</li>
-        <li><strong>怎麼關：</strong>「我的 › 設定 › 社群 › 選項統計」關掉「匿名分享我的選項」就不再上傳，還沒送出的也會清掉。關掉「顯示大家的選擇」則不顯示比例、也不連網抓。</li>
+        <li><strong>怎麼關：</strong>「我的 › 設定 › 社群 › 選項統計」關掉「匿名分享我的選項」就不再上傳，還沒送出的也會清掉。關掉「顯示大家的選擇」則不顯示比例；App 仍會向伺服器查題目摘要（只送題目 ID、不帶任何識別碼），用來顯示留言圖示有沒有留言。</li>
         <li><strong>無法撤回：</strong>已上傳的人數裡沒有任何識別資料，開發者也分不出哪一筆是你的，所以無法刪除或撤回。</li>
       </ul>
     </section>
@@ -96,7 +96,7 @@
         <li><strong>存放位置：</strong>開發者的伺服器（第 10 節）。開發者看得到這些資料，只用於顯示留言板、處理檢舉與維護秩序。</li>
         <li><strong>保存期間：</strong>保留到你自己刪除、開發者依<a href="../support/#comments">社群規範</a>移除、你刪除帳號，或留言板停止服務為止。</li>
         <li><strong>搬家前的舊留言：</strong>留言板以前存在 Apple 的 iCloud（CloudKit 公開資料庫），已全部搬到開發者的伺服器，作者先記成當時 CloudKit 給的匿名 ID、顯示舊的暱稱與 4 碼後綴。搬家前的資料另以唯讀方式留在 CloudKit，讓還沒更新的舊版 App 看得到，舊版全部淘汰後由開發者刪除；想提早刪除請來信。</li>
-        <li><strong>認領舊留言：</strong>你登入帳號後，如果裝置登入了 iCloud，App 會自動向伺服器證明你是哪些舊留言的作者：在 CloudKit 公開資料庫寫一筆暫時的證明（你的帳號 ID 與一次性代碼，其他使用者讀不到），伺服器用 Apple 提供的管道讀取後，只記下「這個 iCloud 身份對應到哪個帳號」，舊留言、有幫助、檢舉與許願就改歸到你的帳號；證明用完 App 會刪除。對應關係不公開。從沒留過言、或沒有登入 iCloud 就不會做。</li>
+        <li><strong>認領舊留言：</strong>你登入帳號後，如果裝置登入了 iCloud，App 會自動向伺服器證明你是哪些舊留言的作者：在 CloudKit 公開資料庫寫一筆暫時的證明（你的帳號 ID 與一次性代碼，其他使用者讀不到），伺服器用 Apple 提供的管道讀取後，只記下「這個 iCloud 身份對應到哪個帳號」，舊留言、有幫助、檢舉與許願就改歸到你的帳號；證明用完 App 會刪除。對應關係不公開。沒有登入 iCloud 就不會做；有登入 iCloud 時，App 會先寫上述暫時證明，再由伺服器確認有沒有舊紀錄，從沒留過言的人伺服器查無，不會記下任何對應。</li>
       </ul>
       <p>這些資料不用於廣告或追蹤，也不提供給任何第三方。</p>
     </section>
@@ -147,7 +147,13 @@
 
     <section class="card">
       <h2>11. 打賞（App 內購買）</h2>
-      <p>「請作者喝咖啡」的付款由 Apple 的 App Store 處理，開發者拿不到你的姓名、Apple 帳號或付款資訊。App 只在你的裝置上記錄請過幾杯咖啡，用來顯示感謝文字。打賞不會解鎖任何功能。</p>
+      <p>「請作者喝咖啡」的付款由 Apple 的 App Store 處理，開發者拿不到你的姓名、Apple 帳號或付款資訊。App 會在你的裝置上記錄請過幾杯咖啡，用來顯示感謝文字。打賞不會解鎖任何功能。</p>
+      <ul>
+        <li><strong>公開贊助（選擇性）：</strong>購買前你可以選擇讓大家看到這筆打賞，出現在「請作者喝咖啡」下方的感謝跑馬燈。只有你勾選公開，App 才會把這筆交易送到開發者的伺服器；沒勾選就只留在你的裝置上。</li>
+        <li><strong>伺服器存什麼：</strong>交易識別碼（用來防止同一筆重複上榜）、商品、杯數、購買環境、時間，以及公開名稱（沒登入時你自己填的名字）或你的帳號（有登入時，顯示目前的暱稱，不帶 #短 ID）。伺服器為了驗證交易會讀取 Apple 簽署的交易資料，但不存原文。所有使用者都看得到「名字、杯數、日期」。</li>
+        <li><strong>保存與撤回：</strong>公開的條目會一直顯示在最新 20 筆之內；建立滿 30 天且已不在最新 20 筆，就會刪除。App 內沒有「取消公開」，想撤回請<a href="../support/">來信</a>申請下架。刪除帳號後，你的條目立刻不再顯示、與帳號脫鉤，但交易那一列（不含名字與帳號）會依上述期限保留，用來防止重複上榜。</li>
+      </ul>
+      <p>沒勾選公開的打賞，開發者的伺服器不會知道。</p>
     </section>
 
     <section class="card" id="zh-moderation">
@@ -271,7 +277,7 @@
         <li><strong>What is not uploaded:</strong> no account, device ID, time, correctness, or anything that identifies you. Uploading needs no sign-in, and your account is not attached even if you are signed in.</li>
         <li><strong>What the server stores:</strong> only the count of people per option per question—no individual records. The question bank version is only checked, not stored.</li>
         <li><strong>First use:</strong> after updating, a card on the Home screen explains this; nothing is uploaded until you tap “好” (OK), which also uploads your earlier answers once (the earliest attempt of each question). Tapping “不要分享” (Don’t share) turns sharing off.</li>
-        <li><strong>Turning it off:</strong> in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 選項統計 (Answer stats)”, turn off “匿名分享我的選項” (Share my choices anonymously) to stop uploading; anything not yet sent is discarded. Turning off “顯示大家的選擇” (Show everyone’s choices) hides the percentages and stops fetching them.</li>
+        <li><strong>Turning it off:</strong> in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 選項統計 (Answer stats)”, turn off “匿名分享我的選項” (Share my choices anonymously) to stop uploading; anything not yet sent is discarded. Turning off “顯示大家的選擇” (Show everyone’s choices) hides the percentages; the app still asks the server for question summaries (question IDs only, no identifiers) so the comment icon can show whether a question has comments.</li>
         <li><strong>Cannot be withdrawn:</strong> the uploaded counts contain no identifying information and the developer cannot tell which are yours, so they cannot be deleted or withdrawn.</li>
       </ul>
     </section>
@@ -299,7 +305,7 @@
         <li><strong>Where it is stored:</strong> the developer’s server (section 10). The developer can see this data and uses it only to run the board, handle reports, and keep it in order.</li>
         <li><strong>How long it is kept:</strong> until you delete it, the developer removes it under the <a href="../support/#comments-en">community guidelines</a>, you delete your account, or the board is discontinued.</li>
         <li><strong>Comments from before the move:</strong> the board used to be stored in Apple’s iCloud (CloudKit public database) and has been moved entirely to the developer’s server; their authors are first recorded by the anonymous ID CloudKit gave them, showing the old nickname and 4-character suffix. A read-only copy remains in CloudKit so older app versions can still show it; the developer deletes it once older versions are retired, or earlier on request by email.</li>
-        <li><strong>Claiming your old comments:</strong> after you sign in, if your device is signed in to iCloud, the app automatically proves to the server which old comments are yours: it writes a temporary proof to the CloudKit public database (your account ID and a one-time code, unreadable by other users); the server reads it through Apple’s service and records only which account this iCloud identity belongs to, and your old comments, helpful marks, reports, and requests move to your account. The app deletes the proof afterwards. The link is never made public. Nothing happens if you never posted or aren’t signed in to iCloud.</li>
+        <li><strong>Claiming your old comments:</strong> after you sign in, if your device is signed in to iCloud, the app automatically proves to the server which old comments are yours: it writes a temporary proof to the CloudKit public database (your account ID and a one-time code, unreadable by other users); the server reads it through Apple’s service and records only which account this iCloud identity belongs to, and your old comments, helpful marks, reports, and requests move to your account. The app deletes the proof afterwards. The link is never made public. Nothing happens if you aren’t signed in to iCloud; if you are, the app writes the temporary proof first and the server then checks for old records — if you never posted, none are found and no link is recorded.</li>
       </ul>
       <p>This data is not used for advertising or tracking and is not provided to any third party.</p>
     </section>
@@ -350,7 +356,13 @@
 
     <section class="card">
       <h2>11. Tips (in-app purchases)</h2>
-      <p>Payments for “Buy the Developer a Coffee” are handled by Apple’s App Store; the developer never receives your name, Apple Account, or payment information. The app only records on your device how many coffees you have bought, to show a thank-you message. Tips do not unlock any features.</p>
+      <p>Payments for “Buy the Developer a Coffee” are handled by Apple’s App Store; the developer never receives your name, Apple Account, or payment information. The app records on your device how many coffees you have bought, to show a thank-you message. Tips do not unlock any features.</p>
+      <ul>
+        <li><strong>Public thank-you (optional):</strong> before you buy, you can choose to let everyone see your tip in the thank-you ticker under “Buy the Developer a Coffee”. Only if you opt in does the app send the transaction to the developer’s server; otherwise it stays on your device.</li>
+        <li><strong>What the server stores:</strong> the transaction ID (to stop the same purchase being listed twice), product, number of coffees, purchase environment, time, and a public name (the name you type when signed out) or your account (when signed in; your current nickname is shown, without the #short ID). To verify the purchase the server reads the transaction data signed by Apple, but does not store it. Every user can see the name, number of coffees, and date.</li>
+        <li><strong>Retention and withdrawal:</strong> a public entry stays visible while it is among the latest 20; once it is 30 days old and no longer among the latest 20, it is deleted. The app has no “make private” button; to withdraw one, <a href="../support/">email us</a> to request removal. If you delete your account, your entries stop showing and are detached from the account right away, but the transaction row (without name or account) is kept for the period above to prevent duplicates.</li>
+      </ul>
+      <p>Tips you did not make public are unknown to the developer’s server.</p>
     </section>
 
     <section class="card" id="en-moderation">
