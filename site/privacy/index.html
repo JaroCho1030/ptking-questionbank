@@ -67,7 +67,7 @@
         <li><strong>上傳什麼：</strong>每一題你<strong>第一次</strong>作答選的選項（例如「113-1-NEURO-031 選 B」），以及題庫版本。沒選選項的不上傳；錯題重刷、重答不再上傳。</li>
         <li><strong>不上傳什麼：</strong>不帶帳號、裝置 ID、作答時間、對錯或任何能認出你的資料。上傳不需要登入，登入了也不會帶上帳號。</li>
         <li><strong>伺服器存什麼：</strong>只存「每題每個選項有幾個人選」的人數，不存單筆紀錄；題庫版本只用來檢查、不保存。</li>
-        <li><strong>第一次使用：</strong>更新後首頁會出一張說明卡，你按「好」之前不會上傳任何東西；按「好」時會把以前的作答補傳一次（每題最早那一次），按「不要分享」就不上傳。</li>
+        <li><strong>第一次使用：</strong>更新後首頁會出一張說明卡，你按「好」之前不會上傳任何東西；按「好」後，以前的作答（每題最早那一次）會排入佇列，之後按日分批補傳；按「不要分享」就不上傳。</li>
         <li><strong>怎麼關：</strong>「我的 › 設定 › 社群 › 選項統計」關掉「匿名分享我的選項」就不再上傳，還沒送出的也會清掉。關掉「顯示大家的選擇」則不顯示比例；App 仍會向伺服器查題目摘要（只送題目 ID、不帶任何識別碼），用來顯示留言圖示有沒有留言。</li>
         <li><strong>無法撤回：</strong>已上傳的人數裡沒有任何識別資料，開發者也分不出哪一筆是你的，所以無法刪除或撤回。</li>
       </ul>
@@ -76,12 +76,12 @@
     <section class="card" id="zh-battle">
       <h2>5. 對戰與好友</h2>
       <ul>
-        <li><strong>對戰時對手看得到：</strong>你的暱稱、頭像、短 ID，以及這個範圍的積分。對戰中沒有聊天或自由輸入的文字。</li>
+        <li><strong>對戰時對手看得到：</strong>你的暱稱與頭像；計積分的對局還看得到你這個範圍的積分（和電腦對戰不計積分）。對戰中沒有聊天或自由輸入的文字。</li>
         <li><strong>伺服器存什麼：</strong>每一局的題目、你每題選的選項與用時、分數、勝負，以及六科與混合各自的積分。這份對戰紀錄和你裝置上的作答紀錄分開存（對戰答過的題也會照一般作答記進你的裝置）。</li>
         <li><strong>影子對手：</strong>隨機配對打完的局，會被當成「影子」讓其他玩家挑戰：同一組題目、照你當時每題的選項與用時重播，對手看得到你的暱稱與頭像。被你封鎖的人配不到你的影子。</li>
-        <li><strong>好友：</strong>加好友（用「暱稱 #短 ID」搜尋、好友連結或對戰結束畫面）要對方同意。好友看得到你的積分、場數與勝率，並列在好友榜；在「我的 › 設定 › 社群」關掉「分享戰績給好友」後，好友只看得到暱稱與頭像。沒有公開排行榜。</li>
+        <li><strong>好友：</strong>加好友（用「暱稱 #短 ID」搜尋、好友連結或對戰結束畫面）要對方同意。好友看得到你的積分、場數與勝率，並列在好友榜；在「我的 › 設定 › 社群」關掉「分享戰績給好友」後，好友只看得到暱稱、頭像與短 ID。沒有公開排行榜。</li>
         <li><strong>邀請連結：</strong>好友連結 7 天內有效、熟人對戰邀請 10 分鐘內有效，過期 7 天後從伺服器刪除；拿到連結的人都能用，請只傳給認識的人。</li>
-        <li><strong>保存期間：</strong>對戰紀錄、積分、好友關係保留到你刪除帳號。App 裡只看得到你最近 50 局。</li>
+        <li><strong>保存期間：</strong>對戰紀錄、積分、好友關係保留到你刪除帳號；解除好友、封鎖，或對方刪除帳號時，好友關係會提早結束。App 裡只看得到你最近 50 局。</li>
       </ul>
     </section>
 
@@ -103,9 +103,9 @@
 
     <section class="card" id="zh-room">
       <h2>7. 讀書室</h2>
-      <p>讀書室是幾個熟人共用的小房間（最多 8 人），只能用邀請連結加入。房友看得到彼此的頭像、暱稱與狀態簽名，可以「敲一下」提醒對方刷題，或邀對方來一場對戰。讀書室<strong>不顯示任何讀書數據或上線狀態</strong>（題數、連續天數、是不是正在讀書都不會出現）。</p>
+      <p>讀書室是幾個熟人共用的小房間（房主可選 4、8、12 或 16 人，預設 8 人），只能用邀請連結加入。房友看得到彼此的頭像、暱稱與狀態簽名，可以「敲一下」提醒對方刷題，或邀對方來一場對戰。讀書室<strong>不顯示任何讀書數據或上線狀態</strong>（題數、連續天數、是不是正在讀書都不會出現）。</p>
       <ul>
-        <li><strong>房友看得到的內容：</strong>你的「暱稱 #短 ID」、頭像、狀態簽名（最多 30 字）與房名。只有同一間的成員看得到。請不要在狀態簽名或房名寫真實姓名、聯絡方式等個人資料。</li>
+        <li><strong>房友看得到的內容：</strong>你的「暱稱 #短 ID」、頭像、狀態簽名（最多 30 字）與房名。只有同一間的成員看得到；拿到有效邀請連結的登入者，加入前也看得到房名、房主的暱稱與短 ID，以及目前人數。請不要在狀態簽名或房名寫真實姓名、聯絡方式等個人資料。</li>
         <li><strong>存放位置：</strong>房名、成員與狀態簽名存在開發者的伺服器（第 10 節），開發者看得到，只用於讀書室運作與處理檢舉。伺服器不記錄你什麼時候打開讀書室或是否在線上。</li>
         <li><strong>邀請連結：</strong>拿到連結的人都能加入，請只傳給認識的人。房主可以關閉邀請連結；房主移出成員時會換一條新連結，舊連結失效。</li>
         <li><strong>敲一下：</strong>你輸入的句子（最多 30 字）連同你的「暱稱 #短 ID」由伺服器轉成推播送給對方（第 9 節），<strong>句子不寫進資料庫或日誌</strong>；伺服器只記「你下次什麼時候能再敲他」（1 小時後自動刪除）。</li>
@@ -149,7 +149,7 @@
       <h2>11. 打賞（App 內購買）</h2>
       <p>「請作者喝咖啡」的付款由 Apple 的 App Store 處理，開發者拿不到你的姓名、Apple 帳號或付款資訊。App 會在你的裝置上記錄請過幾杯咖啡，用來顯示感謝文字。打賞不會解鎖任何功能。</p>
       <ul>
-        <li><strong>公開贊助（選擇性）：</strong>購買前你可以選擇讓大家看到這筆打賞，出現在「請作者喝咖啡」下方的感謝跑馬燈。只有你勾選公開，App 才會把這筆交易送到開發者的伺服器；沒勾選就只留在你的裝置上。</li>
+        <li><strong>公開贊助（選擇性）：</strong>購買前你可以選擇讓大家看到這筆打賞，出現在「請作者喝咖啡」下方的感謝跑馬燈。只有你勾選公開，App 才會把這筆交易送到開發者的伺服器；沒勾選就只留在你的裝置上。目前只有 iPhone／iPad 版有感謝跑馬燈；登入後「公開贊助」預設是勾選的，購買前可以取消。</li>
         <li><strong>伺服器存什麼：</strong>交易識別碼（用來防止同一筆重複上榜）、商品、杯數、購買環境、時間，以及公開名稱（沒登入時你自己填的名字）或你的帳號（有登入時，顯示目前的暱稱，不帶 #短 ID）。伺服器為了驗證交易會讀取 Apple 簽署的交易資料，但不存原文。所有使用者都看得到「名字、杯數、日期」。</li>
         <li><strong>保存與撤回：</strong>公開的條目會一直顯示在最新 20 筆之內；建立滿 30 天且已不在最新 20 筆，就會刪除。App 內沒有「取消公開」，想撤回請<a href="../support/">來信</a>申請下架。刪除帳號後，你的條目立刻不再顯示、與帳號脫鉤，但交易那一列（不含名字與帳號）會依上述期限保留，用來防止重複上榜。</li>
       </ul>
@@ -276,7 +276,7 @@
         <li><strong>What is uploaded:</strong> the option you chose the <strong>first time</strong> you answered each question (e.g. “113-1-NEURO-031: B”) and the question bank version. Unanswered questions are not uploaded; re-answering or reviewing wrong answers uploads nothing.</li>
         <li><strong>What is not uploaded:</strong> no account, device ID, time, correctness, or anything that identifies you. Uploading needs no sign-in, and your account is not attached even if you are signed in.</li>
         <li><strong>What the server stores:</strong> only the count of people per option per question—no individual records. The question bank version is only checked, not stored.</li>
-        <li><strong>First use:</strong> after updating, a card on the Home screen explains this; nothing is uploaded until you tap “好” (OK), which also uploads your earlier answers once (the earliest attempt of each question). Tapping “不要分享” (Don’t share) turns sharing off.</li>
+        <li><strong>First use:</strong> after updating, a card on the Home screen explains this; nothing is uploaded until you tap “好” (OK), after which your earlier answers (the earliest attempt of each question) are queued and uploaded in daily batches. Tapping “不要分享” (Don’t share) turns sharing off.</li>
         <li><strong>Turning it off:</strong> in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 選項統計 (Answer stats)”, turn off “匿名分享我的選項” (Share my choices anonymously) to stop uploading; anything not yet sent is discarded. Turning off “顯示大家的選擇” (Show everyone’s choices) hides the percentages; the app still asks the server for question summaries (question IDs only, no identifiers) so the comment icon can show whether a question has comments.</li>
         <li><strong>Cannot be withdrawn:</strong> the uploaded counts contain no identifying information and the developer cannot tell which are yours, so they cannot be deleted or withdrawn.</li>
       </ul>
@@ -285,12 +285,12 @@
     <section class="card" id="en-battle">
       <h2>5. Battles and friends</h2>
       <ul>
-        <li><strong>What opponents see:</strong> your nickname, avatar, short ID, and your rating for that subject. There is no chat or free text in battles.</li>
+        <li><strong>What opponents see:</strong> your nickname and avatar, plus your rating for that subject in rated matches (matches against the computer are unrated). There is no chat or free text in battles.</li>
         <li><strong>What the server stores:</strong> for each match, the questions, the option you chose and the time you took for each, your score and result, and your ratings for each of the six subjects and Mixed. This is kept separately from the study records on your device (questions answered in battles are also recorded on your device like any other answer).</li>
         <li><strong>Replay opponents:</strong> completed random matches may be used as a “replay” for other players to challenge: the same questions, replaying your choices and times, with your nickname and avatar shown. People you block are never matched with your replays.</li>
-        <li><strong>Friends:</strong> adding a friend (by “nickname #ID”, a friend link, or the results screen) requires their consent. Friends see your rating, number of matches, and win rate, and you appear on their friends leaderboard; turn off “分享戰績給好友” (Share stats with friends) in “我的 (Me) › 設定 (Settings) › 社群 (Community)” and friends see only your nickname and avatar. There is no public leaderboard.</li>
+        <li><strong>Friends:</strong> adding a friend (by “nickname #ID”, a friend link, or the results screen) requires their consent. Friends see your rating, number of matches, and win rate, and you appear on their friends leaderboard; turn off “分享戰績給好友” (Share stats with friends) in “我的 (Me) › 設定 (Settings) › 社群 (Community)” and friends see only your nickname, avatar and short ID. There is no public leaderboard.</li>
         <li><strong>Invite links:</strong> friend links are valid for 7 days and friendly-match invitations for 10 minutes, and are deleted from the server 7 days after they expire. Anyone with the link can use it, so share it only with people you know.</li>
-        <li><strong>How long it is kept:</strong> battle records, ratings, and friendships are kept until you delete your account. The app shows your most recent 50 matches.</li>
+        <li><strong>How long it is kept:</strong> battle records, ratings, and friendships are kept until you delete your account; a friendship ends earlier if either side removes it, blocks, or deletes their account. The app shows your most recent 50 matches.</li>
       </ul>
     </section>
 
@@ -312,9 +312,9 @@
 
     <section class="card" id="en-room">
       <h2>7. Study rooms</h2>
-      <p>A study room is a small shared room for a few people who know each other (up to 8), joined only via an invite link. Members see each other’s avatar, nickname, and status line, and can “nudge” each other to practice or invite each other to a battle. Study rooms <strong>never show study statistics or online status</strong> (question counts, streaks, and whether someone is studying are never displayed).</p>
+      <p>A study room is a small shared room for a few people who know each other (the owner picks a limit of 4, 8, 12 or 16; default 8), joined only via an invite link. Members see each other’s avatar, nickname, and status line, and can “nudge” each other to practice or invite each other to a battle. Study rooms <strong>never show study statistics or online status</strong> (question counts, streaks, and whether someone is studying are never displayed).</p>
       <ul>
-        <li><strong>What members see:</strong> your “nickname #ID”, avatar, status line (up to 30 characters), and the room name—visible only to members of that room. Please don’t put your real name or contact details in your status line or room name.</li>
+        <li><strong>What members see:</strong> your “nickname #ID”, avatar, status line (up to 30 characters), and the room name—visible only to members of that room (a signed-in person holding a valid invite link can also see the room name, the owner’s nickname and short ID, and the current member count before joining). Please don’t put your real name or contact details in your status line or room name.</li>
         <li><strong>Where it is stored:</strong> room names, members, and status lines are stored on the developer’s server (section 10). The developer can see them and uses them only to run study rooms and handle reports. The server does not record when you open a room or whether you are online.</li>
         <li><strong>Invite links:</strong> anyone with the link can join, so share it only with people you know. The owner can close the link; when the owner removes a member, a new link replaces the old one.</li>
         <li><strong>Nudges:</strong> the message you type (up to 30 characters) and your “nickname #ID” are turned into a push notification by the server (section 9). <strong>The message is never written to a database or log</strong>; the server keeps only when you may nudge that person again (deleted after an hour).</li>
@@ -358,7 +358,7 @@
       <h2>11. Tips (in-app purchases)</h2>
       <p>Payments for “Buy the Developer a Coffee” are handled by Apple’s App Store; the developer never receives your name, Apple Account, or payment information. The app records on your device how many coffees you have bought, to show a thank-you message. Tips do not unlock any features.</p>
       <ul>
-        <li><strong>Public thank-you (optional):</strong> before you buy, you can choose to let everyone see your tip in the thank-you ticker under “Buy the Developer a Coffee”. Only if you opt in does the app send the transaction to the developer’s server; otherwise it stays on your device.</li>
+        <li><strong>Public thank-you (optional):</strong> before you buy, you can choose to let everyone see your tip in the thank-you ticker under “Buy the Developer a Coffee”. Only if you opt in does the app send the transaction to the developer’s server; otherwise it stays on your device. Only the iPhone/iPad app has the ticker for now; when you are signed in, “public thank-you” is pre-selected and you can untick it before buying.</li>
         <li><strong>What the server stores:</strong> the transaction ID (to stop the same purchase being listed twice), product, number of coffees, purchase environment, time, and a public name (the name you type when signed out) or your account (when signed in; your current nickname is shown, without the #short ID). To verify the purchase the server reads the transaction data signed by Apple, but does not store it. Every user can see the name, number of coffees, and date.</li>
         <li><strong>Retention and withdrawal:</strong> a public entry stays visible while it is among the latest 20; once it is 30 days old and no longer among the latest 20, it is deleted. The app has no “make private” button; to withdraw one, <a href="../support/">email us</a> to request removal. If you delete your account, your entries stop showing and are detached from the account right away, but the transaction row (without name or account) is kept for the period above to prevent duplicates.</li>
       </ul>
