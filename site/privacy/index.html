@@ -17,7 +17,7 @@
 
   <div id="zh">
     <section class="card summary">
-      <p><strong>刷題、模擬考、錯題本不用帳號，你的作答紀錄不會上傳，也不分享或販售任何資料。</strong>沒有廣告，也沒有任何分析或追蹤工具。作答紀錄只存在你的裝置和你自己的 iCloud（Android 是你自己的 Google 備份），開發者看不到。</p>
+      <p><strong>刷題、模擬考、錯題本不用帳號，你的作答紀錄不會上傳，開發者不販售資料、也不把資料用於廣告或追蹤。</strong>沒有廣告，也沒有任何分析或追蹤工具。作答紀錄只存在你的裝置和你自己的 iCloud（Android 是你自己的 Google 備份），開發者看不到。</p>
       <p>唯一的例外是<strong>匿名的選項統計</strong>：每題你第一次選的選項會匿名上傳，用來顯示「大家都選哪個」，不帶帳號或任何能認出你的資料，可以在設定關掉（見<a href="#zh-stats">第 4 節</a>）。</p>
       <p><strong>對戰、好友、題目留言板、讀書室與許願詳解</strong>要用 Apple 或 Google 帳號登入。登入後，開發者的伺服器會存登入服務給的識別碼、你的暱稱與頭像、你發的內容和對戰紀錄，<strong>不存 email 或姓名</strong>（見<a href="#zh-account">第 3 節</a>）。不登入就不會有這些資料。</p>
       <p>iPhone／iPad 版與 Android 版的功能相同，不一樣的地方寫在<a href="#zh-android">第 15 節</a>。你可以隨時在 App 裡刪除帳號（見<a href="#zh-delete">第 13 節</a>）。</p>
@@ -27,8 +27,9 @@
       <h2>1. 你的作答紀錄存在哪裡</h2>
       <ul>
         <li><strong>裝置上：</strong>作答紀錄、模擬考、錯題本、收藏、筆記與設定都存在你的裝置上。</li>
-        <li><strong>iCloud 同步：</strong>如果你的裝置登入了 iCloud，這些資料會透過 Apple 的 iCloud（CloudKit 私人資料庫）同步到你自己的 iCloud 帳號，讓同一個 Apple 帳號的裝置看到相同紀錄。這份資料只有你能存取，開發者無法讀取。iCloud 的資料處理適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。</li>
+        <li><strong>iCloud 同步：</strong>如果你的裝置登入了 iCloud，這些資料會透過 Apple 的 iCloud（CloudKit 私人資料庫）同步到你自己的 iCloud 帳號，讓同一個 Apple 帳號的裝置看到相同紀錄。這份資料只有你能存取，開發者無法讀取。你可以在「我的 › 設定 › 同步」關掉 iCloud 同步（重新開啟 App 後生效）；關閉後紀錄只存在這台裝置，已經在 iCloud 的資料不會被刪，要刪請看第 13 節。iCloud 的資料處理適用 <a href="https://www.apple.com/tw/legal/privacy/">Apple 隱私權政策</a>。</li>
         <li><strong>備份檔：</strong>App 會在「檔案」App 的「我的 iPhone › 物治王」資料夾自動備份；你也可以自選一個備份資料夾或手動匯出備份檔。這些檔案只存在你選的位置，由你自己管理。</li>
+        <li><strong>輸出 CSV：</strong>你可以把錯題與模擬考的作答紀錄、收藏標籤輸出成 CSV 檔，再用分享選單存到檔案或傳給你選的 App。檔案由 App 在你的裝置上產生，不經過開發者的伺服器；傳出去之後由你選的位置或 App 管理。</li>
         <li><strong>不上傳到開發者：</strong>登入帳號也不會把作答紀錄上傳到開發者的伺服器。例外只有兩個：第 4 節的匿名選項統計，以及對戰時的作答（第 5 節）。</li>
       </ul>
     </section>
@@ -67,7 +68,7 @@
         <li><strong>上傳什麼：</strong>每一題你<strong>第一次</strong>作答選的選項（例如「113-1-NEURO-031 選 B」），以及題庫版本。沒選選項的不上傳；錯題重刷、重答不再上傳。</li>
         <li><strong>不上傳什麼：</strong>不帶帳號、裝置 ID、作答時間、對錯或任何能認出你的資料。上傳不需要登入，登入了也不會帶上帳號。</li>
         <li><strong>伺服器存什麼：</strong>只存「每題每個選項有幾個人選」的人數，不存單筆紀錄；題庫版本只用來檢查、不保存。</li>
-        <li><strong>第一次使用：</strong>更新後首頁會出一張說明卡，你按「好」之前不會上傳任何東西；按「好」後，以前的作答（每題最早那一次）會排入佇列，之後按日分批補傳；按「不要分享」就不上傳。</li>
+        <li><strong>第一次使用：</strong>更新後首頁會出一張說明卡，你按「同意匿名分享」之前不會上傳任何東西；按後，以前的作答（每題最早那一次）會排入佇列，之後按日分批補傳，已上傳的無法撤回；按「不要分享」就不上傳。Android 版的說明卡在 Android 版上架時比照 iPhone／iPad 版（第 15 節）。</li>
         <li><strong>怎麼關：</strong>「我的 › 設定 › 社群 › 選項統計」關掉「匿名分享我的選項」就不再上傳，還沒送出的也會清掉。關掉「顯示大家的選擇」則不顯示比例；App 仍會向伺服器查題目摘要（只送題目 ID、不帶任何識別碼），用來顯示留言圖示有沒有留言。</li>
         <li><strong>無法撤回：</strong>已上傳的人數裡沒有任何識別資料，開發者也分不出哪一筆是你的，所以無法刪除或撤回。</li>
       </ul>
@@ -96,9 +97,9 @@
         <li><strong>存放位置：</strong>開發者的伺服器（第 10 節）。開發者看得到這些資料，只用於顯示留言板、處理檢舉與維護秩序。</li>
         <li><strong>保存期間：</strong>保留到你自己刪除、開發者依<a href="../support/#comments">社群規範</a>移除、你刪除帳號，或留言板停止服務為止。</li>
         <li><strong>搬家前的舊留言：</strong>留言板以前存在 Apple 的 iCloud（CloudKit 公開資料庫），已全部搬到開發者的伺服器，作者先記成當時 CloudKit 給的匿名 ID、顯示舊的暱稱與 4 碼後綴。搬家前的資料另以唯讀方式留在 CloudKit，讓還沒更新的舊版 App 看得到，舊版全部淘汰後由開發者刪除；想提早刪除請來信。</li>
-        <li><strong>認領舊留言：</strong>你登入帳號後，如果裝置登入了 iCloud，App 會自動向伺服器證明你是哪些舊留言的作者：在 CloudKit 公開資料庫寫一筆暫時的證明（你的帳號 ID 與一次性代碼，其他使用者讀不到），伺服器用 Apple 提供的管道讀取後，只記下「這個 iCloud 身份對應到哪個帳號」，舊留言、有幫助、檢舉與許願就改歸到你的帳號；證明用完 App 會刪除。對應關係不公開。沒有登入 iCloud 就不會做；有登入 iCloud 時，App 會先寫上述暫時證明，再由伺服器確認有沒有舊紀錄，從沒留過言的人伺服器查無，不會記下任何對應。</li>
+        <li><strong>認領舊留言：</strong>你登入帳號後，如果裝置登入了 iCloud，App 會自動向伺服器證明你是哪些舊留言的作者：在 CloudKit 公開資料庫寫一筆暫時的證明（你的帳號 ID 與一次性代碼，其他使用者讀不到），伺服器用 Apple 提供的管道讀取後，只記下「這個 iCloud 身份對應到哪個帳號」，舊留言、有幫助、檢舉與許願就改歸到你的帳號；證明用完 App 會嘗試刪除；App 來不及刪（例如被關閉）時，證明本身只有 5 分鐘有效，伺服器不會再接受，開發者也會定期清掉逾期殘留。對應關係不公開。沒有登入 iCloud 就不會做；有登入 iCloud 時，App 會先寫上述暫時證明，再由伺服器確認有沒有舊紀錄，沒有可認領的舊紀錄（舊留言、有幫助、檢舉或許願）的人，伺服器查無，不會記下任何對應。</li>
       </ul>
-      <p>這些資料不用於廣告或追蹤，也不提供給任何第三方。</p>
+      <p>這些資料不用於廣告或追蹤，也不販售。留言與回覆、你的「暱稱 #短 ID」與頭像是公開顯示給其他使用者的；除此之外，只有代開發者處理資料的服務供應商（第 10 節）會經手，不提供給其他第三方。</p>
     </section>
 
     <section class="card" id="zh-room">
@@ -170,7 +171,7 @@
     <section class="card" id="zh-delete">
       <h2 id="delete-account">13. 刪除你的資料</h2>
       <ul>
-        <li><strong>刪除帳號：</strong>「我的 › 設定 › 社群 › 刪除帳號」。沒辦法打開 App 的話，請來信附上你的「暱稱 #短 ID」；我們會先請你證明是帳號本人（把頭像換成我們指定的圖案），確認後代為刪除，約 15 分鐘內生效，並回信告知。刪除後伺服器上這個帳號的資料會立即刪除：
+        <li><strong>刪除帳號：</strong>「我的 › 設定 › 社群 › 刪除帳號」。沒辦法打開 App 的話（例如換了手機、被停權），可以到<a href="https://ptking-battle.snwjaro.workers.dev/delete-account">刪除帳號網頁</a>，用原本綁定帳號的 Apple 或 Google 登入，核對暱稱與短 ID 後按「確認刪除」；登入只用來確認你是帳號本人，不會建立新帳號。確認後排入刪除，通常約 15 分鐘內生效。刪除後伺服器上這個帳號的資料會立即刪除：
           <ul>
             <li>登入識別碼、暱稱、頭像、登入狀態、推播 token、積分、對戰紀錄與影子、好友與邀請、封鎖與靜音名單、有幫助、許願、你發出與收到的檢舉，以及讀書室成員資料。</li>
             <li>你的留言與回覆變成「此留言已刪除」（內文與暱稱清除），別人回覆你的串不會斷。</li>
@@ -179,6 +180,7 @@
             <li>例外：被停權者識別碼的單向雜湊（第 12 節）；Apple 授權憑證在撤銷完成前加密保留（不含你的帳號 ID；最多重試約 7 天，仍失敗再保留約 30 天後刪除）。</li>
           </ul>
           裝置上的作答紀錄不受影響。</li>
+        <li><strong>備份與舊副本：</strong>伺服器資料庫有時間回溯備份（Cloudflare D1，我們使用免費方案，保留 7 天），被刪的資料最多會在備份裡再留 7 天，期滿自動消失，不會用來還原已刪除的帳號。搬家前的舊留言在 CloudKit 公開資料庫留有唯讀副本（第 6 節）。如果你的帳號認領過舊留言，刪除帳號時我們會把這些舊副本排入清除，由開發者在 CloudKit 刪掉；從沒認領過的舊留言，請來信附上舊暱稱與 4 碼後綴，我們依此尋找並刪除。</li>
         <li><strong>逐則刪除留言：</strong>在留言的「⋯ › 刪除」；想一次刪除全部留言但保留帳號，請來信附上「暱稱 #短 ID」。</li>
         <li><strong>選項統計：</strong>無法刪除（第 4 節）。</li>
         <li><strong>作答紀錄：</strong>刪除 App 會移除裝置上的資料（「檔案」App 裡的自動備份也會一起刪除）；存在 iCloud 的資料到 iPhone「設定 ›［你的名字］› iCloud › 管理儲存空間」刪除；你自選資料夾裡的備份檔直接刪除該檔案即可。</li>
@@ -193,7 +195,7 @@
 
     <section class="card" id="zh-android">
       <h2>15. Android 版</h2>
-      <p>Android 版的功能與第 2–14 節相同（登入、選項統計、對戰、留言板、讀書室、許願詳解），不一樣的地方如下：</p>
+      <p>以下適用於 Android 版上架後（Android 版上架前這一節不適用）。Android 版的功能與第 2–14 節相同（登入、選項統計、對戰、留言板、讀書室、許願詳解），不一樣的地方如下：</p>
       <ul>
         <li><strong>作答紀錄：</strong>存在你的手機上，不會同步到 iCloud 或任何伺服器。每次離開 App，會在手機上自動備份一份（存在 App 自己的儲存空間）。</li>
         <li><strong>Google 備份：</strong>如果你的手機開啟了 Google 備份，Android 會把本 App 的作答紀錄與設定備份到你自己的 Google 帳號，換手機或重新安裝時自動還原；用傳輸線或無線把資料轉移到新手機時，也會一起帶過去。這份備份由 Google 處理，開發者無法讀取，適用 <a href="https://policies.google.com/privacy?hl=zh-TW">Google 隱私權政策</a>。</li>
@@ -207,12 +209,14 @@
     </section>
 
     <section class="card">
-      <h2>16. 政策變更</h2>
+      <h2>16. 你的權利、資料位置與選擇</h2>
+      <p>你可以來信（第 18 節）申請查詢、取得副本、更正、停止使用或刪除你在伺服器上的資料；刪除也可以直接在 App 內做（第 13 節）。伺服器與資料庫架在 Cloudflare 的全球網路上，資料可能在台灣以外的地區處理。不登入、不提供這些資料，仍然可以使用刷題、模擬考、錯題本、數據與題目詳解，也可以看題目留言；只有對戰、好友、讀書室、許願詳解，以及留言、回覆、按有幫助與檢舉需要登入。</p>
+      <h2>17. 政策變更</h2>
       <p>本政策若有變更，會更新這一頁並修改上方的生效日期。如果未來 App 要收集更多資料，會先更新本頁，以及 App Store 與 Google Play 上的隱私權標示。</p>
     </section>
 
     <section class="card">
-      <h2>17. 聯絡我們</h2>
+      <h2>18. 聯絡我們</h2>
       <p>對本政策有任何問題，或要申請刪除帳號、留言，請來信：</p>
       <p class="mail"><a href="mailto:inchloom@gmail.com">inchloom@gmail.com</a></p>
       <p>你寄來的信（包括回報問題、檢舉信）會讓開發者看到你的 email 地址與信件內容，只用來回覆與處理問題。</p>
@@ -226,7 +230,7 @@
     <p class="meta">Effective date: November 25, 2026</p>
 
     <section class="card summary">
-      <p><strong>Practice, mock exams, and the wrong-answer list need no account. Your study records are not uploaded, and no data is shared or sold.</strong> There are no ads and no analytics or tracking tools. Your study records stay on your devices and in your own iCloud (on Android, your own Google backup); the developer cannot see them.</p>
+      <p><strong>Practice, mock exams, and the wrong-answer list need no account. Your study records are not uploaded, and the developer does not sell data or use it for advertising or tracking.</strong> There are no ads and no analytics or tracking tools. Your study records stay on your devices and in your own iCloud (on Android, your own Google backup); the developer cannot see them.</p>
       <p>The one exception is <strong>anonymous answer stats</strong>: the option you choose the first time you answer each question is uploaded anonymously to show which options people chose, with no account or anything that identifies you, and you can turn it off (see <a href="#en-stats">section 4</a>).</p>
       <p><strong>Battles, friends, the question comment board, study rooms, and explanation requests</strong> require signing in with Apple or Google. Once you sign in, the developer’s server stores the identifier from the sign-in service, your nickname and avatar, what you post, and your battle records—<strong>never your email or name</strong> (see <a href="#en-account">section 3</a>). If you don’t sign in, none of this exists.</p>
       <p>The iPhone/iPad and Android versions have the same features; differences are in <a href="#en-android">section 15</a>. You can delete your account in the app at any time (see <a href="#en-delete">section 13</a>).</p>
@@ -236,8 +240,9 @@
       <h2>1. Where your study records are stored</h2>
       <ul>
         <li><strong>On your device:</strong> answer history, mock exams, wrong-answer lists, bookmarks, notes, and settings are stored on your device.</li>
-        <li><strong>iCloud sync:</strong> if your device is signed in to iCloud, this data is synced to your own iCloud account through Apple’s iCloud (CloudKit private database), so your devices using the same Apple Account show the same records. Only you can access this data; the developer cannot read it. iCloud is governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</li>
+        <li><strong>iCloud sync:</strong> if your device is signed in to iCloud, this data is synced to your own iCloud account through Apple’s iCloud (CloudKit private database), so your devices using the same Apple Account show the same records. Only you can access this data; the developer cannot read it. You can turn iCloud sync off in “我的 (Me) › 設定 (Settings) › sync” (it takes effect after you reopen the app); after that, records stay only on this device, and data already in iCloud is not deleted (see section 13). iCloud is governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</li>
         <li><strong>Backup files:</strong> the app automatically saves backups to “On My iPhone › 物治王” in the Files app. You can also choose your own backup folder or export a backup file manually. These files exist only where you put them and are managed by you.</li>
+        <li><strong>CSV export:</strong> you can export your wrong-answer and mock exam records, with bookmark tags, as a CSV file and save it or send it to an app you choose through the share sheet. The file is created on your device and never passes through the developer’s server; once shared, it is managed by the place or app you chose.</li>
         <li><strong>Not uploaded to the developer:</strong> signing in does not upload your study records to the developer’s server. The only exceptions are the anonymous answer stats (section 4) and your answers during battles (section 5).</li>
       </ul>
     </section>
@@ -276,7 +281,7 @@
         <li><strong>What is uploaded:</strong> the option you chose the <strong>first time</strong> you answered each question (e.g. “113-1-NEURO-031: B”) and the question bank version. Unanswered questions are not uploaded; re-answering or reviewing wrong answers uploads nothing.</li>
         <li><strong>What is not uploaded:</strong> no account, device ID, time, correctness, or anything that identifies you. Uploading needs no sign-in, and your account is not attached even if you are signed in.</li>
         <li><strong>What the server stores:</strong> only the count of people per option per question—no individual records. The question bank version is only checked, not stored.</li>
-        <li><strong>First use:</strong> after updating, a card on the Home screen explains this; nothing is uploaded until you tap “好” (OK), after which your earlier answers (the earliest attempt of each question) are queued and uploaded in daily batches. Tapping “不要分享” (Don’t share) turns sharing off.</li>
+        <li><strong>First use:</strong> after updating, a card on the Home screen explains this; nothing is uploaded until you tap “同意匿名分享” (Agree to share anonymously), after which your earlier answers (the earliest attempt of each question) are queued and uploaded in daily batches, and what is uploaded cannot be withdrawn. Tapping “不要分享” (Don’t share) turns sharing off. On Android, the card will match the iPhone/iPad one when the Android version is released (section 15).</li>
         <li><strong>Turning it off:</strong> in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 選項統計 (Answer stats)”, turn off “匿名分享我的選項” (Share my choices anonymously) to stop uploading; anything not yet sent is discarded. Turning off “顯示大家的選擇” (Show everyone’s choices) hides the percentages; the app still asks the server for question summaries (question IDs only, no identifiers) so the comment icon can show whether a question has comments.</li>
         <li><strong>Cannot be withdrawn:</strong> the uploaded counts contain no identifying information and the developer cannot tell which are yours, so they cannot be deleted or withdrawn.</li>
       </ul>
@@ -305,9 +310,9 @@
         <li><strong>Where it is stored:</strong> the developer’s server (section 10). The developer can see this data and uses it only to run the board, handle reports, and keep it in order.</li>
         <li><strong>How long it is kept:</strong> until you delete it, the developer removes it under the <a href="../support/#comments-en">community guidelines</a>, you delete your account, or the board is discontinued.</li>
         <li><strong>Comments from before the move:</strong> the board used to be stored in Apple’s iCloud (CloudKit public database) and has been moved entirely to the developer’s server; their authors are first recorded by the anonymous ID CloudKit gave them, showing the old nickname and 4-character suffix. A read-only copy remains in CloudKit so older app versions can still show it; the developer deletes it once older versions are retired, or earlier on request by email.</li>
-        <li><strong>Claiming your old comments:</strong> after you sign in, if your device is signed in to iCloud, the app automatically proves to the server which old comments are yours: it writes a temporary proof to the CloudKit public database (your account ID and a one-time code, unreadable by other users); the server reads it through Apple’s service and records only which account this iCloud identity belongs to, and your old comments, helpful marks, reports, and requests move to your account. The app deletes the proof afterwards. The link is never made public. Nothing happens if you aren’t signed in to iCloud; if you are, the app writes the temporary proof first and the server then checks for old records — if you never posted, none are found and no link is recorded.</li>
+        <li><strong>Claiming your old comments:</strong> after you sign in, if your device is signed in to iCloud, the app automatically proves to the server which old comments are yours: it writes a temporary proof to the CloudKit public database (your account ID and a one-time code, unreadable by other users); the server reads it through Apple’s service and records only which account this iCloud identity belongs to, and your old comments, helpful marks, reports, and requests move to your account. The app tries to delete the proof afterwards; if the app can’t (for example, it is closed), the proof is valid for only 5 minutes and the server will no longer accept it, and the developer periodically clears expired leftovers. The link is never made public. Nothing happens if you aren’t signed in to iCloud; if you are, the app writes the temporary proof first and the server then checks for old records — if you had no old records to claim (comments, helpful votes, reports or explanation requests), none are found and no link is recorded.</li>
       </ul>
-      <p>This data is not used for advertising or tracking and is not provided to any third party.</p>
+      <p>This data is not used for advertising or tracking and is not sold. Comments and replies, your “nickname #ID”, and your avatar are shown publicly to other users; beyond that, only the service providers that process data on the developer’s behalf (section 10) handle it, and it is not provided to any other third party.</p>
     </section>
 
     <section class="card" id="en-room">
@@ -379,7 +384,7 @@
     <section class="card" id="en-delete">
       <h2 id="delete-account-en">13. Deleting your data</h2>
       <ul>
-        <li><strong>Delete your account:</strong> “我的 (Me) › 設定 (Settings) › 社群 (Community) › 刪除帳號 (Delete account)”. If you can’t open the app, email us with your “nickname #ID”; we will first ask you to prove the account is yours (by switching your avatar to one we name), then delete it—it takes effect within about 15 minutes—and reply. Deleting removes this account’s data from the server immediately:
+        <li><strong>Delete your account:</strong> “我的 (Me) › 設定 (Settings) › 社群 (Community) › 刪除帳號 (Delete account)”. If you can’t open the app (for example, you changed phones or were suspended), go to the <a href="https://ptking-battle.snwjaro.workers.dev/delete-account">account deletion page</a>, sign in with the Apple or Google account linked to your account, check your nickname and short ID, and press “Confirm”. Signing in only confirms that the account is yours; it does not create a new account. Once confirmed, the deletion is queued and usually takes effect within about 15 minutes. Deleting removes this account’s data from the server immediately:
           <ul>
             <li>your sign-in identifiers, nickname, avatar, sessions, push tokens, ratings, battle records and replays, friends and invitations, block and mute lists, helpful marks, explanation requests, reports you made or received, and study room memberships;</li>
             <li>your comments and replies become “此留言已刪除” (deleted comment) with their text and nickname removed, so other people’s replies stay in place;</li>
@@ -388,6 +393,7 @@
             <li>exceptions: the one-way hash for suspended users (section 12), and the encrypted Apple authorization credential until revocation succeeds (without your account ID; retried for about 7 days, then deleted about 30 days later if it still fails).</li>
           </ul>
           Study records on your device are not affected.</li>
+        <li><strong>Backups and old copies:</strong> the server database keeps point-in-time backups (Cloudflare D1; we use the free plan, which keeps 7 days), so deleted data can remain in backups for up to 7 more days and then disappears on its own; backups are not used to restore deleted accounts. Pre-move comments also have a read-only copy in the CloudKit public database (section 6). If your account claimed old comments, deleting the account queues those old copies for removal, which the developer then deletes in CloudKit; for old comments you never claimed, email us your old nickname and its 4-character suffix and we will find and delete them.</li>
         <li><strong>Deleting comments one by one:</strong> “⋯ › 刪除 (Delete)” on the comment. To delete all your comments but keep your account, email us with your “nickname #ID”.</li>
         <li><strong>Answer stats:</strong> cannot be deleted (section 4).</li>
         <li><strong>Study records:</strong> deleting the app removes data on the device (including the automatic backups in the Files app). Data in iCloud can be deleted in iPhone “Settings › [your name] › iCloud › Manage Storage”. Backup files in a folder you chose can simply be deleted.</li>
@@ -402,7 +408,7 @@
 
     <section class="card" id="en-android">
       <h2>15. Android version</h2>
-      <p>The Android version has the same features as sections 2–14 (sign-in, answer stats, battles, comments, study rooms, explanation requests), with these differences:</p>
+      <p>This section applies once the Android version is released (it does not apply before then). The Android version has the same features as sections 2–14 (sign-in, answer stats, battles, comments, study rooms, explanation requests), with these differences:</p>
       <ul>
         <li><strong>Study records:</strong> stored on your phone and never synced to iCloud or any server. Each time you leave the app, a backup is saved on your phone (in the app’s own storage).</li>
         <li><strong>Google backup:</strong> if Google backup is on, Android backs up the app’s records and settings to your own Google Account and restores them when you switch phones or reinstall; they also move when you transfer data to a new phone by cable or wirelessly. This backup is handled by Google and cannot be read by the developer; it is governed by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
@@ -416,12 +422,14 @@
     </section>
 
     <section class="card">
-      <h2>16. Changes to this policy</h2>
+      <h2>16. Your rights, data location and choices</h2>
+      <p>You can email us (section 18) to ask to access, get a copy of, correct, stop the use of, or delete the data we hold on the server; you can also delete your account directly in the app (section 13). The server and database run on Cloudflare’s global network, so data may be processed outside Taiwan. If you don’t sign in or don’t provide this data, you can still use practice, mock exams, the wrong-answer list, stats, and explanations, and read question comments; only battles, friends, study rooms, explanation requests, and posting, replying, marking helpful or reporting comments need sign-in.</p>
+      <h2>17. Changes to this policy</h2>
       <p>If this policy changes, this page will be updated along with the effective date above. If the app ever starts collecting more data, this page and the privacy labels on the App Store and Google Play will be updated first.</p>
     </section>
 
     <section class="card">
-      <h2>17. Contact</h2>
+      <h2>18. Contact</h2>
       <p>Questions about this policy, or requests to delete your account or comments? Email:</p>
       <p class="mail"><a href="mailto:inchloom@gmail.com">inchloom@gmail.com</a></p>
       <p>Emails you send (including problem reports and report emails) show the developer your email address and message, which are used only to reply and handle the issue.</p>
