@@ -97,9 +97,60 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 _LATIN_APOS = re.compile(r"(?<=[A-Za-z])[’‘]|[’‘](?=[A-Za-z])")
 
 
-def clean_text(text: str) -> str:
-    text = _CONTROL.sub("", text)
+_CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩"
+# 一次折行＝夾著至少一個換行的空白（半形空格、tab、全形空格、連續換行都算同一段）
+_WRAP = re.compile(r"[ \t\u3000]*(?:\n[ \t\u3000]*)+")
+_SPACES = " \t\u3000"
+_BREAK = "\ue000"   # 原卷有意分行的暫時記號（squash_spaces 會吃掉中文之間的換行，先用它擋住）
+
+
+def _base_char(text: str, i: int) -> str:
+    """text[i] 往前找第一個不是結合符號的字元（V̇ 的最後一個碼位是結合點，要看它附著的 V）。"""
+    while i > 0 and unicodedata.combining(text[i]):
+        i -= 1
+    return text[i]
+
+
+def join_wraps(text: str, keep: tuple[str, ...] = (), brk: str = "\n") -> str:
+    """PDF 折行留下的換行接回去（App 照原樣顯示換行，題幹會斷在奇怪的地方）。
+    換行前一字 a（結合符號改看它附著的字）、後一字 b：
+    - 下一行開頭是 keep 裡的某個字串 → 原卷有意分行，換成 brk
+    - 兩側沒有字（開頭、結尾）→ 去掉
+    - 行尾是獨立連字號（前面是空白，例：Toddlers -）→ 補一個空格；詞內連字號、斜線 → 直接接
+    - b 是 ①–⑩：a 是 ①–⑩ 或頓號 → 直接接；其餘補一個空格
+    - a 是 ①–⑩ → 直接接；行尾的 ×（前面是空白）→ 補一個空格
+    - 兩側都是 ASCII → 補一個空格（英文單字間的折行）
+    - 其餘（中文、全形標點、中英數相鄰、～等符號）→ 直接接"""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    def rep(m: "re.Match[str]") -> str:
+        if m.start() == 0 or m.end() >= len(text):
+            return ""
+        rest = text[m.end():]
+        if any(rest.startswith(k) for k in keep):
+            return brk
+        a, b = _base_char(text, m.start() - 1), text[m.end()]
+        if a == "-":
+            return " " if m.start() >= 2 and text[m.start() - 2] in _SPACES else ""
+        if a == "/":
+            return ""
+        if b in _CIRCLED:
+            return "" if a in _CIRCLED or a == "、" else " "
+        if a in _CIRCLED:
+            return ""
+        if a == "×":
+            return " " if m.start() >= 2 and text[m.start() - 2] in _SPACES else ""
+        if a.isascii() and b.isascii():
+            return " "
+        return ""
+    return _WRAP.sub(rep, text)
+
+
+def clean_text(text: str, keep: tuple[str, ...] = ()) -> str:
+    """keep：原卷有意分行處（下一行開頭的字串），那裡的換行保留（見 parse.KEEP_BREAKS）。"""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")   # 單獨的 CR 會被 _CONTROL 吃掉，先統一成 LF
+    text = join_wraps(_CONTROL.sub("", text), keep, _BREAK)
     text = _LATIN_APOS.sub("'", text)
     for bad, good in _PUA_FIXES.items():
         text = text.replace(bad, good)
-    return squash_spaces(fix_radicals(text))
+    return squash_spaces(fix_radicals(text)).replace(_BREAK, "\n")

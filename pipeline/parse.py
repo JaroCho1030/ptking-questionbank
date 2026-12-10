@@ -304,6 +304,15 @@ def extract_pages(pdf_path: Path, warnings: list[str] | None = None) -> list[lis
 
 # ---------------------------------------------------------------- 結構化（純函式）
 
+# 原卷有意分行的題：{題目 ID: {欄位: (下一行開頭的字串, …)}}；那幾處的換行保留，其他折行照常接回（textnorm.join_wraps）。
+# 只收「接回去會讓清單或問句黏成一團」的題；新增前先確認原卷（python -m pipeline.parse --dump <Q.pdf>）。
+KEEP_BREAKS: dict[str, dict[str, tuple[str, ...]]] = {
+    "115-2-INTRO-050": {"stem": ("①", "②", "③", "根據上述指標")},   # 三個財務指標各一行、問句另起一行
+    "114-1-BASIC-078": {"stem": ("①屈服點",)},                      # 提示句與清單之間
+    "115-2-BASIC-034": {"stem": ("Phase Ⅰ",)},                      # 冒號後列四個階段
+}
+
+
 def parse_pages(pages: list[list[str]]) -> tuple[dict, list[dict], list[str]]:
     """回傳 (header, questions, warnings)。questions 的欄位見 _new_question。"""
     header_lines: list[str] = []
@@ -317,6 +326,7 @@ def parse_pages(pages: list[list[str]]) -> tuple[dict, list[dict], list[str]]:
     def flush():
         nonlocal cur
         if cur:
+            cur["raw"] = {"stem": cur["stem"], **cur["options"]}   # assemble 對 KEEP_BREAKS 的題從這裡重做
             cur["stem"] = clean_text(cur["stem"])
             for k in C.OPTION_LETTERS:
                 cur["options"][k] = clean_text(cur["options"].get(k, ""))
@@ -704,11 +714,18 @@ def assemble(header: dict, questions: list[dict], answer_map: dict, warnings: li
         if a.get("needs_review"):
             q["review_flags"].append("答案需人工確認")
         tags = keep.get(qid(q["number"]), {})
+        stem, options = q["stem"], {k: q["options"].get(k, "") for k in C.OPTION_LETTERS}
+        for field, prefixes in KEEP_BREAKS.get(qid(q["number"]), {}).items():
+            raw = q.get("raw", {}).get(field, "")
+            if field == "stem":
+                stem = clean_text(raw, prefixes)
+            else:
+                options[field] = clean_text(raw, prefixes)
         result_questions.append({
             "id": qid(q["number"]),
             "number": q["number"],
-            "stem": q["stem"],
-            "options": {k: q["options"].get(k, "") for k in C.OPTION_LETTERS},
+            "stem": stem,
+            "options": options,
             "official_answer": a["official"],
             "accepted_answers": a["accepted"],
             "is_voided": a["voided"],

@@ -14,7 +14,7 @@ from pipeline import config as C
 from pipeline.answers import build_answer_map, parse_notes
 from pipeline.fetch import parse_exam_options, parse_subject_rows
 from pipeline.parse import parse_pages
-from pipeline.textnorm import clean_text, fix_radicals
+from pipeline.textnorm import clean_text, fix_radicals, join_wraps
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -703,3 +703,67 @@ def test_release_notes_render():
     prev = {"bank_version": "2026.10.19-1", "question_count": 80, "exams": manifest["exams"][:1]}
     second = render(manifest, stats, prev)
     assert "新增 116 年第一次試題：1 科、80 題" in second and "第一版" not in second
+
+
+def test_clean_text_joins_pdf_wraps():
+    # 折行接回去：數字圈後接中文直接接、英文單字間補空格、連字號後直接接、②前補空格
+    assert clean_text("①平等權 ②知悉權 ③\n選擇權 ④拒絕權") == "①平等權 ②知悉權 ③選擇權 ④拒絕權"
+    assert clean_text("(knowledge of\nperformance)") == "(knowledge of performance)"
+    assert clean_text("glide-\nstretch") == "glide-stretch"
+    assert clean_text("reserve\n②posterior") == "reserve ②posterior"
+    assert "\n" not in clean_text("肱二頭肌\n5分")
+
+
+def test_join_wraps_edges():
+    # 行首、行尾的換行去掉
+    assert join_wraps("\nA") == "A"
+    assert join_wraps("A\n") == "A"
+    # 連續換行、夾在中間的縮排＝一次折行
+    assert join_wraps("A\n\nB") == "A B"
+    assert join_wraps("A\n \n  B") == "A B"
+    assert join_wraps("A\n\n中") == "A中"
+    assert clean_text("A\n\n中") == "A中"
+    # CRLF、單獨 CR 都當換行
+    assert clean_text("A\r\nB") == "A B"
+    assert clean_text("A\rB") == "A B"
+    # 折行兩側的全形空白、tab 一併處理
+    assert clean_text("中文　\nABC") == "中文ABC"
+    assert clean_text("中文\t\n　ABC") == "中文ABC"
+    # 斜線後直接接
+    assert join_wraps("A/\nB") == "A/B"
+
+
+def test_join_wraps_symbols():
+    # 結合符號：看它附著的基底字（V̇/Q̇ 的結合點），後面接英文要空格
+    assert join_wraps("V̇/Q̇\nmatch") == "V̇/Q̇ match"
+    # 獨立連字號保留兩側空格；詞內連字號接起來
+    assert join_wraps("Toddlers -\nDiagnosis Test") == "Toddlers - Diagnosis Test"
+    assert join_wraps("head-\nhip relationship") == "head-hip relationship"
+    # 頓號串列接成 ①、②；句內圈號條目之間留一格
+    assert join_wraps("①、\n②、③、④") == "①、②、③、④"
+    assert join_wraps("慢慢降至0% ②\n速度") == "慢慢降至0% ②速度"
+    assert join_wraps("reserve volume\n②posterior") == "reserve volume ②posterior"
+    # 乘號：行尾前面有空白就保留一格；緊接的乘號與範圍符號維持原樣
+    assert join_wraps("165～415 ×\n10³/mm³") == "165～415 × 10³/mm³"
+    assert join_wraps("165～415×\n10³/mm³") == "165～415×10³/mm³"
+    assert join_wraps("5～\n8秒") == "5～8秒"
+
+
+def test_clean_text_keep_breaks():
+    # 原卷有意分行：指定處保留換行（連中文接中文也保留），其餘折行照常接回
+    raw = "財務指標：\n①流動比率＝2.1：\n1\n②應收帳款天數（patient\nrevenue per day）＝45天\n③利益率＝–2％\n根據上述指標，何者正確？"
+    out = clean_text(raw, ("①", "②", "③", "根據上述指標"))
+    assert out == "財務指標：\n①流動比率＝2.1：1\n②應收帳款天數（patient revenue per day）＝45天\n③利益率＝–2％\n根據上述指標，何者正確？"
+    assert clean_text(raw).count("\n") == 0
+
+
+def test_assemble_keeps_breaks_for_listed_questions():
+    from pipeline.parse import KEEP_BREAKS, assemble
+    qid = "115-2-INTRO-050"
+    assert qid in KEEP_BREAKS
+    q = {"number": 50, "stem": "x", "options": {}, "page": 1, "has_figure": False, "figure": None, "review_flags": [],
+         "raw": {"stem": "指標：\n①甲\n②乙\n③丙\n根據上述指標，何者正確？"}}
+    sub = {"q": {}, "s_file": {}, "m_file": {}}
+    data = assemble({}, [q], {50: {"official": "A", "accepted": ["A"], "voided": False, "note": None}}, [],
+                    115, 2, "INTRO", sub, "x")
+    assert data["questions"][0]["stem"] == "指標：\n①甲\n②乙\n③丙\n根據上述指標，何者正確？"
