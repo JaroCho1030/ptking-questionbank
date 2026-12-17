@@ -16,6 +16,16 @@ App 端怎麼使用題庫（篩選、統計、更新）不在這裡。
 | ORTHO | 骨科疾病物理治療學 |
 | CARDPED | 心肺疾病與小兒疾病物理治療學 |
 
+## 類科設定檔（`class.yaml`）
+
+管線不寫死類科：科目（代碼、考選部名稱、全名、簡稱、順序）、類科名稱、考選部的考試／類科比對、每卷題數與考試時間、及格方式、缺字對照（`glyph_images`、`broken_glyphs`）都寫在類科資料夾的 `class.yaml`。物治的類科資料夾就是 `questionbank/`；其他類科放在總 repo 的 `banks/{類科}/`（自己的 `class.yaml`、`data/`、`taxonomy/`、`docs/TAXONOMY.md`、`dist/`），每個指令前加 `QB_CLASS_DIR=../banks/{類科}`。
+
+- 科目名稱只寫在 `class.yaml`；`taxonomy.yaml` 只放主題，科目代碼與順序要和 `class.yaml` 一致（`config.load_taxonomy` 檢查）。`TAXONOMY.md` 開頭的歸類通則寫在 `taxonomy.yaml` 的 `doc_rules`。
+- **每卷題數與時間**依考試回合分段：`paper` 是預設，`overrides` 依「年-次」（`from`／`until`，含頭尾）與科目蓋過（例：護理 111–112 年起各科由 80 題減為 50 題，實際回合抓 PDF 時再對）。`parse` 會比對 PDF 表頭的「考試時間」，和設定不同就發 warning；`validate` 依同一規則檢查題數。
+- **及格方式**依專技高考醫事人員考試規則第 12 條：各科平均滿 `pass_score`（60）及格；任一科 0 分不及格（`zero_fails`）；科目的 `min_score` 是單科門檻（物治：神經、骨科、心肺小兒未滿 60 不及格；職治：生理障礙、心理障礙、小兒未滿 60 不及格；護理沒有單科門檻）。
+- AI 提示詞的「台灣{類科}國家考試」「{學系}系的資深教師」讀 `name`、`discipline`。`tag.py` 提示詞裡規則 3–5 的跨科例子是物治的科目與主題，其他類科標記前要換成自己的例子（14.3）。
+
+
 ## 題庫 JSON（中間格式，進 git）
 
 `data/json/{年}-{次}/{科目}.json`：
@@ -39,7 +49,8 @@ App 端怎麼使用題庫（篩選、統計、更新）不在這裡。
 - `accepted_answers` 是最終承認的答案（可能多個）；送分題為空、`is_voided = true`。`official_answer` 是原公布答案。
 - `tags` 是自由標籤（搜尋與顯示用），和主題無關、不參與統計。
 - **選項是圖片的題目**（例：113-1-NEURO-031）：選項文字為空字串、附圖是 A→D 由上而下拼好的圖；App 顯示「A（見附圖）」。不手動改 JSON（`parse --all` 會覆蓋，只保留主題標記）。
-- SQLite 的完整 DDL 在 `pipeline/build.py`（`schema_version` 只在表結構不相容時 +1）。
+- SQLite 的完整 DDL 在 `pipeline/build.py`（`schema_version` 只在表結構不相容時 +1）。已安裝的 App 只吃 1：只能往後加欄位、加表，不能改名、刪除或換順序（`tests/test_battle_pool.py` 的 `V1_COLUMNS`）。
+- 考試規則（13.4，`class.yaml` 來的）：`exam_rules(class_code, class_name, pass_score, zero_fails)` 一列；`subjects` 加 `min_score`（單科門檻，NULL＝沒有）、`paper_questions`、`paper_minutes`（題庫裡最新一次考試的每卷題數與分鐘，隨機組卷用）；`exams` 加 `duration_minutes`（那份試卷的考試時間）。舊卷的題數以 `exams.question_count` 為準。
 
 ## 對戰題目池（`battle_pool.json`）
 
@@ -190,7 +201,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 
 ## 考選部網站與 PDF（2026-10 觀察）
 
-- 結果頁 `wFrmExamQandASearch.aspx?y=<西元年>&e=<考試代碼>`；考試代碼每年不同（108030、113020、115090…），含「物理治療師」的考試每年兩個（第一次約 1–2 月、第二次約 7 月），從下拉選單解析。105 年考試名稱是「物理職能呼吸治療師」（`_PT_EXAM_RE`）。
+- 結果頁 `wFrmExamQandASearch.aspx?y=<西元年>&e=<考試代碼>`；考試代碼每年不同（108030、113020、115090…），含「物理治療師」的考試每年兩個（第一次約 1–2 月、第二次約 7 月），從下拉選單解析。105 年考試名稱是「物理職能呼吸治療師」（`class.yaml` 的 `moex.exam_title_regex`）。
 - 檔案 `wHandExamQandA_File.ashx?t=<Q|S|M>&code=&c=&s=&q=1`，`t=M` 是更正答案，只在有更正時出現；科目參數 `s` 不固定（11/22/…或 0701/0702/…），依科目名稱對應。
 - 試題 PDF 文字層完整；部分年份字型把常用字映射到康熙部首區段（⽤ → 用），`textnorm.fix_radicals` 處理。
 - 答案 PDF 是 20 題一列的全形字母；更正檔用 ＃ 標記並在備註說明。
@@ -199,7 +210,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
   - 裁切框：圖形範圍外擴 8pt 留白，但碰到圖外的文字行（圖下方的選項 A、圖上方的題幹最後一行）就收回到那行之外（`parse.trim_clip`）；圖片框壓進文字行 ≤ 3pt 也算圖外。跟圖垂直重疊的字（圖旁標籤、選項照片的 A/B 代號）不動。
   - 選項代號（「A.」）框進附圖（`parse.include_option_labels`）時，上下放寬不越過本題範圍（本題題號到下一題題號）與圖上下別題的題號行（107-2-TECH-076 曾把第 77、78 題框進來）。
   - 附圖被切成上百條 1pt 圖片 → 先合併（`merge_strips`）。
-- **抽字的其他坑**（對照表都在 `config.py`，遇到沒見過的會發 warning）：
+- **抽字的其他坑**（對照表在 `class.yaml`，各類科一份；遇到沒見過的會發 warning）：
   - 行內圖片字：字被印成小圖片（多半是「𧿹」＝拇），依圖片 MD5 換回文字（`GLYPH_IMAGES`）。行內公式也可能是圖片（V̇/Q̇、PaCO₂…，寬 20–75pt、高 16–18pt）：已知 digest 不論大小都當字；一行字高度（< 19pt、寬 < 120pt）但沒見過的發 warning。
   - CJK 部首補充區（⻑ ⺠ ⻄）NFKC 不處理，`textnorm._RADICAL_SUPPLEMENT` 手動對照；validate 會把殘留的部首字列進審核清單。
   - 壞字形：105–107 年少數字用 Gulim 排、cmap 壞掉只剩 U+FFFD（例：105-1 INTRO 第 60 題「不是」的「不」消失、題意相反），依「字型:gid」換回（`BROKEN_GLYPHS`）。私用區 U+EEE7 → 拇；C1 控制碼刪除。

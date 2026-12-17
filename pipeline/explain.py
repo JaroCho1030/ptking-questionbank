@@ -29,7 +29,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
 
 from . import config as C
 
@@ -39,7 +38,7 @@ CHECK_TOOL = "submit_review"
 VERDICTS = ("pass", "reasoning_error", "answer_disputed")
 STATUSES = ("pass", "rejected", "pending")
 
-WRITER_SYSTEM = f"""你是物理治療系的資深教師，替準備台灣物理治療師國家考試的考生寫選擇題詳解。
+WRITER_SYSTEM = f"""你是{C.DISCIPLINE}系的資深教師，替準備台灣{C.CLASS_NAME}國家考試的考生寫選擇題詳解。
 你會拿到一道題目（可能附圖、可能是題組）、這題承認的正確答案與主題。依給定的答案寫詳解，不要質疑答案；答案本身有沒有問題由另外的審稿者判斷。
 
 格式（用 {WRITER_TOOL} 工具回傳）：
@@ -60,13 +59,13 @@ WRITER_SYSTEM = f"""你是物理治療系的資深教師，替準備台灣物理
 - 題組：會附上同組前面各題的題幹當背景，只替「本題」寫詳解。
 - 附圖：圖跟題目一起給你，詳解可以直接描述圖上看到的內容。選項是圖片的題目，選項文字是空的，附圖由上而下依序是 A、B、C、D。"""
 
-BLIND_SYSTEM = f"""你是物理治療系的資深教師，正在作答台灣物理治療師國家考試的選擇題。只依題目（與附圖）作答，用 {BLIND_TOOL} 工具回傳：
+BLIND_SYSTEM = f"""你是{C.DISCIPLINE}系的資深教師，正在作答台灣{C.CLASS_NAME}國家考試的選擇題。只依題目（與附圖）作答，用 {BLIND_TOOL} 工具回傳：
 - answer：你認為正確的選項字母陣列。通常只有一個；若你認為不只一個選項同樣正確，全部列出。
 - confidence：你對答案的信心，0 到 1 之間的數字。
 看不清楚附圖、或題目資訊不足以判斷時，照樣選最可能的答案，但信心給低。
 選項是圖片的題目，選項文字是空的，附圖由上而下依序是 A、B、C、D。"""
 
-CHECK_SYSTEM = f"""你是物理治療師國家考試詳解的審稿者，也是物理治療系的資深教師。
+CHECK_SYSTEM = f"""你是{C.CLASS_NAME}國家考試詳解的審稿者，也是{C.DISCIPLINE}系的資深教師。
 你會拿到題目（與附圖）、這題承認的正確答案、你先前沒看答案時自己作答的結果，以及另一位教師寫的三段詳解。
 請逐句檢查詳解的事實與推理，用 {CHECK_TOOL} 工具回傳 verdict 與一句 reason（繁體中文）：
 - pass：每一句的事實與推理都正確，考生可以放心參考。
@@ -545,7 +544,7 @@ class QuestionIndex:
         for p in sorted(C.JSON_DIR.glob("*/*.json")):
             for q in json.loads(p.read_text("utf-8"))["questions"]:
                 self.by_id[q["id"]] = q
-        tax = yaml.safe_load(C.TAXONOMY_PATH.read_text("utf-8"))
+        tax = C.load_taxonomy()
         self.topic_names = {t["code"]: t["name"] for s in tax["subjects"] for t in s["topics"]}
 
     def group_prev(self, q: dict) -> list[dict]:

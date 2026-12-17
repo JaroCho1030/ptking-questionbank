@@ -27,7 +27,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import yaml
 
 from . import config as C
 from .explain import answers_hash, format_problems, iter_explanation_files, STATUSES
@@ -48,7 +47,7 @@ def drop_reviewed(rows: list[dict], reviewed: set[tuple[str, str]]) -> tuple[lis
 
 
 def load_taxonomy() -> dict:
-    tax = yaml.safe_load(C.TAXONOMY_PATH.read_text("utf-8"))
+    tax = C.load_taxonomy()
     topics = {}
     for s in tax["subjects"]:
         for t in s["topics"]:
@@ -84,8 +83,9 @@ def validate_file(data: dict, topics: dict,
     qs = data["questions"]
     label = exam["id"]
 
-    if len(qs) != C.QUESTIONS_PER_PAPER:
-        errors.append(f"{label}: 題數 {len(qs)} != {C.QUESTIONS_PER_PAPER}")
+    expected = C.paper_rule(exam["roc_year"], exam["round"], exam["subject_code"])["questions"]
+    if len(qs) != expected:
+        errors.append(f"{label}: 題數 {len(qs)} != {expected}")
     nums = [q["number"] for q in qs]
     if nums != list(range(1, len(qs) + 1)):
         errors.append(f"{label}: 題號不連續")

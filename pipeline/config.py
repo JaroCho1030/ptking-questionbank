@@ -1,14 +1,21 @@
 """題庫管線共用設定。
 
-所有路徑以 questionbank/ 目錄為根。
+程式路徑以 questionbank/ 為根（ROOT）；類科的資料（data/、taxonomy/、dist/、docs/TAXONOMY.md、class.yaml）
+以類科資料夾為根（CLASS_DIR）。物治的類科資料夾就是 questionbank/；其他類科用環境變數 QB_CLASS_DIR 指到
+banks/{類科}/（docs/PIPELINE.md「類科設定檔」）。
 """
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+CLASS_DIR = Path(os.environ.get("QB_CLASS_DIR") or ROOT).resolve()
+CLASS_CONFIG_PATH = CLASS_DIR / "class.yaml"
+DATA_DIR = CLASS_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"          # 考選部原始 PDF（gitignore）
 JSON_DIR = DATA_DIR / "json"        # 解析後的結構化題目（進 git）
 FIGURE_DIR = DATA_DIR / "figures"   # 附圖 WebP（進 git）
@@ -16,8 +23,9 @@ FIGURE_ZOOM = 2.0                   # 裁圖解析度：PDF 1pt → 2px，全寬
 FIGURE_WEBP_QUALITY = 85            # 2026-10 實測：113 年 29 張 6.6 MB(PNG) → 0.6 MB，表格字與 X 光細節目視無差
 REVIEW_DIR = DATA_DIR / "review"    # 待人工檢查清單（進 git）
 EXPLANATION_DIR = DATA_DIR / "explanations"  # AI 詳解（進 git；.batches/ 是 explain 的中間檔，不進 git）
-DIST_DIR = ROOT / "dist"            # build 產物（gitignore）
-TAXONOMY_PATH = ROOT / "taxonomy" / "taxonomy.yaml"
+DIST_DIR = CLASS_DIR / "dist"       # build 產物（gitignore）
+TAXONOMY_PATH = CLASS_DIR / "taxonomy" / "taxonomy.yaml"
+TAXONOMY_DOC_PATH = CLASS_DIR / "docs" / "TAXONOMY.md"
 
 # 考選部考畢試題查詢平臺
 MOEX_BASE = "https://wwwq.moex.gov.tw/exam/"
@@ -27,20 +35,72 @@ FILE_URL = MOEX_BASE + "wHandExamQandA_File.ashx"
 USER_AGENT = "ptking-questionbank/0.1 (+https://github.com/JaroCho1030/ptking-questionbank; personal exam-practice app, low-frequency access)"
 REQUEST_DELAY_SEC = 1.0  # 對考選部溫柔一點
 
-# 類科名稱（結果頁的群組標題會長得像「專技高考_物理治療師」）
-CLASS_NAME_PATTERN = "物理治療師"
 
-# 科目：考選部科目名稱（去掉括號說明後的前綴）→ 科目代碼。
-# 題目 ID 用代碼：{民國年}-{次}-{代碼}-{題號三位}，例如 108-1-NEURO-023
-SUBJECTS: list[dict] = [
-    {"code": "BASIC",   "match": "物理治療基礎學", "name": "物理治療基礎學",          "sort": 1},
-    {"code": "INTRO",   "match": "物理治療學概論", "name": "物理治療學概論",          "sort": 2},
-    {"code": "TECH",    "match": "物理治療技術學", "name": "物理治療技術學",          "sort": 3},
-    {"code": "NEURO",   "match": "神經疾病物理治療學", "name": "神經疾病物理治療學",   "sort": 4},
-    {"code": "ORTHO",   "match": "骨科疾病物理治療學", "name": "骨科疾病物理治療學",   "sort": 5},
-    {"code": "CARDPED", "match": "心肺疾病與小兒疾病物理治療學", "name": "心肺疾病與小兒疾病物理治療學", "sort": 6},
-]
+
+# ---------------------------------------------------------------- 類科設定檔（class.yaml）
+
+def _exam_key(spec: str) -> tuple[int, int]:
+    """「112-3」→ (112, 3)。"""
+    y, r = str(spec).split("-")
+    return int(y), int(r)
+
+
+def load_class_config(path: Path) -> dict:
+    """讀類科設定檔並檢查必要欄位；格式錯就直接丟錯，不讓管線帶著錯的規則跑。"""
+    cfg = yaml.safe_load(path.read_text("utf-8"))
+    for k in ("code", "name", "discipline", "moex", "paper", "passing", "subjects"):
+        if k not in cfg:
+            raise ValueError(f"{path}: 缺 {k}")
+    codes = [s["code"] for s in cfg["subjects"]]
+    if len(set(codes)) != len(codes):
+        raise ValueError(f"{path}: 科目代碼重複")
+    def positive_int(v) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool) and v > 0
+
+    for k in ("questions", "minutes"):
+        if not positive_int(cfg["paper"].get(k)):
+            raise ValueError(f"{path}: paper.{k} 要是正整數")
+    if not positive_int(cfg["passing"].get("pass_score")):
+        raise ValueError(f"{path}: passing.pass_score 要是正整數")
+    if not isinstance(cfg["passing"].get("zero_fails"), bool):
+        raise ValueError(f"{path}: passing.zero_fails 要是 true 或 false（不加引號）")
+    for s in cfg["subjects"]:
+        if s.get("min_score") is not None and not positive_int(s["min_score"]):
+            raise ValueError(f"{path}: 科目 {s.get('code')} 的 min_score 要是正整數")
+        for k in ("code", "match", "name", "full_name", "short_name"):
+            if not s.get(k):
+                raise ValueError(f"{path}: 科目 {s.get('code')} 缺 {k}")
+        if "-" in s["code"]:
+            raise ValueError(f"{path}: 科目代碼不可含 -：{s['code']}")
+    for o in cfg["paper"].get("overrides") or []:
+        if not ({"questions", "minutes"} & o.keys()):
+            raise ValueError(f"{path}: overrides 每筆要有 questions 或 minutes：{o}")
+        for k in ("questions", "minutes"):
+            if k in o and not positive_int(o[k]):
+                raise ValueError(f"{path}: overrides 的 {k} 要是正整數：{o}")
+        for s in o.get("subjects") or []:
+            if s not in codes:
+                raise ValueError(f"{path}: overrides 的科目 {s} 不在 subjects")
+        for k in ("from", "until"):
+            if k in o:
+                _exam_key(o[k])
+    return cfg
+
+
+CLASS = load_class_config(CLASS_CONFIG_PATH)
+CLASS_CODE: str = CLASS["code"]
+CLASS_NAME: str = CLASS["name"]                 # 考選部類科名稱，例：物理治療師
+DISCIPLINE: str = CLASS["discipline"]           # 提示詞用的學系名，例：物理治療
+CLASS_NAME_PATTERN: str = CLASS["moex"]["class_name"]   # 結果頁的群組標題會長得像「專技高考_物理治療師」
+EXAM_TITLE_RE = re.compile(CLASS["moex"]["exam_title_regex"])
+PASS_SCORE: int = CLASS["passing"]["pass_score"]
+ZERO_FAILS: bool = CLASS["passing"]["zero_fails"]
+
+# 科目：題目 ID 用代碼：{民國年}-{次}-{代碼}-{題號三位}，例如 108-1-NEURO-023；sort 依設定檔順序從 1 起
+SUBJECTS: list[dict] = [{**s, "sort": i} for i, s in enumerate(CLASS["subjects"], start=1)]
 SUBJECT_BY_CODE = {s["code"]: s for s in SUBJECTS}
+QUESTIONS_PER_PAPER: int = CLASS["paper"]["questions"]   # 沒有 overrides 時的每卷題數
+MINUTES_PER_PAPER: int = CLASS["paper"]["minutes"]
 
 
 def subject_code_for(name: str) -> str | None:
@@ -51,7 +111,37 @@ def subject_code_for(name: str) -> str | None:
     return None
 
 
-QUESTIONS_PER_PAPER = 80
+def paper_rule(roc_year: int, rnd: int, subject_code: str) -> dict:
+    """這份試卷的 {"questions": 題數, "minutes": 考試時間}；overrides 依序套用，後面的蓋前面的。"""
+    rule = {"questions": QUESTIONS_PER_PAPER, "minutes": MINUTES_PER_PAPER}
+    key = (roc_year, rnd)
+    for o in CLASS["paper"].get("overrides") or []:
+        if o.get("subjects") and subject_code not in o["subjects"]:
+            continue
+        if "from" in o and key < _exam_key(o["from"]):
+            continue
+        if "until" in o and key > _exam_key(o["until"]):
+            continue
+        rule.update({k: o[k] for k in ("questions", "minutes") if k in o})
+    return rule
+
+
+def load_taxonomy() -> dict:
+    """讀分類表，科目名稱（name、full_name、short_name）從類科設定檔補上（分類表只放主題）。
+    分類表的科目代碼與順序要和設定檔一致。"""
+    tax = yaml.safe_load(TAXONOMY_PATH.read_text("utf-8"))
+    codes = [s["code"] for s in tax["subjects"]]
+    if codes != [s["code"] for s in SUBJECTS]:
+        raise ValueError(f"taxonomy.yaml 的科目 {codes} 與 class.yaml 不一致")
+    for s in tax["subjects"]:
+        cfg = SUBJECT_BY_CODE[s["code"]]
+        for k in ("name", "full_name", "short_name"):
+            if k in s:
+                raise ValueError(f"taxonomy.yaml 科目 {s['code']} 不可寫 {k}；科目名稱只寫在 class.yaml")
+            s[k] = cfg[k]
+    return tax
+
+
 OPTION_LETTERS = ("A", "B", "C", "D")
 
 # 標主題用的模型（可用環境變數覆蓋）
@@ -84,49 +174,11 @@ def exam_id(roc_year: int, rnd: int, subject_code: str) -> str:
     return f"{roc_year}-{rnd}-{subject_code}"
 
 
-# 行內「圖片字」：PDF 把某些字印成小圖片（多半是「𧿹」＝拇，Word 缺字）。抽字時會整個消失，
-# 解析時依圖片的 MD5（PyMuPDF get_image_info(hashes=True) 的 digest）換回文字。
-# 新年度出現沒見過的小圖片會發 warning，看過再加進來。2026-10 逐一目視確認。
+# 行內「圖片字」與壞字形的對照（缺字對照）各類科不同，寫在 class.yaml；說明見物治的 class.yaml。
 INLINE_GLYPH_MAX = 17   # 寬、高都小於這個（pt）才當成行內字，不當附圖
-GLYPH_IMAGES = {
-    "08896543fb074b2aad9ef42264c52648": "拇",
-    "42c924ec721cb42b0c78dfec237896b1": "拇",
-    "7e3015273268de9e2290e1ffe78f121e": "拇",
-    "8cf6a0c8c25cbb5b9b8ad57f4fc77401": "拇",
-    "d5751a83dae8b852032804d672fb5077": "拇",
-    "e68e418225d92dff4600d88fdb66302c": "拇",
-    "ec6cb74004bd0363b85d1fe7fa065039": "拇",
-    "fd147ab8d68c1abf65ccdade08c3a3b0": "拇",
-    "98e545f2f960cb075419602f2d4cfb01": "大",      # 115-1 ORTHO 獵場看守員大拇指
-    "0dc7b67256744d5bab2b7256f6b9329a": "用",      # 112-1 NEURO 運用
-    "c000fada70a966dd3f1904f3b4ffe775": "V\u0307E",  # 106-1 CARDPED 分鐘換氣量 V̇E
-    "88177a0f0fc29b6381656442b2652bd4": "V\u0307",   # 107-2 BASIC V̇
-    "17fd3041e5ba186d5508086b57217559": "V\u0307/Q",  # 114-1 BASIC V̇/Q
-    # 2026-10-19 附圖檢查發現：比 INLINE_GLYPH_MAX 寬或高一點的行內公式圖片，原本既不當字、也不當圖（或被誤當附圖），字就不見了。
-    # 已知 digest 不論大小都當行內字；高度是一行字（LINE_IMAGE_MAX_H）但沒見過的會發 warning。
-    "17a37bd4e8ae6f95db1a4f19b1a02396": "V\u0307/Q\u0307",      # 105-1 CARDPED 第 1 題 V̇/Q̇ mismatch
-    "9b415a4e03665f7f2b6dea580c4fa0e7": "V\u0307E/V\u0307CO₂",  # 105-2 CARDPED 第 17 題 V̇E/V̇CO₂ slope
-    "c6ce6a9fff9db46787d06a3acc49e9aa": "V\u0307Emax",           # 106-2 CARDPED 第 2 題
-    "54eed71db0b2fba9358a07ccf9885c6b": "V\u0307Emax/MVV",       # 106-2 CARDPED 第 2 題
-    "01b0747d3858fca5c4f163040c68c77c": "PaCO₂",                  # 107-2 BASIC 第 38 題、108-2 BASIC 第 32 題
-    "a75bbe421001d25dc21741f7b618dc42": "PaO₂",                   # 108-2 BASIC 第 32 題
-}
+GLYPH_IMAGES: dict[str, str] = CLASS.get("glyph_images") or {}
 LINE_IMAGE_MAX_H = 19    # 高度在這以下、寬 5–120pt 的圖片視為「一行字」大小：沒見過就發 warning
 LINE_IMAGE_MAX_W = 120
 
-# 字型 cmap 壞掉、PyMuPDF 只讀得到 U+FFFD 的字（pdfplumber 直接丟掉）：以「字型:字形編號(gid)」對回原字。
-# 105–107 年少數字用 Gulim（韓文字型）排，例：105-1 INTRO 第 60 題「不是」的「不」消失 → 題意相反。2026-10 逐一目視確認。
-# 值為 "" 表示不是字（零寬的控制碼），略過不警告。
-BROKEN_GLYPHS = {
-    "Gulim:35042": "六",   # 105-1 BASIC 第六－第七頸椎
-    "Gulim:33752": "不",   # 105-1 INTRO 不是
-    "Gulim:34581": "年",   # 105-1 INTRO 1987年
-    "Gulim:35041": "類",   # 105-1 INTRO 分類基準
-    "Gulim:35868": "刺",   # 105-1 INTRO 棘刺
-    "Gulim:35281": "狀",   # 105-2 ORTHO 槌狀趾
-    "Gulim:33885": "數",   # 106-1 NEURO 節數
-    "Gulim:34564": "力",   # 106-2 TECH 肌力
-    "Gulim:32746": "肋",   # 107-2 BASIC 肋膜間壓
-    "PMingLiU:386": "",
-    "MingLiU:130": "",
-}
+# 字型 cmap 壞掉、PyMuPDF 只讀得到 U+FFFD 的字：以「字型:字形編號(gid)」對回原字；值 "" 表示不是字、略過不警告。
+BROKEN_GLYPHS: dict[str, str] = CLASS.get("broken_glyphs") or {}

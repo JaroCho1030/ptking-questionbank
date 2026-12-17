@@ -13,7 +13,91 @@ from pipeline import build as B, config as C
 
 SUBJECT_CODES = ["BASIC", "INTRO", "TECH", "NEURO", "ORTHO", "CARDPED"]
 # 實作前的 schema 與所有 table_info 快照雜湊，不能由待測版 DDL 產生預期值。
-BASE_SCHEMA_SHA256 = "8b5a46e4398ac9c2bc1de3e92faae04d846e660e38a5629c6d56c7bf3a0eaab5"
+# schema_version 1 的欄位（已安裝的 App 讀這些）：PRAGMA table_info 的 (名稱, 型別, NOT NULL, 預設值, PK)。
+# 只能往後加欄位、加表，不能改名、刪除、換順序或改屬性
+V1_COLUMNS = {
+    "exams": [
+        ('id', 'TEXT', 0, None, 1),
+        ('roc_year', 'INTEGER', 1, None, 0),
+        ('round', 'INTEGER', 1, None, 0),
+        ('subject_code', 'TEXT', 1, None, 0),
+        ('paper_code', 'TEXT', 0, None, 0),
+        ('question_count', 'INTEGER', 1, None, 0),
+        ('source_q', 'TEXT', 0, None, 0),
+        ('source_s', 'TEXT', 0, None, 0),
+        ('source_m', 'TEXT', 0, None, 0),
+    ],
+    "explanations": [
+        ('question_id', 'TEXT', 0, None, 1),
+        ('why_correct', 'TEXT', 1, None, 0),
+        ('why_others', 'TEXT', 1, None, 0),
+        ('takeaway', 'TEXT', 1, None, 0),
+        ('model', 'TEXT', 0, None, 0),
+        ('generated_at', 'TEXT', 0, None, 0),
+    ],
+    "figures": [
+        ('question_id', 'TEXT', 0, None, 1),
+        ('image', 'BLOB', 1, None, 0),
+        ('kind', 'TEXT', 0, None, 0),
+    ],
+    "meta": [
+        ('key', 'TEXT', 0, None, 1),
+        ('value', 'TEXT', 1, None, 0),
+    ],
+    "question_topics": [
+        ('question_id', 'TEXT', 1, None, 1),
+        ('topic_code', 'TEXT', 1, None, 2),
+        ('rank', 'INTEGER', 1, None, 0),
+    ],
+    "questions": [
+        ('id', 'TEXT', 0, None, 1),
+        ('exam_id', 'TEXT', 1, None, 0),
+        ('subject_code', 'TEXT', 1, None, 0),
+        ('topic_code', 'TEXT', 0, None, 0),
+        ('number', 'INTEGER', 1, None, 0),
+        ('stem', 'TEXT', 1, None, 0),
+        ('option_a', 'TEXT', 1, None, 0),
+        ('option_b', 'TEXT', 1, None, 0),
+        ('option_c', 'TEXT', 1, None, 0),
+        ('option_d', 'TEXT', 1, None, 0),
+        ('accepted_answers', 'TEXT', 1, None, 0),
+        ('official_answer', 'TEXT', 0, None, 0),
+        ('is_voided', 'INTEGER', 1, '0', 0),
+        ('correction_note', 'TEXT', 0, None, 0),
+        ('has_figure', 'INTEGER', 1, '0', 0),
+        ('group_id', 'TEXT', 0, None, 0),
+        ('group_pos', 'INTEGER', 0, None, 0),
+        ('tags', 'TEXT', 1, "'[]'", 0),
+    ],
+    "questions_fts": [
+        ('id', '', 0, None, 0),
+        ('stem', '', 0, None, 0),
+        ('option_a', '', 0, None, 0),
+        ('option_b', '', 0, None, 0),
+        ('option_c', '', 0, None, 0),
+        ('option_d', '', 0, None, 0),
+    ],
+    "subjects": [
+        ('code', 'TEXT', 0, None, 1),
+        ('name', 'TEXT', 1, None, 0),
+        ('full_name', 'TEXT', 1, None, 0),
+        ('short_name', 'TEXT', 1, None, 0),
+        ('sort_order', 'INTEGER', 1, None, 0),
+    ],
+    "topics": [
+        ('code', 'TEXT', 0, None, 1),
+        ('subject_code', 'TEXT', 1, None, 0),
+        ('name', 'TEXT', 1, None, 0),
+        ('grp', 'TEXT', 0, None, 0),
+        ('sort_order', 'INTEGER', 1, None, 0),
+    ],
+}
+# 13.4 加的考試規則欄位與表
+ADDED_COLUMNS = {
+    "exams": ["duration_minutes"],
+    "subjects": ["min_score", "paper_questions", "paper_minutes"],
+    "exam_rules": ["class_code", "class_name", "pass_score", "zero_fails"],
+}
 
 
 def question(**changes):
@@ -133,11 +217,26 @@ def test_build_preserves_existing_formats(tmp_path, monkeypatch):
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT id FROM questions ORDER BY id").fetchall() == [(q["id"],) for q in qs]
         assert con.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone() == ("1",)
-        schema = con.execute("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name").fetchall()
-        columns = {name: con.execute(f'PRAGMA table_info("{name}")').fetchall()
-                   for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")}
-    snapshot = json.dumps({"schema": schema, "columns": columns}, ensure_ascii=False, sort_keys=True)
-    assert hashlib.sha256(snapshot.encode()).hexdigest() == BASE_SCHEMA_SHA256
+        columns = {name: [tuple(r[1:]) for r in con.execute(f'PRAGMA table_info("{name}")')]
+                   for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        fts_sql = con.execute("SELECT sql FROM sqlite_master WHERE name='questions_fts'").fetchone()[0]
+        # trigram：中文子字串不用斷詞就搜得到（App 的搜尋靠這個）
+        hits = con.execute("SELECT id FROM questions_fts WHERE questions_fts MATCH ? ORDER BY id", ("字字字",)).fetchall()
+        rules = con.execute("SELECT * FROM exam_rules").fetchall()
+        subjects = con.execute("SELECT code, short_name, min_score, paper_questions, paper_minutes "
+                               "FROM subjects ORDER BY sort_order").fetchall()
+        durations = con.execute("SELECT DISTINCT duration_minutes FROM exams").fetchall()
+    for table, cols in V1_COLUMNS.items():
+        assert columns[table][:len(cols)] == cols, table
+    for table, cols in ADDED_COLUMNS.items():
+        assert [c[0] for c in columns[table]] == [c[0] for c in V1_COLUMNS.get(table, [])] + cols, table
+    assert "tokenize = 'trigram'" in fts_sql
+    assert hits == [(qs[4]["id"],), (qs[5]["id"],)]
+    assert rules == [("PT", "物理治療師", 60, 1)]
+    assert subjects == [("BASIC", "基礎學", None, 80, 60), ("INTRO", "概論", None, 80, 60),
+                        ("TECH", "技術學", None, 80, 60), ("NEURO", "神經", 60, 80, 60),
+                        ("ORTHO", "骨科", 60, 80, 60), ("CARDPED", "心肺小兒", 60, 80, 60)]
+    assert durations == [(60,)]
 
 
 def test_release_includes_all_build_artifacts():

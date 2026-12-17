@@ -8,6 +8,7 @@
   push 到任何分支 GitHub Actions 也會跑 pytest 與 `validate --strict`。
 - 考選部網站只能從作者的電腦存取，不要在沙盒裡試抓（`pipeline.fetch`）。
 - 題目 ID `{民國年}-{次}-{科目代碼}-{題號三位}`，發布後不可變。答案可能被更正：`accepted_answers` 可多個、`is_voided` 送分題。
+- 類科（科目、每卷題數與時間、及格方式、缺字對照）寫在 `class.yaml`，不寫死在程式；其他類科用 `QB_CLASS_DIR` 指到 `banks/{類科}/`（`docs/PIPELINE.md`「類科設定檔」）。
 - 分類一律改 `taxonomy/taxonomy.yaml`，再跑 `python -m pipeline.taxonomy_doc` 產生 `docs/TAXONOMY.md`（測試會檢查兩者同步）。
 - 人工改過的主題寫 `data/review/topic_overrides.csv` → `tag --apply-overrides`；不要直接改 JSON 的主題（`parse --all` 只保留主題標記，其他欄位會被覆蓋）。
 - 發布：在 main 打 tag `vYYYY.MM.DD-N` 並 push，Actions 會 build 並發 Release；App 讀 latest Release 的 `manifest.json`。

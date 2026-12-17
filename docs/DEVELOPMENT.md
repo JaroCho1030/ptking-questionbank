@@ -54,6 +54,7 @@ App 固定讀 `https://github.com/JaroCho1030/ptking-questionbank/releases/lates
 
 ```
 pipeline/   config / textnorm / fetch / answers / parse / validate / tag / explain / explain_batches / build / release_notes / taxonomy_doc
+class.yaml  類科設定檔：科目、每卷題數與時間、及格方式、缺字對照（其他類科用 QB_CLASS_DIR 指到 banks/{類科}/，見 PIPELINE.md）
 taxonomy/   taxonomy.yaml  主題分類表（依考選部命題大綱；給人看的版本是 docs/TAXONOMY.md）
 docs/       DEVELOPMENT.md（本檔）、PIPELINE.md（資料格式與規則）、TAXONOMY.md（分類表）
 data/       raw（gitignore）json figures review explanations（.batches/ gitignore）

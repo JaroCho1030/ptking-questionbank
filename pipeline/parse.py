@@ -38,6 +38,7 @@ _PAGE_HDR = re.compile(r"(頁次[:：]|^代\s*號[:：]\s*\d{4}\s*$)")
 _PAPER_CODE = re.compile(r"代\s*號[:：]\s*(\d{4})")
 _SUBJECT_NAME = re.compile(r"科目名稱[:：]\s*(\S+)")
 _CLASS_NAME = re.compile(r"類科名稱[:：]\s*(\S+)")
+_EXAM_TIME = re.compile(r"考試時間[:：]\s*(?:(\d+)\s*小\s*時)?\s*(?:(\d+)\s*分)?")
 _FIGURE_HINTS = ("如下圖", "如圖", "下圖", "圖中", "附圖", "如右圖", "見圖", "依圖", "圖示", "此圖",
                  "如下表", "下表", "表中", "附表", "如右表", "見表", "影像判斷", "光影像", "光片", "示意圖")
 _FW = {"Ａ": "A", "Ｂ": "B", "Ｃ": "C", "Ｄ": "D"}
@@ -313,7 +314,17 @@ KEEP_BREAKS: dict[str, dict[str, tuple[str, ...]]] = {
 }
 
 
-def parse_pages(pages: list[list[str]]) -> tuple[dict, list[dict], list[str]]:
+def exam_minutes(header_text: str) -> int | None:
+    """表頭「考試時間：1 小時」「1 小時 30 分」「90 分鐘」→ 分鐘數；找不到回 None。"""
+    m = _EXAM_TIME.search(header_text)
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
+
+
+def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> tuple[dict, list[dict], list[str]]:
+    """paper_questions：這卷應有的題數（class.yaml 的 paper 規則）；省略用預設每卷題數。"""
+    paper_questions = paper_questions or C.QUESTIONS_PER_PAPER
     """回傳 (header, questions, warnings)。questions 的欄位見 _new_question。"""
     header_lines: list[str] = []
     questions: list[dict] = []
@@ -371,6 +382,7 @@ def parse_pages(pages: list[list[str]]) -> tuple[dict, list[dict], list[str]]:
         "paper_code": (_PAPER_CODE.search(header_text) or [None, None])[1],
         "subject_name": (_SUBJECT_NAME.search(header_text) or [None, None])[1],
         "class_name": (_CLASS_NAME.search(header_text) or [None, None])[1],
+        "minutes": exam_minutes(header_text),
     }
     for q in questions:
         missing = [k for k in C.OPTION_LETTERS if not q["options"].get(k)]
@@ -378,8 +390,8 @@ def parse_pages(pages: list[list[str]]) -> tuple[dict, list[dict], list[str]]:
             q["review_flags"].append(f"缺選項 {''.join(missing)}")
         if has_figure_hint(q["stem"]):
             q["has_figure"] = True
-    if len(questions) != C.QUESTIONS_PER_PAPER:
-        warnings.append(f"只解析到 {len(questions)} 題（預期 {C.QUESTIONS_PER_PAPER}）")
+    if len(questions) != paper_questions:
+        warnings.append(f"只解析到 {len(questions)} 題（預期 {paper_questions}）")
     return header, questions, warnings
 
 
@@ -673,16 +685,21 @@ def _load_existing_tags(json_path: Path) -> dict[str, dict]:
 
 def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
     roc_year, rnd = (int(x) for x in key.split("-"))
-    q_pdf = C.ROOT / sub["q"]["path"]
+    q_pdf = C.CLASS_DIR / sub["q"]["path"]
     extract_warnings: list[str] = []
     pages = extract_pages(q_pdf, extract_warnings)
-    header, questions, warnings = parse_pages(pages)
+    rule = C.paper_rule(roc_year, rnd, subj)
+    header, questions, warnings = parse_pages(pages, rule["questions"])
+    if header.get("minutes") is None:
+        warnings.append("無法辨識表頭的考試時間（看原卷確認；表頭寫法新的話補 parse._EXAM_TIME）")
+    elif header["minutes"] != rule["minutes"]:
+        warnings.append(f"表頭考試時間 {header['minutes']} 分鐘 != class.yaml 的 {rule['minutes']} 分鐘（確認原卷後改 paper.overrides）")
     assign_groups(questions)
     warnings = extract_warnings + warnings
 
-    s_text = extract_answer_text(C.ROOT / sub["s_file"]["path"]) if sub.get("s_file") else ""
-    m_text = extract_answer_text(C.ROOT / sub["m_file"]["path"]) if sub.get("m_file") else None
-    answer_map, a_warn = build_answer_map(s_text, m_text) if s_text else ({}, ["沒有答案檔"])
+    s_text = extract_answer_text(C.CLASS_DIR / sub["s_file"]["path"]) if sub.get("s_file") else ""
+    m_text = extract_answer_text(C.CLASS_DIR / sub["m_file"]["path"]) if sub.get("m_file") else None
+    answer_map, a_warn = build_answer_map(s_text, m_text, rule["questions"]) if s_text else ({}, ["沒有答案檔"])
     warnings += a_warn
 
     qid = lambda n: C.question_id(roc_year, rnd, subj, n)  # noqa: E731

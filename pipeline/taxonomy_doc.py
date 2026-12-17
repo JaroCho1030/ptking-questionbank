@@ -12,29 +12,15 @@ import argparse
 import re
 import sys
 
-import yaml
-
 from . import config as C
 
-DOC_PATH = C.ROOT / "docs" / "TAXONOMY.md"
+DOC_PATH = C.TAXONOMY_DOC_PATH
 
-RULES = """\
-## 怎麼歸類（通則）
-
-- 每題 1 個**主要主題**，另可掛 0～2 個**次要主題**。次要主題只用在題目真的同時考兩個主題時（全題庫約 1%），不拿來表示「不確定」。
-- **看考的是什麼，不看情境**：題幹用某疾病當情境，但實際考的是量表、手法或解剖，就歸量表、手法或解剖那個主題。
-- **主要主題先看本科**（題目所在試卷的科目）：本科有**專門**涵蓋這個考點的主題就留本科，例如神經科試卷考神經解剖 → NEURO-FOUND、心肺試卷考冠狀動脈分支 → CARDPED-CV-FOUND。
-- **本科只有籠統或勉強相關的主題、而別科有專門的主題時，選別科**，不另掛本科次要主題（例：概論試卷考良性陣發性姿勢性眩暈 → NEURO-VESTIB、骨科試卷考 Kaltenborn 肩關節鬆動 → TECH-JOINTMOB、技術學試卷考 Wernicke 失語症是哪一區受損 → BASIC-ANA-NEU）。
-- **本科試卷單純問解剖構造或神經支配範圍**（例：食指掌側感覺由哪條神經支配）：主要主題選本科最接近的主題，次要主題加基礎學的解剖主題（BASIC-ANA-*）；若問的是損傷後的表現或處置，就只標本科主題。
-- 「不含」列的是容易混淆、但要歸到別處的內容；箭頭後面是該歸的主題。
-- App 裡的篩選與統計：選了某個主題，主要或次要主題符合的題目都會出現；各主題正確率主要、次要各算 1 題，所以各主題題數加總會大於總題數。
-"""
-
-CODE_RE = re.compile(r"\b((?:BASIC|INTRO|TECH|NEURO|ORTHO|CARDPED)-[A-Z0-9-]*[A-Z0-9])\b")
+CODE_RE = re.compile(r"\b((?:" + "|".join(s["code"] for s in C.SUBJECTS) + r")-[A-Z0-9-]*[A-Z0-9])\b")
 
 
 def load() -> dict:
-    return yaml.safe_load(C.TAXONOMY_PATH.read_text("utf-8"))
+    return C.load_taxonomy()
 
 
 def _link(text: str, codes: set[str]) -> str:
@@ -62,7 +48,7 @@ def render(tax: dict) -> str:
         "",
         f"分類表版本 {tax.get('version', 1)}，更新於 {tax.get('updated', '')}，共 {len(codes)} 個主題。",
         "",
-        RULES,
+        tax["doc_rules"].rstrip() + "\n",
         "## 目錄",
         "",
         "| 科目 | 主題數 |",

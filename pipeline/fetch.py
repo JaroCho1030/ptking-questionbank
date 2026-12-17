@@ -1,4 +1,4 @@
-"""從考選部「考畢試題查詢平臺」抓物理治療師各科的試題 (Q)、答案 (S)、更正答案 (M) PDF。
+"""從考選部「考畢試題查詢平臺」抓目前類科（class.yaml）各科的試題 (Q)、答案 (S)、更正答案 (M) PDF。
 
 用法：
     python -m pipeline.fetch --years 105-115            # 抓缺的試題；最近 4 回合的答案一律重抓比對
@@ -37,8 +37,6 @@ INDEX_PATH = C.RAW_DIR / "index.json"
 CHANGES_LOG = C.RAW_DIR / "changes.log"
 
 _ROUND_RE = re.compile(r"(\d{3})\s*年\s*第\s*([一二三四])\s*次")
-# 考試名稱有時把幾個治療師合寫：「物理治療師」或「物理職能呼吸治療師」（105 年）
-_PT_EXAM_RE = re.compile(r"物理[^、，,\s]{0,8}治療")
 _CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4}
 _CHK_RE = re.compile(r"chk_(\d+)_(\d+)_(\d+)$")
 
@@ -67,7 +65,7 @@ def _now() -> str:
 # ---------------------------------------------------------------- 頁面解析（純函式，方便測試）
 
 def parse_exam_options(html: str) -> list[dict]:
-    """從年度頁面的「考試簡稱」下拉選單找出含物理治療師的考試。
+    """從年度頁面的「考試簡稱」下拉選單找出含目前類科的考試（比對 class.yaml 的 moex.exam_title_regex）。
 
     回傳 [{"exam_code": "108030", "roc_year": 108, "round": 1, "title": "..."}]
     """
@@ -79,7 +77,7 @@ def parse_exam_options(html: str) -> list[dict]:
     for opt in sel.find_all("option"):
         code = (opt.get("value") or "").strip()
         title = opt.get_text(" ", strip=True)
-        if not code or not _PT_EXAM_RE.search(title):
+        if not code or not C.EXAM_TITLE_RE.search(title):
             continue
         m = _ROUND_RE.search(title)
         if m:
@@ -94,7 +92,7 @@ def parse_exam_options(html: str) -> list[dict]:
 
 
 def parse_subject_rows(html: str, exam_code: str) -> list[dict]:
-    """從結果頁找出物理治療師類科底下每一科的 c/s 代碼與可用檔案。
+    """從結果頁找出目前類科底下每一科的 c/s 代碼與可用檔案。
 
     回傳 [{"subject_code": "NEURO", "subject_name": "...", "class_code": "311",
             "s": "44", "has_q": True, "has_s": True, "has_m": False}]
@@ -177,7 +175,7 @@ def _download(sess, url: str, dest: Path, dry_run: bool) -> dict | None:
         return None
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
-    return {"path": str(dest.relative_to(C.ROOT)), "sha256": _sha256(data), "size": len(data), "fetched_at": _now(), "url": url}
+    return {"path": str(dest.relative_to(C.CLASS_DIR)), "sha256": _sha256(data), "size": len(data), "fetched_at": _now(), "url": url}
 
 
 def discover(sess, roc_years: list[int]) -> list[dict]:
@@ -187,7 +185,7 @@ def discover(sess, roc_years: list[int]) -> list[dict]:
         found = parse_exam_options(html)
         found = [e for e in found if e["roc_year"] == y]
         if not found:
-            print(f"[info] {y} 年沒有找到含物理治療師的考試（可能尚未舉行或頁面改版）")
+            print(f"[info] {y} 年沒有找到含{C.CLASS_NAME}的考試（可能尚未舉行或頁面改版）")
         exams.extend(found)
     exams.sort(key=lambda e: (e["roc_year"], e["round"]))
     return exams

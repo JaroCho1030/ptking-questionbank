@@ -23,7 +23,6 @@ from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
 
 from . import config as C
 from .explain import answers_hash, iter_explanation_files
@@ -45,7 +44,18 @@ CREATE TABLE subjects (
     name       TEXT NOT NULL,
     full_name  TEXT NOT NULL,
     short_name TEXT NOT NULL,
-    sort_order INTEGER NOT NULL
+    sort_order INTEGER NOT NULL,
+    min_score  INTEGER,                  -- 單科及格門檻：未滿此分整場不及格；NULL＝只看平均與零分
+    paper_questions INTEGER NOT NULL,    -- 目前每卷題數（隨機組卷用；舊卷以 exams.question_count 為準）
+    paper_minutes   INTEGER NOT NULL     -- 目前每卷考試時間（分鐘）
+);
+
+-- 類科與及格方式（一份題庫一個類科，只有一列）
+CREATE TABLE exam_rules (
+    class_code TEXT PRIMARY KEY,         -- PT
+    class_name TEXT NOT NULL,            -- 物理治療師
+    pass_score INTEGER NOT NULL,         -- 各科平均滿此分及格
+    zero_fails INTEGER NOT NULL          -- 1＝任一科 0 分不及格
 );
 
 CREATE TABLE topics (
@@ -65,7 +75,8 @@ CREATE TABLE exams (
     question_count INTEGER NOT NULL,
     source_q       TEXT,
     source_s       TEXT,
-    source_m       TEXT
+    source_m       TEXT,
+    duration_minutes INTEGER NOT NULL    -- 這份試卷的考試時間（分鐘）
 );
 
 CREATE TABLE questions (
@@ -198,6 +209,13 @@ def _insert_explanations(con: sqlite3.Connection, questions: dict[str, dict]) ->
     return n, stale
 
 
+def current_paper_rule(subject_code: str, latest: dict | None) -> dict:
+    """subjects 的「目前每卷題數與時間」：以實際入庫的最新一次考試為準；題庫沒有試卷時用 paper 預設值。"""
+    if latest is None:
+        return {"questions": C.QUESTIONS_PER_PAPER, "minutes": C.MINUTES_PER_PAPER}
+    return C.paper_rule(latest["roc_year"], latest["round"], subject_code)
+
+
 def build(version: str, release_base_url: str | None) -> None:
     C.DIST_DIR.mkdir(parents=True, exist_ok=True)
     db_path = C.DIST_DIR / "questions.sqlite"
@@ -205,17 +223,12 @@ def build(version: str, release_base_url: str | None) -> None:
     for p in (db_path, *(db_path.with_name(db_path.name + suf) for suf in ("-journal", "-wal", "-shm"))):
         if p.exists():
             p.unlink()
-    tax = yaml.safe_load(C.TAXONOMY_PATH.read_text("utf-8"))
+    tax = C.load_taxonomy()
 
     con = sqlite3.connect(str(db_path))
     con.executescript(SCHEMA_SQL)
 
-    for s in C.SUBJECTS:
-        tax_s = next(x for x in tax["subjects"] if x["code"] == s["code"])
-        con.execute("INSERT INTO subjects VALUES (?,?,?,?,?)",
-                    (s["code"], tax_s["name"], tax_s["full_name"], tax_s.get("short_name", tax_s["name"]), s["sort"]))
-        for i, t in enumerate(tax_s["topics"], start=1):
-            con.execute("INSERT INTO topics VALUES (?,?,?,?,?)", (t["code"], s["code"], t["name"], t.get("group"), i))
+    con.execute("INSERT INTO exam_rules VALUES (?,?,?,?)", (C.CLASS_CODE, C.CLASS_NAME, C.PASS_SCORE, int(C.ZERO_FAILS)))
 
     valid_topics = {t["code"] for sx in tax["subjects"] for t in sx["topics"]}
     exams_summary = []
@@ -227,9 +240,10 @@ def build(version: str, release_base_url: str | None) -> None:
         data = json.loads(p.read_text("utf-8"))
         ex, qs = data["exam"], data["questions"]
         battle_entries.extend((ex["subject_code"], q) for q in qs)
-        con.execute("INSERT INTO exams VALUES (?,?,?,?,?,?,?,?,?)",
+        con.execute("INSERT INTO exams VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (ex["id"], ex["roc_year"], ex["round"], ex["subject_code"], ex.get("paper_code"),
-                     len(qs), ex.get("source_q"), ex.get("source_s"), ex.get("source_m")))
+                     len(qs), ex.get("source_q"), ex.get("source_s"), ex.get("source_m"),
+                     C.paper_rule(ex["roc_year"], ex["round"], ex["subject_code"])["minutes"]))
         for q in qs:
             catalog_entries.append(q)
             all_questions[q["id"]] = q
@@ -259,6 +273,17 @@ def build(version: str, release_base_url: str | None) -> None:
                               "subject_code": ex["subject_code"], "question_count": len(qs)})
         q_total += len(qs)
 
+    # 科目與主題在試卷之後寫：subjects 的目前規則要用實際入庫的最新一次考試（和 manifest 的 latest_exam 同一份）
+    latest = max(exams_summary, key=lambda e: (e["roc_year"], e["round"]), default=None)
+    for s in C.SUBJECTS:
+        tax_s = next(x for x in tax["subjects"] if x["code"] == s["code"])
+        rule = current_paper_rule(s["code"], latest)
+        con.execute("INSERT INTO subjects VALUES (?,?,?,?,?,?,?,?)",
+                    (s["code"], s["name"], s["full_name"], s["short_name"], s["sort"], s.get("min_score"),
+                     rule["questions"], rule["minutes"]))
+        for i, t in enumerate(tax_s["topics"], start=1):
+            con.execute("INSERT INTO topics VALUES (?,?,?,?,?)", (t["code"], s["code"], t["name"], t.get("group"), i))
+
     catalog = make_question_catalog(version, catalog_entries)
     n_expl, n_stale = _insert_explanations(con, all_questions)
     if n_stale:
@@ -275,7 +300,6 @@ def build(version: str, release_base_url: str | None) -> None:
     con.execute("VACUUM")
     con.close()
 
-    latest = max(exams_summary, key=lambda e: (e["roc_year"], e["round"]), default=None)
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "bank_version": version,

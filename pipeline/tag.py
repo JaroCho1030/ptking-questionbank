@@ -36,12 +36,12 @@ import sys
 import time
 from pathlib import Path
 
-import yaml
 
 from . import config as C
 from .taxonomy_doc import topic_lines
 
-SYSTEM_PROMPT = """你是台灣物理治療師國家考試的資深出題委員與教師。
+# 規則 3–5 的例子是物治的科目與主題；其他類科要換成自己的例子（docs/PIPELINE.md「類科設定檔」）
+SYSTEM_PROMPT = f"""你是台灣{C.CLASS_NAME}國家考試的資深出題委員與教師。
 你會收到同一科目的多道選擇題，以及這一科的主題分類表（code、名稱、包含、不含、關鍵字）。「不含」列的是容易混淆、要歸到別處的內容，箭頭後面是該歸的主題。
 請替每一題選出「最主要」考的一個主題 code，只能從給定清單選，先看本科主題（規則 5）。判斷依據是題目在考什麼知識點，
 而不是題幹裡出現的場景（例如題目用中風病人當情境但其實在考 Berg 量表的計分，主題應是評估與量表）。
@@ -76,7 +76,7 @@ TOOL_NAME = "tag_questions"
 
 
 def load_taxonomy():
-    return yaml.safe_load(C.TAXONOMY_PATH.read_text("utf-8"))
+    return C.load_taxonomy()
 
 
 def subject_topics(tax: dict, subject_code: str) -> list[dict]:
@@ -297,7 +297,7 @@ def export_batches(args, out_dir: Path) -> None:
     print(f"共 {total} 題，批次檔在 {out_dir}")
 
 
-REJUDGE_PROMPT = """你是台灣物理治療師國家考試的資深出題委員與教師。
+REJUDGE_PROMPT = f"""你是台灣{C.CLASS_NAME}國家考試的資深出題委員與教師。
 每一題有兩個候選主題：A 是目前的主要主題，B 是第二候選；其中一個屬於題目所在試卷的科目（本科），另一個屬於別科。
 請依下面的規則選 A 或 B 當主要主題，並給信心。
 規則：""" + SYSTEM_PROMPT.split("5. 跨科：", 1)[1].split("清單分成", 1)[0].strip().replace("\n   ", "\n") + """
@@ -511,7 +511,7 @@ def main(argv=None):
     ap.add_argument("--remap", help="OLD=NEW")
     ap.add_argument("--export-batches", metavar="DIR", help="產生子代理批次檔（一份試卷一檔）")
     ap.add_argument("--import-results", metavar="DIR", help="匯入子代理結果")
-    ap.add_argument("--batches-dir", default=str(C.ROOT / "data" / "tagging" / "batches"),
+    ap.add_argument("--batches-dir", default=str(C.DATA_DIR / "tagging" / "batches"),
                     help="--import-results 用的 manifest 所在資料夾")
     ap.add_argument("--export-rejudge", metavar="DIR",
                     help="重判跨科：信心在 --rejudge-conf、主要主題與 alt_topic 一個本科一個別科的題目，只選 A/B")

@@ -1,0 +1,110 @@
+# 類科設定檔：物理治療師
+#
+# 管線（fetch、parse、validate、tag、explain、build）都讀這個檔，不寫死類科。
+# 其他類科（職治、護理）的設定檔放在 banks/{類科}/class.yaml，用 QB_CLASS_DIR 指過去（docs/PIPELINE.md「類科設定檔」）。
+#
+# 考試規則依據（2026-12-18 查證）：
+#   - 應試科目：專門職業及技術人員高等考試醫事人員考試規則 附表七（全國法規資料庫 R0040044）。
+#   - 及格方式：同規則第 12 條：各科平均滿 60 分及格；任一科 0 分不及格；
+#     神經、骨科、心肺小兒三科任一科未滿 60 分不及格（101 年起條文未改）。
+#   - 每卷題數、考試時間：試題 PDF 表頭（105-1 到 115-2 共 132 份全部「考試時間：1 小時」、80 題）。
+
+code: PT
+name: 物理治療師                # 考選部類科名稱；也用在 AI 提示詞「台灣{name}國家考試」
+discipline: 物理治療            # 提示詞「{discipline}系的資深教師」
+moex:
+  exam_title_regex: "物理[^、，,\\s]{0,8}治療"   # 考試名稱有時把幾個治療師合寫（105 年「物理職能呼吸治療師」）
+  class_name: 物理治療師        # 結果頁的類科列（群組標題「專技高考_物理治療師」）要含這段字
+
+# 每卷題數與考試時間（分鐘）。某段期間不同時加 overrides（例：護理 112-3 起部分科目改 50 題）：
+#   overrides:
+#     - {from: "112-3", subjects: [NURFUND, NURMS], questions: 50}   # from／until 是「年-次」，含頭尾；subjects 省略＝全部科目
+paper:
+  questions: 80
+  minutes: 60
+  overrides: []
+
+# 及格方式（考試規則第 12 條）：各科平均 ≥ pass_score 及格；zero_fails＝任一科 0 分不及格；
+# 科目的 min_score＝該科未滿此分不及格（沒寫＝只看平均與 0 分）。
+passing:
+  pass_score: 60
+  zero_fails: true
+
+# 科目：順序即 App 顯示順序。code 發布後不可改（題目 ID 用它）。
+#   match：考選部科目名稱（去掉括號說明前）的開頭；name：短科名；full_name：考選部全名；short_name：App 窄處用的簡稱。
+subjects:
+  - code: BASIC
+    match: 物理治療基礎學
+    name: 物理治療基礎學
+    full_name: 物理治療基礎學（包括解剖學、生理學、肌動學與生物力學）
+    short_name: 基礎學
+  - code: INTRO
+    match: 物理治療學概論
+    name: 物理治療學概論
+    full_name: 物理治療學概論（包括物理治療史、物理治療倫理學與物理治療行政管理學）
+    short_name: 概論
+  - code: TECH
+    match: 物理治療技術學
+    name: 物理治療技術學
+    full_name: 物理治療技術學（包括電療學、熱療學、操作治療學與輔具學）
+    short_name: 技術學
+  - code: NEURO
+    match: 神經疾病物理治療學
+    name: 神經疾病物理治療學
+    full_name: 神經疾病物理治療學
+    short_name: 神經
+    min_score: 60
+  - code: ORTHO
+    match: 骨科疾病物理治療學
+    name: 骨科疾病物理治療學
+    full_name: 骨科疾病物理治療學
+    short_name: 骨科
+    min_score: 60
+  - code: CARDPED
+    match: 心肺疾病與小兒疾病物理治療學
+    name: 心肺疾病與小兒疾病物理治療學
+    full_name: 心肺疾病與小兒疾病物理治療學
+    short_name: 心肺小兒
+    min_score: 60
+
+# 行內「圖片字」：PDF 把某些字印成小圖片（多半是「𧿹」＝拇，Word 缺字）。抽字時會整個消失，
+# 解析時依圖片的 MD5（PyMuPDF get_image_info(hashes=True) 的 digest）換回文字。
+# 新年度出現沒見過的小圖片會發 warning，看過再加進來。2026-10 逐一目視確認。
+# 2026-10-19 附圖檢查發現：比行內字上限寬或高一點的行內公式圖片，原本既不當字、也不當圖（或被誤當附圖），字就不見了。
+# 已知 digest 不論大小都當行內字；高度是一行字但沒見過的會發 warning。
+glyph_images:
+  "08896543fb074b2aad9ef42264c52648": "拇"
+  "42c924ec721cb42b0c78dfec237896b1": "拇"
+  "7e3015273268de9e2290e1ffe78f121e": "拇"
+  "8cf6a0c8c25cbb5b9b8ad57f4fc77401": "拇"
+  "d5751a83dae8b852032804d672fb5077": "拇"
+  "e68e418225d92dff4600d88fdb66302c": "拇"
+  "ec6cb74004bd0363b85d1fe7fa065039": "拇"
+  "fd147ab8d68c1abf65ccdade08c3a3b0": "拇"
+  "98e545f2f960cb075419602f2d4cfb01": "大"            # 115-1 ORTHO 獵場看守員大拇指
+  "0dc7b67256744d5bab2b7256f6b9329a": "用"            # 112-1 NEURO 運用
+  "c000fada70a966dd3f1904f3b4ffe775": "V\u0307E"      # 106-1 CARDPED 分鐘換氣量 V̇E
+  "88177a0f0fc29b6381656442b2652bd4": "V\u0307"       # 107-2 BASIC V̇
+  "17fd3041e5ba186d5508086b57217559": "V\u0307/Q"     # 114-1 BASIC V̇/Q
+  "17a37bd4e8ae6f95db1a4f19b1a02396": "V\u0307/Q\u0307"       # 105-1 CARDPED 第 1 題 V̇/Q̇ mismatch
+  "9b415a4e03665f7f2b6dea580c4fa0e7": "V\u0307E/V\u0307CO₂"   # 105-2 CARDPED 第 17 題 V̇E/V̇CO₂ slope
+  "c6ce6a9fff9db46787d06a3acc49e9aa": "V\u0307Emax"           # 106-2 CARDPED 第 2 題
+  "54eed71db0b2fba9358a07ccf9885c6b": "V\u0307Emax/MVV"       # 106-2 CARDPED 第 2 題
+  "01b0747d3858fca5c4f163040c68c77c": "PaCO₂"                  # 107-2 BASIC 第 38 題、108-2 BASIC 第 32 題
+  "a75bbe421001d25dc21741f7b618dc42": "PaO₂"                   # 108-2 BASIC 第 32 題
+
+# 字型 cmap 壞掉、PyMuPDF 只讀得到 U+FFFD 的字（pdfplumber 直接丟掉）：以「字型:字形編號(gid)」對回原字。
+# 105–107 年少數字用 Gulim（韓文字型）排，例：105-1 INTRO 第 60 題「不是」的「不」消失 → 題意相反。2026-10 逐一目視確認。
+# 值為 "" 表示不是字（零寬的控制碼），略過不警告。
+broken_glyphs:
+  "Gulim:35042": "六"   # 105-1 BASIC 第六－第七頸椎
+  "Gulim:33752": "不"   # 105-1 INTRO 不是
+  "Gulim:34581": "年"   # 105-1 INTRO 1987年
+  "Gulim:35041": "類"   # 105-1 INTRO 分類基準
+  "Gulim:35868": "刺"   # 105-1 INTRO 棘刺
+  "Gulim:35281": "狀"   # 105-2 ORTHO 槌狀趾
+  "Gulim:33885": "數"   # 106-1 NEURO 節數
+  "Gulim:34564": "力"   # 106-2 TECH 肌力
+  "Gulim:32746": "肋"   # 107-2 BASIC 肋膜間壓
+  "PMingLiU:386": ""
+  "MingLiU:130": ""
