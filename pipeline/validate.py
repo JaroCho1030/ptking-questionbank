@@ -33,9 +33,6 @@ from . import config as C
 from .explain import answers_hash, format_problems, iter_explanation_files, STATUSES
 from .textnorm import _is_radical
 
-REVIEWED_FIELDS = ["id", "reasons", "reviewed_at", "note"]
-
-
 def load_reviewed(path: Path | None = None) -> set[tuple[str, str]]:
     path = path or C.REVIEW_DIR / "reviewed.csv"
     if not path.exists():
@@ -77,7 +74,7 @@ def check_explanation(q: dict, e: dict) -> tuple[list[str], list[str]]:
     return reasons, errors
 
 
-def validate_file(path: Path, data: dict, topics: dict,
+def validate_file(data: dict, topics: dict,
                   explanations: dict[str, dict] | None = None) -> tuple[list[dict], list[str]]:
     """回傳 (review_rows, errors)。review_rows 是要人看的；errors 是結構性錯誤。
     explanations：這份試卷的詳解 {id: entry}（data/explanations 同名檔）。"""
@@ -172,7 +169,7 @@ def main(argv=None):
         entries = expl.get(key, {})
         known = {q["id"] for q in data["questions"]}
         all_errors += [f"{qid}: 詳解對應的題目不存在" for qid in sorted(set(entries) - known)]
-        rows, errors = validate_file(path, data, tax["topics"], entries)
+        rows, errors = validate_file(data, tax["topics"], entries)
         all_rows += rows
         all_errors += errors
         for q in data["questions"]:

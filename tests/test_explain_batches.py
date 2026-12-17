@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 
-from pipeline import config as C
 from pipeline import explain as X
 from pipeline import explain_batches as B
 from tests.test_explain import _q, _write_paper, dirs  # noqa: F401（fixture）
@@ -23,7 +22,7 @@ def _write_result(out, role, name, rows):
     p.write_text(json.dumps({"batch": name, "results": rows}, ensure_ascii=False), "utf-8")
 
 
-def test_export_writes_three_kinds_of_batches(dirs, capsys):
+def test_export_writes_three_kinds_of_batches(dirs):
     qs = _paper(dirs, n=3)
     out = dirs / "batches"
     B.export(out, X.select_todo(years=[110]), batch_size=2)
@@ -126,7 +125,7 @@ def test_release_notes_mention_new_explanations():
     assert same[0] == "收錄的考試不變，修正題目內容、答案或主題分類。"
 
 
-def test_select_retry_and_export_retry(dirs, capsys):
+def test_select_retry_and_export_retry(dirs):
     from tests.test_explain import _entry
     qs = [_q(f"110-1-NEURO-{i:03d}", accepted=("C",)) for i in range(1, 7)]
     _write_paper(dirs, "110-1", "NEURO", qs)
@@ -156,7 +155,7 @@ def test_select_retry_and_export_retry(dirs, capsys):
     assert "上一版詳解" not in blind and "承認答案" not in blind
 
 
-def test_import_retry_keeps_previous_review_when_rejected_again(dirs, capsys):
+def test_import_retry_keeps_previous_review_when_rejected_again(dirs):
     from tests.test_explain import _entry
     qs = [_q(f"110-1-NEURO-{i:03d}", accepted=("C",)) for i in range(1, 3)]
     _write_paper(dirs, "110-1", "NEURO", qs)
@@ -171,7 +170,7 @@ def test_import_retry_keeps_previous_review_when_rejected_again(dirs, capsys):
     _write_result(out, "blind", "retry_1", [{"id": q["id"], "answer": ["C"], "confidence": 0.9} for q in qs])
     _write_result(out, "check", "retry_1", [{"id": qs[0]["id"], "verdict": "pass", "reason": "都對"},
                                             {"id": qs[1]["id"], "verdict": "reasoning_error", "reason": "新的理由"}])
-    written = B.import_results(out, "subagent retry")
+    B.import_results(out, "subagent retry")
     saved = X.load_explanations("110-1", "NEURO")
     assert saved[qs[0]["id"]]["status"] == "pass" and "previous" not in saved[qs[0]["id"]]["review"]
     assert saved[qs[1]["id"]]["status"] == "rejected"

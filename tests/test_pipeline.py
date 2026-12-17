@@ -302,7 +302,6 @@ def test_normalize_scripts_keeps_unmappable_run_plain():
 def test_normalize_scripts_ignores_smaller_option_text():
     """109-2 CARDPED：「A.」12.8pt、選項文字 10.8pt 且偏低，不是下標。"""
     from pipeline.parse import normalize_scripts
-    from pdfplumber.utils import extract_text
     chars = [_ch("A", 45.4, 646.4, 12.8), _ch(".", 53.1, 646.4, 12.8)]
     x = 60.8
     for t in "pH=7.25，":

@@ -490,7 +490,7 @@ def trim_clip(fig: tuple[float, float, float, float], clip: tuple[float, float, 
     所以重疊不超過 tol 的行也算在圖外，最多收進圖 tol。
     跟圖垂直範圍重疊更多的字（圖旁標籤、選項是照片時的 A/B 代號）不動。
     """
-    fx0, fy0, fx1, fy1 = fig
+    _, fy0, _, fy1 = fig
     cx0, cy0, cx1, cy1 = clip
     for x0, y0, x1, y1 in lines:
         if x1 <= cx0 or x0 >= cx1 or y1 <= cy0 or y0 >= cy1:
@@ -566,12 +566,8 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for) -
     """
     try:
         import pymupdf as fitz
-    except ImportError:
-        try:
-            import fitz  # 舊版 PyMuPDF
-        except ImportError:
-            print("[warn] 沒有 PyMuPDF，略過附圖裁切（pip install pymupdf）", file=sys.stderr)
-            return
+    except ImportError:  # 舊版只有 fitz 這個名字
+        import fitz
     doc = fitz.open(str(pdf_path))
     out_dir.mkdir(parents=True, exist_ok=True)
     by_number = {q["number"]: q for q in questions}
@@ -581,9 +577,6 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for) -
         hinted = q["has_figure"]
         q["has_figure"], q["figure"], q["figure_kind"] = False, None, None
         out_path = out_dir / f"{id_for(q['number'])}.webp"
-        legacy_png = out_path.with_suffix(".png")  # 2026-10 以前存 PNG
-        if legacy_png.exists():
-            legacy_png.unlink()
         start = q["page"] - 1
         y0 = _find_question_y(doc[start], q["number"])
         if y0 is None:

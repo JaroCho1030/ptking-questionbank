@@ -311,7 +311,7 @@ def rejudge_candidates(confidences: set[float], tax: dict) -> list[tuple[dict, s
     """信心在 confidences、topic 與 alt_topic 剛好一個在本科的 llm 題目 → [(題目, A, B)]。"""
     subj_of = {t["code"]: s["code"] for s in tax["subjects"] for t in s["topics"]}
     out = []
-    for p, data in iter_files(None, None):
+    for _, data in iter_files(None, None):
         paper = data["exam"]["subject_code"]
         for q in data["questions"]:
             a, b = q.get("topic"), q.get("alt_topic")

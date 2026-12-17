@@ -15,7 +15,7 @@ from tests.test_pipeline import _neuro_data, _setup_dirs
 
 
 def _q(qid: str, accepted=("C",), voided=False, **kw) -> dict:
-    y, r, s, n = qid.split("-")
+    *_, n = qid.split("-")
     q = {"id": qid, "number": int(n), "stem": f"題幹 {qid}", "options": {k: f"選項{k}" for k in "ABCD"},
          "official_answer": (accepted[0] if accepted else "A"), "accepted_answers": list(accepted), "is_voided": voided,
          "correction_note": None, "has_figure": False, "figure": None, "figure_kind": None,

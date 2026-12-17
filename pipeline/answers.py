@@ -102,11 +102,11 @@ def parse_notes(notes: list[str]) -> dict[int, dict]:
     return out
 
 
-def build_answer_map(s_text: str, m_text: str | None, expected_count: int = 80) -> tuple[dict[int, dict], list[str]]:
+def build_answer_map(s_text: str, m_text: str | None) -> tuple[dict[int, dict], list[str]]:
     """合併 S 與 M。回傳 (answer_map, warnings)。"""
     warnings: list[str] = []
     s_tokens, s_expected, _ = parse_answer_text(s_text)
-    n = s_expected or expected_count
+    n = s_expected or C.QUESTIONS_PER_PAPER
     if len(s_tokens) != n:
         warnings.append(f"S 檔答案數 {len(s_tokens)} != 題數 {n}")
     answer_map: dict[int, dict] = {}
@@ -118,7 +118,7 @@ def build_answer_map(s_text: str, m_text: str | None, expected_count: int = 80) 
             answer_map[i] = {"official": tok, "accepted": [tok], "voided": False, "note": None, "needs_review": False}
 
     if m_text:
-        m_tokens, m_expected, m_notes = parse_answer_text(m_text)
+        m_tokens, _, m_notes = parse_answer_text(m_text)
         if len(m_tokens) != n:
             warnings.append(f"M 檔答案數 {len(m_tokens)} != 題數 {n}")
         notes = parse_notes(m_notes)
