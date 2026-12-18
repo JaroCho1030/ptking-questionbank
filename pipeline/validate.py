@@ -7,7 +7,7 @@
 檢查項目：
     - 每科 80 題、題號連續、四個選項都有文字、題幹不空
     - 答案：accepted_answers 非空或 is_voided；字母只在 A-D
-    - 同一科內重複題幹（通常代表解析把兩題黏在一起）
+    - 同一科內重複題（題幹與選項都相同，通常代表解析把兩題黏在一起）
     - 題目的 review_flags（缺選項、答案需確認、附圖問題）
     - 主題：topic 必須在 taxonomy 內（可跨科）；topic_confidence 低於門檻列入審核；未標記的統計
       次要主題 secondary_topics：最多 2 個、必須在 taxonomy 內（可跨科）、不可與主要主題相同或重複
@@ -89,8 +89,9 @@ def validate_file(data: dict, topics: dict,
     nums = [q["number"] for q in qs]
     if nums != list(range(1, len(qs) + 1)):
         errors.append(f"{label}: 題號不連續")
-    stems = Counter(q["stem"] for q in qs)
-    for stem, n in stems.items():
+    # 題幹相同但選項不同是不同的題（例：「如圖所示，下列敘述何者錯誤？」），題幹與選項都相同才算重複
+    stems = Counter((q["stem"], tuple(sorted(q["options"].items()))) for q in qs)
+    for (stem, _), n in stems.items():
         if n > 1:
             errors.append(f"{label}: 重複題幹 x{n}: {stem[:30]}…")
 

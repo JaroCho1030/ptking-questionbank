@@ -216,6 +216,12 @@ def fetch(roc_years: list[int], refresh: str, refresh_rounds: int, dry_run: bool
         print(f"{key}: 掃描結果頁 exam_code={e['exam_code']}")
         html = _get(sess, C.SEARCH_URL, y=e["roc_year"] + 1911, e=e["exam_code"]).text
         rows = parse_subject_rows(html, e["exam_code"])
+        if not rows:
+            # 考試名稱被網站截斷（結尾「...」）時只能先當候選，結果頁沒有本類科就丟掉
+            if not entry["subjects"]:
+                index["exams"].pop(key, None)
+            print(f"[info] {key} 結果頁沒有{C.CLASS_NAME}，略過")
+            continue
         if len(rows) != len(C.SUBJECTS):
             print(f"[warn] {key} 只找到 {len(rows)} 科：{[r['subject_code'] for r in rows]}", file=sys.stderr)
 
