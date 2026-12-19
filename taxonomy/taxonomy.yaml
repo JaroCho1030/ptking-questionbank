@@ -40,6 +40,20 @@ doc_rules: |
   - 「不含」列的是容易混淆、但要歸到別處的內容；箭頭後面是該歸的主題。
   - App 裡的篩選與統計：選了某個主題，主要或次要主題符合的題目都會出現；各主題正確率主要、次要各算 1 題，所以各主題題數加總會大於總題數。
 
+# tag.py 提示詞裡的類科專屬例子（規則 3–5；docs/PIPELINE.md「類科設定檔」）
+tag_prompt:
+  anatomy_example: 食指掌側感覺由哪條神經支配
+  anatomy_secondary: 基礎學的解剖主題
+  typical_secondary: 神經科試卷考正常步態週期的肌肉活動 → 主要選本科、次要加基礎學的步態與姿態
+  generic_topics: 概論類、「基礎與原理」、內外科概論、兒童發展這類大類
+  cross_examples: |-
+    概論試卷考良性陣發性姿勢性眩暈 → NEURO-VESTIB；心肺小兒試卷考站姿動作控制 → NEURO-BALANCE；
+    骨科試卷考 Kaltenborn 肩關節鬆動 → TECH-JOINTMOB；骨科試卷考小孩腳趾內向 → CARDPED-PED-OTHER；
+    心肺試卷考洗手時機 → INTRO-SAFETY；技術學試卷考 Wernicke 失語症是哪一區受損 → BASIC-ANA-NEU。
+  stay_examples: |-
+    心肺試卷考冠狀動脈分支 → CARDPED-CV-FOUND（本科專門講循環系統）；骨科試卷考脊椎韌帶扭傷 → ORTHO-LUMBAR；
+    神經科試卷考神經解剖 → NEURO-FOUND；考周邊神經支配 → NEURO-PNI。
+
 subjects:
   - code: BASIC
     topics:

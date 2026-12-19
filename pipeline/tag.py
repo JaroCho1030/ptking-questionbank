@@ -40,8 +40,28 @@ from pathlib import Path
 from . import config as C
 from .taxonomy_doc import topic_lines
 
-# 規則 3–5 的例子是物治的科目與主題；其他類科要換成自己的例子（docs/PIPELINE.md「類科設定檔」）
-SYSTEM_PROMPT = f"""你是台灣{C.CLASS_NAME}國家考試的資深出題委員與教師。
+# 規則 3–5 的例子各類科不同，寫在該類科 taxonomy.yaml 的 tag_prompt（docs/PIPELINE.md「類科設定檔」）
+def _tag_prompt_examples() -> dict:
+    try:
+        tp = C.load_taxonomy().get("tag_prompt") or {}
+    except FileNotFoundError:
+        tp = {}
+    return {k: (tp.get(k) or "").strip() for k in
+            ("anatomy_example", "anatomy_secondary", "typical_secondary", "generic_topics", "cross_examples", "stay_examples")}
+
+
+def _indent(text: str) -> str:
+    return "\n".join("   " + line for line in text.splitlines())
+
+
+def build_system_prompt(ex: dict) -> str:
+    anatomy_eg = f"（例：{ex['anatomy_example']}）" if ex["anatomy_example"] else ""
+    anatomy_sec = ex["anatomy_secondary"] or "解剖主題"
+    rule4 = f"4. 典型的跨科例子：{ex['typical_secondary']}。\n" if ex["typical_secondary"] else ""
+    generic = f"\n   籠統主題指{ex['generic_topics']}，只是沾得上邊、不是專門講這個考點。" if ex["generic_topics"] else ""
+    cross = ("\n" + _indent("跨科例：" + ex["cross_examples"])) if ex["cross_examples"] else ""
+    stay = ("\n" + _indent("留本科例：" + ex["stay_examples"])) if ex["stay_examples"] else ""
+    return f"""你是台灣{C.CLASS_NAME}國家考試的資深出題委員與教師。
 你會收到同一科目的多道選擇題，以及這一科的主題分類表（code、名稱、包含、不含、關鍵字）。「不含」列的是容易混淆、要歸到別處的內容，箭頭後面是該歸的主題。
 請替每一題選出「最主要」考的一個主題 code，只能從給定清單選，先看本科主題（規則 5）。判斷依據是題目在考什麼知識點，
 而不是題幹裡出現的場景（例如題目用中風病人當情境但其實在考 Berg 量表的計分，主題應是評估與量表）。
@@ -59,18 +79,14 @@ secondary_topics（次要主題）是可選的，預設給空陣列；全部題�
 1. 拿不準主要主題時，不要用次要主題當備案：照樣選較核心的那個、confidence 給低，交給人工審核。
 2. 看考點，情境不算：題目考量表的內容或計分 → 只標評估主題，不加疾病；考疾病的特徵或病程 → 只標疾病主題，
    不加評估。題幹出現哪種病人只是情境（例：「中風病人的 Brunnstrom 第幾期出現痙攣」考的是分期內容，只標一個）。
-3. 本科試卷單純問解剖構造或神經支配範圍（例：食指掌側感覺由哪條神經支配）→ 主要主題選本科最接近的主題，
-   次要主題加基礎學的解剖主題；若問的是損傷後的表現或處置，就只標本科主題。
-4. 典型的跨科例子：神經科試卷考正常步態週期的肌肉活動 → 主要選本科、次要加基礎學的步態與姿態。
-5. 跨科：本科有專門涵蓋這個考點的主題就留本科；本科只有籠統或勉強相關的主題、而別科有專門的主題時選別科。
-   籠統主題指概論類、「基礎與原理」、內外科概論、兒童發展這類大類，只是沾得上邊、不是專門講這個考點。
-   跨科例：概論試卷考良性陣發性姿勢性眩暈 → NEURO-VESTIB；心肺小兒試卷考站姿動作控制 → NEURO-BALANCE；
-   骨科試卷考 Kaltenborn 肩關節鬆動 → TECH-JOINTMOB；骨科試卷考小孩腳趾內向 → CARDPED-PED-OTHER；
-   心肺試卷考洗手時機 → INTRO-SAFETY；技術學試卷考 Wernicke 失語症是哪一區受損 → BASIC-ANA-NEU。
-   留本科例：心肺試卷考冠狀動脈分支 → CARDPED-CV-FOUND（本科專門講循環系統）；骨科試卷考脊椎韌帶扭傷 → ORTHO-LUMBAR；
-   神經科試卷考神經解剖 → NEURO-FOUND；考周邊神經支配 → NEURO-PNI。
+3. 本科試卷單純問解剖構造或神經支配範圍{anatomy_eg}→ 主要主題選本科最接近的主題，
+   次要主題加{anatomy_sec}；若問的是損傷後的表現或處置，就只標本科主題。
+{rule4}5. 跨科：本科有專門涵蓋這個考點的主題就留本科；本科只有籠統或勉強相關的主題、而別科有專門的主題時選別科。{generic}{cross}{stay}
    跨科時主要主題直接選「其他科目主題」裡最合適的那個，信心照刻度給，不另掛本科次要主題。
 清單分成「本科主題」與「其他科目主題」兩段。"""
+
+
+SYSTEM_PROMPT = build_system_prompt(_tag_prompt_examples())
 
 TOOL_NAME = "tag_questions"
 
@@ -275,7 +291,7 @@ def batch_closing(name: str, n: int) -> str:
             f'{{"batch": "{name}", "results": [{{"id": "題目 id", "topic": "主題 code（原則上本科）", "confidence": 0.0–1.0, '
             f'"tags": ["1–3 個關鍵字"], "alt_topic": "第二可能的主題 code 或 null", "secondary_topics": []}}]}}\n'
             "每一題都要有一筆；topic 先看「本科主題分類表」，本科只有籠統主題而別科有專門主題時才用其他科目的 code；"
-            "secondary_topics 大多是空陣列，最多 2 個。")
+            "secondary_topics 大多是空陣列，最多 2 個；所有 code 都要照分類表完整照抄（含科目前綴），不可省略或自創。")
 
 
 def export_batches(args, out_dir: Path) -> None:

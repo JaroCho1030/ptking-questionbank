@@ -689,6 +689,22 @@ def test_rejudge_prompt_has_rule():
     assert "本科只有籠統或勉強相關的主題" in REJUDGE_PROMPT and "NEURO-VESTIB" in REJUDGE_PROMPT
 
 
+def test_tag_prompt_examples_from_taxonomy():
+    """規則 3–5 的例子讀分類表的 tag_prompt；例子裡的主題 code 都要在分類表裡。"""
+    import re
+    from pipeline import tag as T
+    from pipeline import config as C
+    tax = C.load_taxonomy()
+    codes = {t["code"] for s in tax["subjects"] for t in s["topics"]}
+    tp = tax.get("tag_prompt") or {}
+    cited = set(re.findall(r"\b[A-Z]+(?:-[A-Z0-9]+)+\b", " ".join(str(v) for v in tp.values())))
+    assert cited and cited <= codes
+    assert tp["cross_examples"].splitlines()[0] in T.SYSTEM_PROMPT
+    bare = T.build_system_prompt({k: "" for k in ("anatomy_example", "anatomy_secondary", "typical_secondary",
+                                                  "generic_topics", "cross_examples", "stay_examples")})
+    assert "跨科例" not in bare and "4. 典型" not in bare and "5. 跨科" in bare and "次要主題加解剖主題" in bare
+
+
 def test_release_notes_render():
     from pipeline.release_notes import render
     manifest = {"bank_version": "2026.10.19-1", "schema_version": 1, "sqlite": {"sha256": "abc"},

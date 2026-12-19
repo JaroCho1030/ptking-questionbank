@@ -37,14 +37,22 @@ def topic_lines(t: dict) -> list[str]:
     return lines
 
 
+def _source_note() -> str:
+    """md 開頭的來源說明；其他類科（QB_CLASS_DIR）寫自己的 yaml 與指令。"""
+    if C.CLASS_DIR == C.ROOT.resolve():
+        return ("> 本檔由 `questionbank/taxonomy/taxonomy.yaml` 自動產生，請勿手改。"
+                "要改分類請改 yaml，再執行 `python -m pipeline.taxonomy_doc`。")
+    return ("> 本檔由同一類科資料夾的 `taxonomy/taxonomy.yaml` 自動產生，請勿手改。"
+            f"要改分類請改 yaml，再在 questionbank/ 執行 `QB_CLASS_DIR=../banks/{C.CLASS_DIR.name} python -m pipeline.taxonomy_doc`。")
+
+
 def render(tax: dict) -> str:
     subjects = tax["subjects"]
     codes = {t["code"] for s in subjects for t in s["topics"]}
     out = [
         "# 主題分類表",
         "",
-        "> 本檔由 `questionbank/taxonomy/taxonomy.yaml` 自動產生，請勿手改。"
-        "要改分類請改 yaml，再執行 `python -m pipeline.taxonomy_doc`。",
+        _source_note(),
         "",
         f"分類表版本 {tax.get('version', 1)}，更新於 {tax.get('updated', '')}，共 {len(codes)} 個主題。",
         "",
