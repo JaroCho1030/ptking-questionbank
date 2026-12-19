@@ -70,7 +70,7 @@ def result_path(out_dir: Path, role: str, name: str) -> Path:
 
 def closing(role: str, name: str, n: int, out_path: Path) -> str:
     sample = {
-        "writer": '{"id": "題目 id", "why_correct": "…", "why_others": {"A": "…", "B": "…"}, "takeaway": "…"}',
+        "writer": '{"id": "題目 id", "why_correct": "…", "why_others": {"A": "…", "B": "…"}, "takeaway": "…", "references": []}',
         "blind": '{"id": "題目 id", "answer": ["C"], "confidence": 0.0–1.0}',
         "check": '{"id": "題目 id", "verdict": "pass｜reasoning_error｜answer_disputed", "reason": "一句理由"}',
     }[role]

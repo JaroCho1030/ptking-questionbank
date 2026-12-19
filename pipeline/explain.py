@@ -28,6 +28,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 from . import config as C
@@ -48,7 +49,8 @@ WRITER_SYSTEM = f"""你是{C.DISCIPLINE}系的資深教師，替準備台灣{C.C
 
 寫法：
 - 繁體中文（台灣用語）。專有名詞第一次出現時附英文，例：小洞中風（lacunar stroke）。
-- 不引用書名、頁碼、指引、年份等出處；不寫「AI」「我」「考選部指出」這類字眼。直接講道理。
+- 一般詳解不引用書名、頁碼、指引、年份等出處；不寫「AI」「我」「考選部指出」這類字眼。直接講道理。
+- 標示【爭議】時，why_correct 先交代官方採計，再寫【爭議】、理由與〔來源：可辨識的簡短出處〕，出處計入字數。references 逐筆列 title（名稱）、url（原文或 DOI 網址）、locator（適用版本與引用位置）、note（支持的論點與限制）。未查證不可編造或移除標示規避審核，沒有來源時填空陣列交人工處理。
 - 字數的算法：中文字與標點各算 1 字，一個英文單字或一串數字算 1 字。寧可短，不要超過上限。
 - 只寫有把握的內容：量表第幾項、清單有幾項、天數或年齡範圍這類精確細節，沒把握就不寫，改用不帶數字的說法；考點不要列不完整的清單（例如寫「十原則」卻只列九項）。
 
@@ -71,6 +73,7 @@ CHECK_SYSTEM = f"""你是{C.CLASS_NAME}國家考試詳解的審稿者，也是{C
 - pass：每一句的事實與推理都正確，考生可以放心參考。
 - reasoning_error：詳解有任何事實錯誤或推理錯誤、與題目或附圖不符、把對的選項說成錯（或反之）、漏寫非正解選項，或編造出處。
 - answer_disputed：你認為承認答案本身在專業上站不住（另一個選項才對、不只一個選項對、或沒有正確選項）。只有答案本身有問題才用；答案沒問題、只是詳解寫錯，用 reasoning_error。
+【爭議】題逐筆核對來源原文與主張，法規依考試時版本。無法查證或來源不支持主張不得通過。承認答案有問題仍判 answer_disputed。
 文筆、用詞、詳略不算錯，不影響判定。看不清楚附圖、無法確認詳解內容時判 reasoning_error。
 送分題不判答案對錯，只看詳解對爭議的說明是否合理。
 選項是圖片的題目，選項文字是空的，附圖由上而下依序是 A、B、C、D。"""
@@ -78,6 +81,9 @@ CHECK_SYSTEM = f"""你是{C.CLASS_NAME}國家考試詳解的審稿者，也是{C
 
 def _letters_schema(desc: str) -> dict:
     return {"type": "array", "description": desc, "items": {"type": "string", "enum": list(C.OPTION_LETTERS)}}
+
+
+REFERENCE_FIELDS = ("title", "url", "locator", "note")
 
 
 # strict 模式：schema 不放 minimum／maxItems 這類限制，範圍在 apply 階段檢查
@@ -88,6 +94,12 @@ WRITER_TOOL_DEF = {
     "input_schema": {
         "type": "object",
         "properties": {
+            "references": {
+                "type": "array", "description": "【爭議】題逐筆附原文來源；一般題填空陣列",
+                "items": {"type": "object", "additionalProperties": False,
+                          "properties": {key: {"type": "string"} for key in REFERENCE_FIELDS},
+                          "required": list(REFERENCE_FIELDS)},
+            },
             "why_correct": {"type": "string", "description": f"為什麼是這個答案，2–3 句，≤ {C.EXPLAIN_MAX_CORRECT} 字（多正解 ≤ {C.EXPLAIN_MAX_CORRECT_MULTI} 字）"},
             "why_others": {
                 "type": "array",
@@ -104,7 +116,7 @@ WRITER_TOOL_DEF = {
             },
             "takeaway": {"type": "string", "description": f"考點或記法一句，≤ {C.EXPLAIN_MAX_TAKEAWAY} 字"},
         },
-        "required": ["why_correct", "why_others", "takeaway"],
+        "required": ["why_correct", "why_others", "takeaway", "references"],
         "additionalProperties": False,
     },
 }
@@ -171,10 +183,53 @@ def correct_limit(q: dict) -> int:
     return C.EXPLAIN_MAX_CORRECT_MULTI if len(q.get("accepted_answers") or []) > 1 else C.EXPLAIN_MAX_CORRECT
 
 
+def _source_url(value: str) -> bool:
+    """只檢查網址結構，不連線或代替原文核對。"""
+    if re.search(r"[\s\x00-\x1f\\]", value):
+        return False
+    try:
+        url = urlsplit(value)
+        return (url.scheme in ("http", "https") and bool(url.hostname)
+                and url.username is None and url.port != 0)
+    except ValueError:
+        return False
+
+
+def reference_problems(e: dict) -> list[str]:
+    """任何一段出現標記都要檢查，簡短出處須留在離線可讀的正解段。"""
+    wc = e.get("why_correct")
+    others = e.get("why_others")
+    texts = [wc, e.get("takeaway")]
+    if isinstance(others, dict):
+        texts.extend(others.values())
+    if not any(isinstance(t, str) and "【爭議】" in t for t in texts):
+        return []
+
+    problems = []
+    before, _, after = (wc if isinstance(wc, str) else "").partition("【爭議】")
+    reason, _, citation = after.partition("〔來源：")
+    if not before.strip() or not reason.strip() or not citation.partition("〕")[0].strip() or "〕" not in citation:
+        problems.append("why_correct 須依序列出官方採計、【爭議】說明與〔來源：簡短出處〕")
+    refs = e.get("references")
+    if not isinstance(refs, list) or not refs:
+        return problems + ["【爭議】題 references 須為非空陣列"]
+    for i, ref in enumerate(refs):
+        if not isinstance(ref, dict):
+            problems.append(f"references[{i}] 須為物件")
+            continue
+        for key in REFERENCE_FIELDS:
+            value = ref.get(key)
+            if not isinstance(value, str) or not value.strip():
+                problems.append(f"references[{i}].{key} 須為非空文字")
+            elif key == "url" and not _source_url(value):
+                problems.append(f"references[{i}].url 須為完整 HTTP(S) 網址")
+    return problems
+
+
 def format_problems(q: dict, e: dict) -> list[str]:
     """檢查一則詳解的欄位與字數（explain 的 apply 與 validate 共用）。回傳問題清單，空 = 合格。
     字數超過上限但在容許範圍（EXPLAIN_LENGTH_TOLERANCE）內算合格。"""
-    probs = []
+    probs = reference_problems(e)
     wc, wo, tk = e.get("why_correct"), e.get("why_others"), e.get("takeaway")
     max_wc, max_tk, max_wo = hard_limit(correct_limit(q)), hard_limit(C.EXPLAIN_MAX_TAKEAWAY), hard_limit(C.EXPLAIN_MAX_OTHER)
     if not isinstance(wc, str) or not wc.strip():
@@ -389,6 +444,8 @@ def format_explanation(w: dict) -> str:
     lines = [f"why_correct：{w['why_correct']}", "why_others："]
     lines += [f"  {k}：{v}" for k, v in sorted(w["why_others"].items())] or ["  （無）"]
     lines.append(f"takeaway：{w['takeaway']}")
+    if w.get("references"):
+        lines.append("references：" + json.dumps(w["references"], ensure_ascii=False))
     return "\n".join(lines)
 
 
@@ -449,7 +506,8 @@ def parse_tool_output(role: str, tool_input: dict) -> tuple[dict | None, str | N
                     return None, f"why_others 重複選項 {k}"
                 wo[k] = _clean(item["reason"])
             return {"why_correct": _clean(tool_input["why_correct"]), "why_others": wo,
-                    "takeaway": _clean(tool_input["takeaway"])}, None
+                    "takeaway": _clean(tool_input["takeaway"]),
+                    **({"references": tool_input["references"]} if tool_input.get("references") else {})}, None
         if role == "blind":
             ans = sorted({str(a).strip().upper() for a in tool_input["answer"]})
             if not ans or any(a not in C.OPTION_LETTERS for a in ans):
@@ -505,6 +563,7 @@ def make_entry(q: dict, writer: dict | None, blind: dict | None, check: dict | N
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "answers_hash": answers_hash(q),
         "why_correct": writer["why_correct"], "why_others": writer["why_others"], "takeaway": writer["takeaway"],
+        **({"references": writer["references"]} if writer.get("references") else {}),
         "review": review,
     }
 

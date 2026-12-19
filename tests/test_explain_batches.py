@@ -194,3 +194,23 @@ def test_export_lists_group_figure_png(dirs):
     assert png.exists()
     assert blind.count(str(png)) == 2                       # 第一題「本題附圖」、第二題「同組第 1 題的附圖」各一次
     assert "同組第 1 題的附圖：" in blind and "本題附圖：" in blind
+
+
+def test_dispute_references_survive_batch_import(dirs):
+    q = _q("110-1-NEURO-001")
+    _write_paper(dirs, "110-1", "NEURO", [q])
+    out = dirs / "batches"
+    B.export(out, X.select_todo(years=[110]), batch_size=10)
+    name = "110-1_NEURO_1"
+    refs = [dict(title="測試規範", url="https://example.org/original", locator="第 2 條", note="適用範圍")]
+    _write_result(out, "writer", name, [dict(id=q["id"], why_correct="採計 C。【爭議】範圍不同。〔來源：測試規範第 2 條〕",
+                                            references=refs, why_others=dict(A="甲", B="乙", D="丁"), takeaway="記住。")])
+    _write_result(out, "blind", name, [dict(id=q["id"], answer=["C"], confidence=0.9)])
+    _write_result(out, "check", name, [dict(id=q["id"], verdict="pass", reason="已核對。")])
+    B.export_check(out)
+    assert refs[0]["url"] in (out / "check" / f"{name}.md").read_text("utf-8")
+    assert refs[0]["url"] not in (out / "blind" / f"{name}.md").read_text("utf-8")
+    B.import_results(out, "test")
+    entry = X.load_explanations("110-1", "NEURO")[q["id"]]
+    assert entry["status"] == "pass" and entry["references"] == refs
+    assert refs[0]["url"] in X.revise_hint(q, entry)

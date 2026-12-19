@@ -25,7 +25,7 @@ from pathlib import Path
 
 
 from . import config as C
-from .explain import answers_hash, iter_explanation_files
+from .explain import answers_hash, iter_explanation_files, reference_problems
 
 SCHEMA_VERSION = 1
 BATTLE_MAX_CHARS = 150
@@ -217,6 +217,13 @@ def current_paper_rule(subject_code: str, latest: dict | None) -> dict:
 
 
 def build(version: str, release_base_url: str | None) -> None:
+    # 直接執行 build 也要擋下缺少出處的爭議詳解，並保留上次建置。
+    for _, _, entries in iter_explanation_files():
+        for qid, entry in entries.items():
+            if entry.get("status") == "pass":
+                problems = reference_problems(entry)
+                if problems:
+                    raise ValueError(f"{qid}: " + "；".join(problems))
     C.DIST_DIR.mkdir(parents=True, exist_ok=True)
     db_path = C.DIST_DIR / "questions.sqlite"
     # 連同殘留的 -journal／-wal／-shm 一起刪，否則新檔開啟時會被當成 hot journal 回滾

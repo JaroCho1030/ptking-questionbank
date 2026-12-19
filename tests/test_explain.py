@@ -420,3 +420,68 @@ def test_group_figure_on_earlier_question_is_passed_along(dirs):
     X.save_explanations("108-2", "NEURO", {second["id"]: _entry(second)})
     assert [q["id"] for _, _, q in X.select_todo(ids={second["id"]})] == [second["id"]]
     assert [q["id"] for _, _, q in X.select_todo()] == [first["id"]]
+
+
+def _disputed(q):
+    return _entry(q, why_correct="官方採計原答案。【爭議】適用範圍不同。〔來源：測試規範第 2 條〕",
+                  references=[dict(title="測試規範", url="https://example.org/rule#2",
+                                   locator="第 2 條", note="說明適用範圍。")])
+
+
+@pytest.mark.parametrize("refs", [None, [], {}, [None], ["網址"]])
+def test_dispute_needs_references(refs):
+    q = _q("114-2-NEURO-001")
+    e = _disputed(q)
+    e["references"] = refs
+    assert X.judge(q, e, {"answer": ["C"]}, {"verdict": "pass"}) == ("rejected", ["format"])
+
+
+@pytest.mark.parametrize("field", ["title", "url", "locator", "note"])
+def test_every_source_requires_all_fields(field):
+    q = _q("114-2-NEURO-001")
+    e = _disputed(q)
+    e["references"].append({**e["references"][0], field: "  "})
+    assert any(f"references[1].{field}" in p for p in X.format_problems(q, e))
+
+
+@pytest.mark.parametrize("url", ["javascript:alert(1)", "https://", "http://[", "https://a:bad", "https://a b"])
+def test_dispute_url(url):
+    e = _disputed(_q("114-2-NEURO-001"))
+    e["references"][0]["url"] = url
+    assert X.reference_problems(e)
+
+
+def test_inline_source_and_verdict():
+    q = _q("114-2-NEURO-001")
+    e = _disputed(q)
+    assert not X.format_problems(q, e)
+    assert X.judge(q, e, {"answer": ["C"]}, {"verdict": "answer_disputed"}) == ("rejected", ["answer_disputed"])
+    for text in ["官方採計 C。【爭議】有疑義", "採計 C。【爭議】理由。〔來源： 〕", "〔來源：規範〕【爭議】理由"]:
+        assert X.reference_problems(dict(e, why_correct=text))
+    assert X.reference_problems(_entry(q, takeaway="【爭議】待查"))
+    assert X.reference_problems(_entry(q, why_others={"A": "【爭議】"}))
+    assert not X.reference_problems(_entry(q, takeaway="爭議點已說明。"))
+
+
+def test_dispute_strict_and_build_block_missing_source(tmp_path, monkeypatch):
+    from pipeline import build, validate
+
+    def mutate(qs):
+        e = _disputed(qs[0])
+        del e["references"]
+        return {e["id"]: dict(e, source="human")}
+
+    qs, dist, _ = _with_explanations(tmp_path, monkeypatch, mutate)
+    with pytest.raises(SystemExit):
+        validate.main(["--strict"])
+    dist.mkdir(exist_ok=True)
+    db = dist / "questions.sqlite"
+    db.write_bytes(b"previous")
+    with pytest.raises(ValueError, match="references"):
+        build.build("test", None)
+    assert db.read_bytes() == b"previous"
+    e = _disputed(qs[0])
+    X.save_explanations("108-1", "NEURO", {e["id"]: e})
+    build.build("test", None)
+    with sqlite3.connect(db) as con:
+        assert con.execute("SELECT why_correct FROM explanations").fetchone()[0] == e["why_correct"]
