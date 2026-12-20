@@ -25,7 +25,7 @@ from pathlib import Path
 
 
 from . import config as C
-from .explain import answers_hash, iter_explanation_files, reference_problems
+from .explain import answers_hash, display_flags, iter_explanation_files, reference_problems
 
 SCHEMA_VERSION = 1
 BATTLE_MAX_CHARS = 150
@@ -129,6 +129,17 @@ CREATE TABLE explanations (
     generated_at TEXT
 );
 
+-- 帶標示的詳解（盲解不符、答案有疑義；ARCHITECTURE 11）：另開一張表，舊 App 不讀就不會當正常詳解顯示
+CREATE TABLE explanations_flagged (
+    question_id  TEXT PRIMARY KEY REFERENCES questions(id),
+    why_correct  TEXT NOT NULL,
+    why_others   TEXT NOT NULL,
+    takeaway     TEXT NOT NULL,
+    model        TEXT,
+    generated_at TEXT,
+    flags        TEXT NOT NULL       -- answer_disputed、blind_mismatch，逗號分隔
+);
+
 -- 全文搜尋：trigram 讓中文子字串搜尋不用斷詞；iOS 17 內建 SQLite 支援 FTS5 + trigram
 CREATE VIRTUAL TABLE questions_fts USING fts5(
     id UNINDEXED, stem, option_a, option_b, option_c, option_d,
@@ -191,22 +202,28 @@ def _sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def _insert_explanations(con: sqlite3.Connection, questions: dict[str, dict]) -> tuple[int, int]:
-    """只寫 status = pass、題目存在、answers_hash 與現況一致的詳解。回傳 (寫入數, 因答案更正略過數)。"""
-    n = stale = 0
+def _insert_explanations(con: sqlite3.Connection, questions: dict[str, dict]) -> tuple[int, int, int]:
+    """status = pass 寫 explanations；不通過但可帶標示顯示的（display_flags）寫 explanations_flagged。
+    題目不存在、answers_hash 與現況不符（答案被更正）的都不寫。回傳 (正常數, 帶標示數, 因答案更正略過數)。"""
+    n = n_flag = stale = 0
     for _, _, entries in iter_explanation_files():
         for qid, e in sorted(entries.items()):
             q = questions.get(qid)
-            if e.get("status") != "pass" or q is None:
+            flags = display_flags(e)
+            if q is None or (e.get("status") != "pass" and flags is None):
                 continue
             if e.get("answers_hash") != answers_hash(q):
                 stale += 1
                 continue
-            con.execute("INSERT INTO explanations VALUES (?,?,?,?,?,?)",
-                        (qid, e["why_correct"], json.dumps(e.get("why_others") or {}, ensure_ascii=False, sort_keys=True),
-                         e["takeaway"], e.get("model"), e.get("generated_at")))
-            n += 1
-    return n, stale
+            row = (qid, e["why_correct"], json.dumps(e.get("why_others") or {}, ensure_ascii=False, sort_keys=True),
+                   e["takeaway"], e.get("model"), e.get("generated_at"))
+            if flags is None:
+                con.execute("INSERT INTO explanations VALUES (?,?,?,?,?,?)", row)
+                n += 1
+            else:
+                con.execute("INSERT INTO explanations_flagged VALUES (?,?,?,?,?,?,?)", (*row, flags))
+                n_flag += 1
+    return n, n_flag, stale
 
 
 def current_paper_rule(subject_code: str, latest: dict | None) -> dict:
@@ -220,7 +237,7 @@ def build(version: str, release_base_url: str | None) -> None:
     # 直接執行 build 也要擋下缺少出處的爭議詳解，並保留上次建置。
     for _, _, entries in iter_explanation_files():
         for qid, entry in entries.items():
-            if entry.get("status") == "pass":
+            if entry.get("status") == "pass" or display_flags(entry):   # 會顯示的都要檢查
                 problems = reference_problems(entry)
                 if problems:
                     raise ValueError(f"{qid}: " + "；".join(problems))
@@ -292,14 +309,14 @@ def build(version: str, release_base_url: str | None) -> None:
             con.execute("INSERT INTO topics VALUES (?,?,?,?,?)", (t["code"], s["code"], t["name"], t.get("group"), i))
 
     catalog = make_question_catalog(version, catalog_entries)
-    n_expl, n_stale = _insert_explanations(con, all_questions)
+    n_expl, n_flag, n_stale = _insert_explanations(con, all_questions)
     if n_stale:
         print(f"[warn] {n_stale} 則詳解的答案已被更正（answers_hash 不符），沒有收錄；重跑 explain")
 
     built_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta = {
         "schema_version": str(SCHEMA_VERSION), "bank_version": version, "built_at": built_at,
-        "question_count": str(q_total), "explanation_count": str(n_expl), "taxonomy_version": str(tax.get("version", 1)),
+        "question_count": str(q_total), "explanation_count": str(n_expl), "flagged_explanation_count": str(n_flag), "taxonomy_version": str(tax.get("version", 1)),
         "source": "考選部考畢試題查詢平臺 https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx",
     }
     con.executemany("INSERT INTO meta VALUES (?,?)", meta.items())

@@ -524,6 +524,21 @@ def parse_tool_output(role: str, tool_input: dict) -> tuple[dict | None, str | N
     raise KeyError(role)
 
 
+FLAG_SHOWN = {"blind_mismatch", "answer_disputed"}   # 這兩種不通過照樣出詳解、App 加標示（ARCHITECTURE 11「顯示分級」）
+
+
+def display_flags(e: dict) -> str | None:
+    """不通過但仍要顯示的詳解回傳標示（逗號分隔、排序）；其餘（通過、未完成、推理有錯、格式不符、人工暫不收錄或退回改寫）回 None。"""
+    if e.get("status") != "rejected":
+        return None
+    review = e.get("review") or {}
+    fails = set(review.get("fails") or [])
+    if not fails or not fails <= FLAG_SHOWN:
+        return None
+    if (review.get("human") or {}).get("decision") in ("exclude", "rewrite"):
+        return None
+    return ",".join(sorted(fails))
+
 def judge(q: dict, writer: dict | None, blind: dict | None, check: dict | None) -> tuple[str, list[str]]:
     """通過判定：(status, 不通過原因)。原因代碼：format／blind_mismatch／reasoning_error／answer_disputed／missing。"""
     if writer is None or blind is None:

@@ -485,3 +485,43 @@ def test_dispute_strict_and_build_block_missing_source(tmp_path, monkeypatch):
     build.build("test", None)
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT why_correct FROM explanations").fetchone()[0] == e["why_correct"]
+
+
+def test_display_flags():
+    rej = lambda fails, human=None: {"status": "rejected", "review": {"fails": fails, **({"human": {"decision": human}} if human else {})}}
+    assert X.display_flags({"status": "pass", "review": {}}) is None
+    assert X.display_flags({"status": "pending", "review": {"fails": ["missing"]}}) is None
+    assert X.display_flags(rej(["blind_mismatch"])) == "blind_mismatch"
+    assert X.display_flags(rej(["blind_mismatch", "answer_disputed"])) == "answer_disputed,blind_mismatch"
+    assert X.display_flags(rej(["answer_disputed"])) == "answer_disputed"
+    assert X.display_flags(rej(["blind_mismatch", "reasoning_error"])) is None   # 推理有錯不出
+    assert X.display_flags(rej(["blind_mismatch", "format"])) is None
+    assert X.display_flags(rej(["blind_mismatch"], human="exclude")) is None      # 人工暫不收錄
+    assert X.display_flags(rej(["blind_mismatch"], human="rewrite")) is None      # 人工退回改寫
+    assert X.display_flags(rej(["blind_mismatch"], human="dispute")) == "blind_mismatch"
+    assert X.display_flags(rej([])) is None                                        # 沒有原因的不猜
+
+
+def test_build_flagged_explanations(tmp_path, monkeypatch):
+    from pipeline import build as B
+    flag = lambda *f: {"fails": list(f)}
+
+    def mutate(qs):
+        return {
+            qs[0]["id"]: _entry(qs[0]),
+            qs[1]["id"]: _entry(qs[1], status="rejected", review=flag("blind_mismatch")),
+            qs[2]["id"]: _entry(qs[2], status="rejected", review=flag("answer_disputed", "blind_mismatch")),
+            qs[3]["id"]: _entry(qs[3], status="rejected", review=flag("reasoning_error")),
+            qs[4]["id"]: _entry(qs[4], status="rejected", stale=True, review=flag("blind_mismatch")),  # 答案被更正 → 不收錄
+        }
+
+    qs, dist_dir, _ = _with_explanations(tmp_path, monkeypatch, mutate)
+    B.build("2026.12.21-1", None)
+    con = sqlite3.connect(str(dist_dir / "questions.sqlite"))
+    assert [r[0] for r in con.execute("SELECT question_id FROM explanations")] == [qs[0]["id"]]
+    rows = con.execute("SELECT question_id, flags, why_others FROM explanations_flagged ORDER BY question_id").fetchall()
+    assert [(r[0], r[1]) for r in rows] == [(qs[1]["id"], "blind_mismatch"), (qs[2]["id"], "answer_disputed,blind_mismatch")]
+    assert json.loads(rows[0][2]) == {k: f"{k} 不對" for k in "ABCD" if k not in qs[1]["accepted_answers"]}
+    manifest = json.loads((dist_dir / "manifest.json").read_text("utf-8"))
+    assert manifest["explanation_count"] == 1 and "flagged_explanation_count" not in manifest   # manifest 欄位不變
+    assert con.execute("SELECT value FROM meta WHERE key='flagged_explanation_count'").fetchone()[0] == "2"
