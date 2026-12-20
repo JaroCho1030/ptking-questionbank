@@ -17,7 +17,7 @@ python3 -m venv .venv && source .venv/bin/activate && pip install -r requirement
             ──parse──▶ data/json/{年}-{次}/{科}.json  (+ data/figures/*.webp)
             ──validate▶ data/review/review_queue.csv   （人工看）
             ──tag────▶ 回寫 topic / secondary_topics / tags / alt_topic 到 JSON（子代理分批或 API）
-            ──explain▶ data/explanations/{年}-{次}/{科}.json（Claude API：寫手＋審稿者，審稿沒過的不出）
+            ──explain▶ data/explanations/{年}-{次}/{科}.json（Claude API：寫手＋審稿者，審稿沒過的不出，只有盲解不符／答案有疑義的另存 explanations_flagged 並標示）
             ──build──▶ dist/questions.sqlite + dist/manifest.json
 ```
 
