@@ -114,7 +114,8 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 
 模型回傳主要主題、0–2 個次要主題（可跨科，enum 為全部 topic code）、信心分數與 `alt_topic`（第二可能的主題，只存 JSON、給人工審核二選一）。兩種跑法共用同一份提示詞與同一套結果檢查（`tag.apply_result`）：
 
-- **子代理分批（全標用這個，不需要 API key）**：`tag --export-batches` 每份試卷產一個批次檔（提示詞＋分類表＋題目＋輸出格式）→ 一份試卷一個 Sonnet 子代理，只讀批次、寫結果 JSON，不直接改 `data/json` → `tag --import-results <results> --batches-dir <batches>` 檢查（code 必須在分類表、次要主題清理、缺題列出）後寫進 JSON。`data/tagging/` 不進 git。好處：Mac 睡著不影響、多個代理不會同時改同一個 JSON。
+- **子代理分批（全標用這個，不需要 API key）**：`tag --export-batches` 每份試卷產一個批次檔（提示詞＋分類表＋題目＋輸出格式）→ 一份試卷一個 Sonnet 子代理，只讀批次、寫結果 JSON，不直接改 `data/json` → `tag --check-results <results> --batches-dir <batches> --fix` 收件檢查（每批都有結果檔、題號不缺不多不重複、confidence 是數字、code 都在分類表；有問題結束碼 1）→ `tag --import-results <results> --batches-dir <batches>` 檢查（code 必須在分類表、次要主題清理、缺題列出）後寫進 JSON。
+  - 模型常誤植 code（省略科目前綴、大小寫、全形或底線連字號，例 `NEURO-STROKE` 寫成 `STROKE`）。兩個步驟都先用 `tag.normalize_code` 對回分類表：只在後綴唯一對到一個 code（多個時取本科唯一的那個）才改，否則當錯誤，不猜。`--fix` 改回結果檔前把原檔備份到結果資料夾同層的 `raw/`。`data/tagging/` 不進 git。好處：Mac 睡著不影響、多個代理不會同時改同一個 JSON。
 - **Claude API + tool use**（enum 限制 code）：備用，需要 `ANTHROPIC_API_KEY`。
 - `parse` 重跑會保留 topic、tags、topic_confidence、topic_source、secondary_topics、alt_topic。
 - 人工覆寫：`data/review/topic_overrides.csv`（多一欄 `secondary`，用 `|` 分隔）→ `tag --apply-overrides`，寫成 `topic_source = human`、信心 1.0；人工覆寫的題目 `--force` 不會動。

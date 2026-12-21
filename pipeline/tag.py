@@ -4,8 +4,13 @@
     python -m pipeline.tag --export-batches data/tagging/full/batches --only 105-1/NEURO --limit 40 --force
         → 每份試卷一個批次檔 <年-次>_<科目>.md ＋ manifest.json；子代理讀批次檔、把結果寫成
           <批次資料夾同層>/results/<同名>.json：{"batch": "...", "results": [{id, topic, confidence, tags, alt_topic, secondary_topics}]}
+    python -m pipeline.tag --check-results data/tagging/full/results --batches-dir data/tagging/full/batches [--fix]
+        → 收件檢查（不寫 data/json）：每批都有結果檔、題號不缺不多不重複、confidence 是數字、code 都在分類表；
+          模型誤植的 code（省略科目前綴、大小寫、全形或底線連字號）能唯一對回分類表的列出，加 --fix 改回結果檔
+          （原檔先備份到結果資料夾同層的 raw/）。有問題時結束碼 1
     python -m pipeline.tag --import-results data/tagging/full/results --batches-dir data/tagging/full/batches
-        → 檢查（主題 code 必須在分類表、次要主題 clean_secondary、缺題列出）後寫回 data/json
+        → 檢查（主題 code 必須在分類表、次要主題 clean_secondary、缺題列出）後寫回 data/json；
+          誤植的 code 同樣先自動改回（normalize_code）
 
 跨科重判（2026-10-19，跨科規則修訂後用；docs/PIPELINE.md「複數主題的規則」）：
     python -m pipeline.tag --export-rejudge data/tagging/rejudge/batches --rejudge-conf 0.5,0.6
@@ -32,6 +37,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -178,6 +185,52 @@ def clean_secondary(r: dict, primary: str, valid: set[str]) -> list[str]:
         if c in valid and c != primary and c not in out:
             out.append(c)
     return out[:2]
+
+
+_SEP = re.compile(r"\s+")
+_DASH = re.compile(r"[_‐‑‒–—―－]")
+
+
+def normalize_code(code, valid: set[str], subject: str | None = None) -> str | None:
+    """把模型寫的 code 對回分類表的完整 code；對不回或有歧義回傳 None。
+    處理的誤植：前後與中間空白、大小寫、全形或底線連字號、省略科目前綴（NEURO-STROKE 寫成 STROKE）。
+    省略前綴時只在後綴唯一對到一個 code 才補；多個 code 有相同後綴時優先本科（subject），仍不唯一就不猜。"""
+    if code is None:
+        return None
+    c = _DASH.sub("-", _SEP.sub("", str(code))).upper()
+    if not c:
+        return None
+    if c in valid:
+        return c
+    cands = sorted(v for v in valid if v.endswith("-" + c))
+    if subject and len(cands) > 1:
+        own = [v for v in cands if v.startswith(subject + "-")]
+        if len(own) == 1:
+            return own[0]
+    return cands[0] if len(cands) == 1 else None
+
+
+def fix_result_codes(r: dict, valid: set[str], subject: str | None = None) -> list[str]:
+    """就地把一筆結果的 topic、alt_topic、secondary_topics 改成完整 code；回傳改了什麼（給人看）。
+    對不回的保持原樣：topic 由 apply_result 擋下，alt／次要主題由它丟掉。"""
+    fixes: list[str] = []
+
+    def fix(v, field):
+        if v is None or (isinstance(v, str) and v.strip() in ("", "null")):
+            return v
+        n = normalize_code(v, valid, subject)
+        if n and n != v:
+            fixes.append(f"{field} {v} → {n}")
+            return n
+        return v
+
+    if "topic" in r:
+        r["topic"] = fix(r["topic"], "topic")
+    if "alt_topic" in r:
+        r["alt_topic"] = fix(r["alt_topic"], "alt_topic")
+    if isinstance(r.get("secondary_topics"), list):
+        r["secondary_topics"] = [fix(x, "secondary") for x in r["secondary_topics"]]
+    return fixes
 
 
 def apply_result(q: dict, r: dict, valid_codes: set[str]) -> str | None:
@@ -419,11 +472,75 @@ def import_rejudge(results_dir: Path, batches_dir: Path) -> None:
         print(f"[warn] {line}", file=sys.stderr)
 
 
+def check_results(results_dir: Path, batches_dir: Path, fix: bool = False) -> int:
+    """收件檢查子代理的分類結果，不碰 data/json；回傳問題數。fix=True 時把能唯一對回的誤植 code 寫回結果檔。"""
+    valid = set(all_topic_codes(load_taxonomy()))
+    manifest = json.loads((batches_dir / "manifest.json").read_text("utf-8"))
+    problems: list[str] = []
+    n_rows = n_fixed = 0
+    for name, m in manifest.items():
+        rp = results_dir / f"{name}.json"
+        if not rp.exists():
+            problems.append(f"{name}: 沒有結果檔")
+            continue
+        try:
+            payload = json.loads(rp.read_text("utf-8"))
+            rows = payload["results"]
+            ids = [str(r["id"]) for r in rows]
+        except (ValueError, KeyError, TypeError) as e:
+            problems.append(f"{name}: 結果檔格式錯誤（{e}）")
+            continue
+        expected = set(m["ids"])
+        missing, extra = expected - set(ids), set(ids) - expected
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        if missing:
+            problems.append(f"{name}: 缺 {len(missing)} 題 {sorted(missing)[:5]}")
+        if extra:
+            problems.append(f"{name}: 多出不在批次裡的 id {sorted(extra)[:5]}")
+        if dup:
+            problems.append(f"{name}: 重複的 id {dup[:5]}")
+        fixes_here: list[str] = []
+        for r in rows:
+            n_rows += 1
+            for f in fix_result_codes(r, valid, m.get("subject")):
+                fixes_here.append(f"{r['id']}: {f}")
+            if str(r.get("topic") or "").strip() not in valid:
+                problems.append(f"{r['id']}: 主要主題 {r.get('topic') or '（空）'} 不在分類表，也對不回唯一的 code")
+            for field in ("alt_topic",):
+                v = r.get(field)
+                if v not in (None, "", "null") and v not in valid:
+                    problems.append(f"{r['id']}: {field} {v} 不在分類表")
+            for v in r.get("secondary_topics") or []:
+                if v not in valid:
+                    problems.append(f"{r['id']}: 次要主題 {v} 不在分類表")
+            try:
+                float(r.get("confidence"))
+            except (TypeError, ValueError):
+                problems.append(f"{r['id']}: confidence 不是數字")
+        if fixes_here:
+            n_fixed += len(fixes_here)
+            for line in fixes_here:
+                print(f"[{'fix' if fix else 'can-fix'}] {line}")
+            if fix:
+                raw = results_dir.parent / "raw"
+                raw.mkdir(exist_ok=True)
+                bak = raw / f"{name}.{results_dir.name}.orig.json"
+                if not bak.exists():          # 只留第一次的原檔
+                    shutil.copy(rp, bak)
+                rp.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print(f"檢查 {len(manifest)} 批、{n_rows} 筆；誤植 code {n_fixed} 處" +
+          ("（已改回結果檔）" if fix and n_fixed else "（加 --fix 改回結果檔）" if n_fixed else ""))
+    for line in problems:
+        print(f"[problem] {line}", file=sys.stderr)
+    print(f"問題 {len(problems)} 個" if problems else "沒有問題")
+    return len(problems)
+
+
 def import_results(results_dir: Path, batches_dir: Path) -> None:
     tax = load_taxonomy()
     valid_codes = set(all_topic_codes(tax))
     manifest = json.loads((batches_dir / "manifest.json").read_text("utf-8"))
-    n_ok = n_secondary = 0
+    n_ok = n_secondary = n_fixed = 0
     problems: list[str] = []
     for rp in sorted(results_dir.glob("*.json")):
         name = rp.stem
@@ -446,6 +563,8 @@ def import_results(results_dir: Path, batches_dir: Path) -> None:
             if q.get("topic_source") == "human":
                 continue
             r = results.get(q["id"])
+            if r:
+                n_fixed += len(fix_result_codes(r, valid_codes, m.get("subject")))
             err = apply_result(q, r, valid_codes) if r else "沒有結果"
             if err:
                 problems.append(f"{q['id']}: {err}")
@@ -456,7 +575,8 @@ def import_results(results_dir: Path, batches_dir: Path) -> None:
         if extra:
             problems.append(f"{name}: 多出不在批次裡的 id {sorted(extra)[:5]}")
         save(jp, data)
-    print(f"匯入 {n_ok} 題；帶次要主題 {n_secondary} 題（{n_secondary / max(n_ok, 1):.0%}）")
+    print(f"匯入 {n_ok} 題；帶次要主題 {n_secondary} 題（{n_secondary / max(n_ok, 1):.0%}）"
+          + (f"；誤植 code 自動改回 {n_fixed} 處" if n_fixed else ""))
     for line in problems:
         print(f"[warn] {line}", file=sys.stderr)
     if problems:
@@ -527,6 +647,8 @@ def main(argv=None):
     ap.add_argument("--remap", help="OLD=NEW")
     ap.add_argument("--export-batches", metavar="DIR", help="產生子代理批次檔（一份試卷一檔）")
     ap.add_argument("--import-results", metavar="DIR", help="匯入子代理結果")
+    ap.add_argument("--check-results", metavar="DIR", help="收件檢查子代理結果（不寫 data/json；有問題結束碼 1）")
+    ap.add_argument("--fix", action="store_true", help="--check-results 時把誤植的 code 改回結果檔")
     ap.add_argument("--batches-dir", default=str(C.DATA_DIR / "tagging" / "batches"),
                     help="--import-results 用的 manifest 所在資料夾")
     ap.add_argument("--export-rejudge", metavar="DIR",
@@ -541,6 +663,8 @@ def main(argv=None):
         import_rejudge(Path(args.import_rejudge), Path(args.batches_dir))
     elif args.export_batches:
         export_batches(args, Path(args.export_batches))
+    elif args.check_results:
+        sys.exit(1 if check_results(Path(args.check_results), Path(args.batches_dir), args.fix) else 0)
     elif args.import_results:
         import_results(Path(args.import_results), Path(args.batches_dir))
     elif args.apply_overrides:

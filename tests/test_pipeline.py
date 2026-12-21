@@ -535,6 +535,66 @@ def test_export_then_import_results(tmp_path, monkeypatch):
     assert out[ids[3]].get("topic_source") != "llm"
 
 
+def test_normalize_code_fixes_typos_without_guessing():
+    from pipeline.tag import normalize_code
+    valid = {"NEURO-STROKE", "NEURO-THEORY", "ORTHO-THEORY", "CARD-THEORY", "BASIC-ANA-MSK"}
+    assert normalize_code("NEURO-STROKE", valid) == "NEURO-STROKE"
+    assert normalize_code("STROKE", valid) == "NEURO-STROKE"               # 省略科目前綴、後綴唯一
+    assert normalize_code(" neuro－stroke ", valid) == "NEURO-STROKE"      # 大小寫、空白、全形連字號
+    assert normalize_code("NEURO_STROKE", valid) == "NEURO-STROKE"
+    assert normalize_code("ANA-MSK", valid) == "BASIC-ANA-MSK"
+    assert normalize_code("THEORY", valid, "ORTHO") == "ORTHO-THEORY"      # 多個同後綴：取本科
+    assert normalize_code("THEORY", valid) is None                         # 沒有本科可依 → 不猜
+    assert normalize_code("THEORY", valid, "PED") is None
+    assert normalize_code("OKE", valid) is None                            # 只比整段後綴，不比字尾
+    assert normalize_code("NOPE", valid) is None and normalize_code("", valid) is None and normalize_code(None, valid) is None
+
+
+def test_check_results_reports_and_fixes(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from pipeline import tag as T
+    data = _neuro_data()
+    _setup_dirs(tmp_path, monkeypatch, data)
+    batches, results = tmp_path / "batches", tmp_path / "results"
+    T.export_batches(SimpleNamespace(only="108-1/NEURO", subject=None, limit=3, force=True), batches)
+    ids = json.loads((batches / "manifest.json").read_text("utf-8"))["108-1_NEURO"]["ids"]
+    results.mkdir()
+    rp = results / "108-1_NEURO.json"
+    rows = [{"id": ids[0], "topic": "STROKE", "confidence": 0.9, "alt_topic": "neuro-assess", "secondary_topics": ["KIN-GAIT"]},
+            {"id": ids[1], "topic": "NEURO-STROKE", "confidence": 0.8}]
+    rp.write_text(json.dumps({"batch": "108-1_NEURO", "results": rows}), "utf-8")
+    assert T.check_results(results, batches) == 1                      # 缺 ids[2]；誤植的 code 不算問題
+    assert json.loads(rp.read_text("utf-8"))["results"][0]["topic"] == "STROKE"   # 沒加 fix 不改檔
+    rows.append({"id": ids[2], "topic": "ZZZ", "confidence": "高"})
+    rp.write_text(json.dumps({"batch": "108-1_NEURO", "results": rows}), "utf-8")
+    assert T.check_results(results, batches, fix=True) == 2            # 對不回的 topic、confidence 不是數字
+    fixed = json.loads(rp.read_text("utf-8"))["results"][0]
+    assert fixed["topic"] == "NEURO-STROKE" and fixed["alt_topic"] == "NEURO-ASSESS"
+    assert fixed["secondary_topics"] == ["BASIC-KIN-GAIT"]
+    bak = tmp_path / "raw" / "108-1_NEURO.results.orig.json"
+    assert json.loads(bak.read_text("utf-8"))["results"][0]["topic"] == "STROKE"
+    (tmp_path / "x").mkdir()
+    assert T.check_results(tmp_path / "x", batches) == 1               # 沒有結果檔
+
+
+def test_import_results_fixes_truncated_codes(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from pipeline import tag as T
+    data = _neuro_data()
+    _setup_dirs(tmp_path, monkeypatch, data)
+    batches, results = tmp_path / "batches", tmp_path / "results"
+    T.export_batches(SimpleNamespace(only="108-1/NEURO", subject=None, limit=1, force=True), batches)
+    qid = json.loads((batches / "manifest.json").read_text("utf-8"))["108-1_NEURO"]["ids"][0]
+    results.mkdir()
+    (results / "108-1_NEURO.json").write_text(json.dumps({"batch": "108-1_NEURO", "results": [
+        {"id": qid, "topic": "STROKE", "confidence": 0.9, "tags": []}]}), "utf-8")
+    T.import_results(results, batches)
+    out = {q["id"]: q for q in json.loads((C.JSON_DIR / "108-1" / "NEURO.json").read_text("utf-8"))["questions"]}
+    assert out[qid]["topic"] == "NEURO-STROKE"
+
+
 def test_parse_keeps_secondary_topics(tmp_path):
     import json
     from pipeline.parse import _load_existing_tags
