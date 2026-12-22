@@ -87,7 +87,10 @@ def squash_spaces(text: str) -> str:
 
 
 # 私用區（PUA）裡的字：字型自造字，對回標準字。112-1 BASIC 的「𧿹」(拇) 用 U+EEE7。
-_PUA_FIXES = {"\ueee7": "拇"}
+# 2026-12 對原卷畫面逐一確認：SymbolMT 的 ω ×、Wingdings 的 →、EUDC 的 隙、斜體「1.」～「4.」、MingLiU 的空白字形。
+# 是全域對照：同一碼位出現在兩種字型時不能加在這裡，要改成依字型對照（banks 的 check_corpus.py 會列出來）。
+_PUA_FIXES = {"\ueee7": "拇", "\uf077": "ω", "\uf0b4": "×", "\uf0e0": "→", "\ue4b6": "隙", "\uf082": "",
+              "\ue0c6": "1.", "\ue0c7": "2.", "\ue0c8": "3.", "\ue0c9": "4."}
 # 控制字元（例：\x81，零寬的壞字形被 pdfplumber 當成 C1 控制碼），保留換行與 tab
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 

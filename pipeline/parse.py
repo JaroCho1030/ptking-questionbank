@@ -25,6 +25,8 @@ from pathlib import Path
 
 from . import config as C
 from .answers import build_answer_map, extract_text as extract_answer_text
+from .paper_format import (OPTION_MARKS, COLUMN_TOLERANCE, Line, body_left, has_essay, is_mc_heading, is_paper_format,
+                           skip_essay, split_questions)
 from .textnorm import (clean_text, count_circled, fix_broken_circled, fix_radicals,
                        has_broken_circled, has_cyrillic)
 
@@ -34,16 +36,20 @@ logging.getLogger("pdfminer").setLevel(logging.ERROR)
 
 _Q_START = re.compile(r"^\s*(\d{1,3})[\.．]\s*(.*)$")
 _OPT_START = re.compile(r"^\s*([A-DＡ-Ｄ])[\.．]\s*(.*)$")
-_PAGE_HDR = re.compile(r"(頁次[:：]|^代\s*號[:：]\s*\d{4}\s*$)")
-_PAPER_CODE = re.compile(r"代\s*號[:：]\s*(\d{4})")
-_SUBJECT_NAME = re.compile(r"科目名稱[:：]\s*(\S+)")
-_CLASS_NAME = re.compile(r"類科名稱[:：]\s*(\S+)")
-_EXAM_TIME = re.compile(r"考試時間[:：]\s*(?:(\d+)\s*小\s*時)?\s*(?:(\d+)\s*分)?")
+_PAGE_HDR = re.compile(r"(頁次[:：]|^代\s*號[:：]\s*\d{4,5}\s*$)")
+_PAPER_CODE = re.compile(r"代\s*號[:：]\s*(\d{4})(?!\d)")   # 選擇題卷是 4 位；5 位是申論卷的代號
+_SUBJECT_NAME = re.compile(r"科\s*目(?:名稱)?\s*[:：]\s*(\S+)")
+_CLASS_NAME = re.compile(r"類\s*科(?:名稱)?\s*[:：]\s*(\S+)")
+_EXAM_TIME = re.compile(r"考試時間\s*[:：]\s*(?:(\d+)\s*小\s*時)?\s*(?:(\d+)\s*分)?")
 _FIGURE_HINTS = ("如下圖", "如圖", "下圖", "圖中", "附圖", "如右圖", "見圖", "依圖", "圖示", "此圖",
                  "如下表", "下表", "表中", "附表", "如右表", "見表", "影像判斷", "光影像", "光片", "示意圖")
 _FW = {"Ａ": "A", "Ｂ": "B", "Ｃ": "C", "Ｄ": "D"}
 _GROUP_FOLLOW = re.compile(r"^\s*承上")                                  # 「承上題，…」「承上題之…」
 _GROUP_LEAD_N = re.compile(r"回答(?:以下|下列|下面)\s*([0-9０-９一二三四五六七八九])\s*題")  # 「請依下表回答以下3題」
+_GROUP_RANGE = re.compile(r"第\s*(\d+)\s*題?\s*[至到]\s*第?\s*(\d+)\s*題")   # 「請依上文回答第11題至第13題」「第22至第24題」
+_CIRCLED = re.compile(r"[\u2460-\u2473]")
+_CIRCLED_SET = re.compile(r"^僅?[\u2460-\u2473、\s]+$")   # 「①③」「僅①②」這種組合選項；順序題（①→②→①）本來就會重複
+_PRIVATE_USE = re.compile(r"[\ue000-\uf8ff]")
 _CN_NUM = {**{c: i for i, c in enumerate("一二三四五六七八九", start=1)},
            **{c: i for i, c in enumerate("０１２３４５６７８９")}}
 _BARE_OPT = re.compile(r"^\s*[A-DＡ-Ｄ][\.．]\s*$", re.M)  # 只有「A.」、文字跑到另一行
@@ -241,8 +247,81 @@ def circled_warnings(final_texts: list[str], mupdf_texts: list[str]) -> list[str
     return warnings
 
 
-def extract_pages(pdf_path: Path, warnings: list[str] | None = None) -> list[list[str]]:
-    """每頁一個 list，list 裡是去掉頁首頁尾的文字行。抽取時的警告會附加到 warnings。
+PAPER_WORD_GAP = 1.5   # 紙筆格式的英文單字間只留約 2pt、沒有空白字元；pdfplumber 預設 3pt 才算空白，會黏成「SAnode」
+
+# MingLiU、PMingLiU 的 ①–⑩ 字形編號固定從這裡起算（2026-12 掃 506 卷，字碼表正常的卷都是這組編號）
+_CIRCLED_GLYPH_BASE = 33627
+
+
+def fix_circled_by_glyph(chars: list[dict], trace: list[dict]) -> list[dict]:
+    """字碼表（ToUnicode）把 ③④ 標成 ①② 的 PDF（106-1、107-1 有幾份）：依字形編號換回正確的圈號。
+
+    兩個抽取器都讀同一張錯的字碼表，數量也對，比對不出來；只有字形編號是對的。
+    chars 是 pdfplumber 的字元，trace 是同一頁 PyMuPDF 的 get_texttrace()（有字形編號與位置）。
+    """
+    fixes = []
+    for span in trace:
+        if not span["font"].endswith("MingLiU"):
+            continue
+        for uni, gid, _origin, bbox in span["chars"]:
+            i = gid - _CIRCLED_GLYPH_BASE
+            if 0 <= i < 10 and uni != 0x2460 + i:
+                fixes.append(((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2, chr(0x2460 + i)))
+    if not fixes:
+        return chars
+    out = []
+    for c in chars:
+        if count_circled(c["text"]):
+            x, y = (c["x0"] + c["x1"]) / 2, (c["top"] + c["bottom"]) / 2
+            hit = next((good for fx, fy, good in fixes if abs(fx - x) < 2 and abs(fy - y) < 4), None)
+            if hit:
+                c = {**c, "text": hit}
+        out.append(c)
+    return out
+
+
+def _split_latin(word: dict, gap: float) -> str:
+    """pdfplumber 當成一個字的一段：英數字之間空隙 > gap 的地方補空白。
+
+    中文與英數之間的細縫是排版，不補；數字中間（80、1.5、2,000）與上下標前面也不補。
+    """
+    from pdfplumber.utils.text import LIGATURES
+    latin = lambda ch: ch.isprintable() and ord(ch) < 0x2100 and ch != "\u2044"   # noqa: E731  含 ₂⁺ 與希臘字母，不含分數線
+    out, prev, changed = [], None, False
+    for c in word["chars"]:
+        ch = c["text"]
+        if (prev and c["x0"] - prev["x1"] > gap and latin(prev["text"][-1:] or "\n") and latin(ch[:1] or "\n")
+                and not 0x2070 <= ord(ch[0]) <= 0x209F
+                and not (ch[0].isascii() and ch[0].isdigit() and (prev["text"][-1] in ".," or (
+                    prev["text"][-1].isascii() and prev["text"][-1].isdigit())))):
+            out.append(" ")
+            changed = True
+        out.append(LIGATURES.get(ch, ch))
+        prev = c
+    return "".join(out) if changed else word["text"]
+
+
+def chars_to_lines(chars: list[dict], y_tolerance: float, word_gap: float | None = None) -> list[Line]:
+    """字元排成文字行並記下每行的 x0。排法和 pdfplumber.utils.extract_text 相同（文字內容必須一致），
+    只是它不回傳位置，所以自己排；紙筆格式要靠 x0 分辨題號欄與內文。
+    word_gap：英數字之間的空隙超過這個就補空白（紙筆格式用 PAPER_WORD_GAP）。"""
+    from operator import itemgetter
+
+    from pdfplumber.utils import cluster_objects
+    from pdfplumber.utils.text import WordExtractor
+    words = WordExtractor(y_tolerance=y_tolerance).extract_words(chars, return_chars=word_gap is not None)
+    if word_gap is not None:
+        for w in words:
+            w["text"] = _split_latin(w, word_gap)
+    out: list[Line] = []
+    for row in cluster_objects(words, itemgetter("top"), y_tolerance):
+        x0, top = min(w["x0"] for w in row), min(w["top"] for w in row)
+        out.extend(Line(s, x0, top) for s in " ".join(w["text"] for w in row).splitlines())
+    return out
+
+
+def extract_pages(pdf_path: Path, warnings: list[str] | None = None) -> list[list[Line]]:
+    """每頁一個 list，list 裡是去掉頁首頁尾的文字行（帶 x0）。抽取時的警告會附加到 warnings。
 
     以 pdfplumber 為主，另外兩個補強：
     - dedupe_chars()：部分 PDF 用「疊印」做粗體，同一個字畫好幾次，不去重會變成「殘殘留留」。
@@ -252,13 +331,14 @@ def extract_pages(pdf_path: Path, warnings: list[str] | None = None) -> list[lis
       否則下標會被排到下一行（「cmH O\n2」）。
     """
     import pdfplumber
-    from pdfplumber.utils import extract_text as chars_to_text
 
     mpages = _mupdf_pages(pdf_path)
-    texts: list[str] = []
+    page_lines: list[list[Line]] = []
     recovered = 0
     unknown_glyphs: list[str] = []
     with pdfplumber.open(str(pdf_path)) as pdf:
+        paper = any(c["text"] in OPTION_MARKS for page in pdf.pages for c in page.chars)
+        word_gap = PAPER_WORD_GAP if paper else None
         for i, page in enumerate(pdf.pages):
             # 字級比對用浮點數，疊印的同一個字字級可能差 1e-14 → 只比字型（105-2 BASIC「（（gomphoses））」）
             page = page.dedupe_chars(extra_attrs=("fontname",))
@@ -274,32 +354,34 @@ def extract_pages(pdf_path: Path, warnings: list[str] | None = None) -> list[lis
             if i < len(mpages) and page.chars:
                 glyphs += _image_glyphs(mpages[i], page.chars, unknown_glyphs)
             chars = list(page.chars)
+            if i < len(mpages) and any(count_circled(c["text"]) for c in chars):
+                chars = fix_circled_by_glyph(chars, mpages[i].get_texttrace())
             if glyphs and chars:
                 recovered += len(glyphs)
                 chars += glyphs_to_chars(glyphs, chars[0])
             chars = normalize_scripts(chars)
-            extract = lambda tol, chars=chars: chars_to_text(chars, y_tolerance=tol)  # noqa: E731
-            text = extract(3) or ""
+            lines = chars_to_lines(chars, 3, word_gap)
+            text = "\n".join(lines)
             # 行內有圖片字（例：105-2 BASIC 第 72 題的「拇」）時，選項代號會比文字低一點，
             # 預設 y_tolerance=3 會把「A.」和文字拆成兩行，選項整個錯位。只有這種頁面才放寬重抽。
             if _BARE_OPT.search(text):
-                loose = extract(_LOOSE_Y_TOLERANCE) or ""
+                loose_lines = chars_to_lines(chars, _LOOSE_Y_TOLERANCE, word_gap)
+                loose = "\n".join(loose_lines)
                 if len(_BARE_OPT.findall(loose)) < len(_BARE_OPT.findall(text)):
                     print(f"  [info] {pdf_path.name} 第 {i + 1} 頁：選項代號與文字分行，放寬 y_tolerance 重抽", file=sys.stderr)
-                    text = loose
-            texts.append(fix_radicals(text or ""))
+                    lines = loose_lines
+            page_lines.append([Line(fix_radicals(ln), ln.x0, ln.top) for ln in lines])
     if recovered:
         print(f"  [info] {pdf_path.name}：補回 {recovered} 個圈號／圖片字", file=sys.stderr)
     if warnings is not None:
         for d in sorted(set(unknown_glyphs)):
             warnings.append(f"沒見過的圖片字／壞字形 {d}（字會不見），確認後加進 config.GLYPH_IMAGES 或 BROKEN_GLYPHS")
-        warnings.extend(circled_warnings(texts, [m.get_text() for m in mpages]))
+        warnings.extend(circled_warnings(["\n".join(lines) for lines in page_lines], [m.get_text() for m in mpages]))
 
-    pages: list[list[str]] = []
-    for text in texts:
-        lines = [ln.rstrip() for ln in text.splitlines()]
-        lines = [ln for ln in lines if ln.strip() and not _PAGE_HDR.search(ln)]
-        pages.append(lines)
+    pages: list[list[Line]] = []
+    for lines in page_lines:
+        lines = [Line(ln.rstrip(), ln.x0, ln.top) for ln in lines]
+        pages.append([ln for ln in lines if ln.strip() and not _PAGE_HDR.search(ln)])
     return pages
 
 
@@ -325,10 +407,82 @@ def exam_minutes(header_text: str) -> int | None:
 def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> tuple[dict, list[dict], list[str]]:
     """paper_questions：這卷應有的題數（class.yaml 的 paper 規則）；省略用預設每卷題數。"""
     paper_questions = paper_questions or C.QUESTIONS_PER_PAPER
-    """回傳 (header, questions, warnings)。questions 的欄位見 _new_question。"""
+    paper = is_paper_format(pages)
+    before, pages, warnings = skip_essay(pages)
+    body_x = body_left(pages) if paper else None
+    if paper:
+        header_lines, questions, w = _paper_questions(pages)
+        warnings += w
+    else:
+        header_lines, questions = _computer_questions(pages)
+        for q in questions:
+            if "情況題" in q["options"]["D"] or _GROUP_RANGE.search(q["options"]["D"]):
+                warnings.append(f"第 {q['number']} 題的選項 D 裡有共用題幹的文字（看原卷確認）")
+
+    header_text = "\n".join([*before, *header_lines])
+    codes = _PAPER_CODE.findall(header_text)
+    header = {
+        "format": "paper" if paper else "computer",
+        "body_x": body_x,                          # 紙筆格式的內文左緣，裁圖時找題號用
+        "paper_code": codes[-1] if codes else None,
+        "subject_name": (_SUBJECT_NAME.search(header_text) or [None, None])[1],
+        "class_name": (_CLASS_NAME.search(header_text) or [None, None])[1],
+        "minutes": exam_minutes(header_text),
+    }
+    for q in questions:
+        missing = [k for k in C.OPTION_LETTERS if not q["options"].get(k)]
+        if missing:
+            q["review_flags"].append(f"缺選項 {''.join(missing)}")
+        if has_figure_hint(q["stem"]):
+            q["has_figure"] = True
+        unknown = sorted(set(_PRIVATE_USE.findall(q["stem"] + "".join(q["options"].values()))))
+        if unknown:
+            codes_text = "、".join(f"U+{ord(c):04X}" for c in unknown)
+            warnings.append(f"第 {q['number']} 題有沒見過的私用區字元 {codes_text}，看原卷確認後加進 textnorm._PUA_FIXES")
+        filled = [v for v in q["options"].values() if v]
+        if len(set(filled)) < len(filled) or any(_CIRCLED_SET.match(v) and len(set(c := _CIRCLED.findall(v))) < len(c) for v in filled):
+            warnings.append(f"第 {q['number']} 題有相同的選項或同一選項裡圈號重複，可能是字碼表錯（看原卷確認）")
+    if len(questions) != paper_questions:
+        warnings.append(f"只解析到 {len(questions)} 題（預期 {paper_questions}）")
+    return header, questions, warnings
+
+
+def _finish_question(q: dict) -> dict:
+    """留下原始文字（assemble 對 KEEP_BREAKS 的題從這裡重做），再清理題幹與選項。"""
+    q["raw"] = {"stem": q["stem"], **q["options"]}
+    q["stem"] = clean_text(q["stem"])
+    for k in C.OPTION_LETTERS:
+        q["options"][k] = clean_text(q["options"].get(k, ""))
+    return q
+
+
+def _paper_questions(pages: list[list[Line]]) -> tuple[list[str], list[dict], list[str]]:
+    """紙筆格式：回傳 (表頭行, questions, warnings)。共用題幹接在該組第一題的題幹前面。"""
+    header_lines: list[str] = []
+    for line in (line for lines in pages for line in lines):
+        if is_paper_format([[line]]):
+            break
+        header_lines.append(line)
+    found, warnings = split_questions(pages)
+    questions = []
+    for f in found:
+        q = _finish_question({**_new_question(f["number"], f["stem"], f["page"]), "options": f["options"]})
+        if f["intro"]:
+            intro = clean_text(f["intro"])
+            q["intro_page"], q["intro_top"] = f["intro_page"], f["intro_top"]
+            q["raw"]["stem"] = f["intro"] + "\n" + f["stem"]
+            q["stem"] = intro + "\n" + q["stem"]
+            m = _GROUP_RANGE.search(intro)
+            if not m or int(m[1]) != f["number"] or int(m[2]) <= f["number"]:
+                warnings.append(f"第 {f['number']} 題前面有共用題幹，但沒寫範圍或範圍不從本題開始：{intro[:20]}")
+        questions.append(q)
+    return header_lines, questions, warnings
+
+
+def _computer_questions(pages: list[list[str]]) -> tuple[list[str], list[dict]]:
+    """電腦格式：回傳 (表頭行, questions)。"""
     header_lines: list[str] = []
     questions: list[dict] = []
-    warnings: list[str] = []
     cur: dict | None = None
     cur_field: str | None = None  # "stem" 或 "A".."D"
     expected = 1
@@ -337,11 +491,7 @@ def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> t
     def flush():
         nonlocal cur
         if cur:
-            cur["raw"] = {"stem": cur["stem"], **cur["options"]}   # assemble 對 KEEP_BREAKS 的題從這裡重做
-            cur["stem"] = clean_text(cur["stem"])
-            for k in C.OPTION_LETTERS:
-                cur["options"][k] = clean_text(cur["options"].get(k, ""))
-            questions.append(cur)
+            questions.append(_finish_question(cur))
         cur = None
 
     for pno, lines in enumerate(pages, start=1):
@@ -376,23 +526,7 @@ def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> t
             else:
                 cur["options"][cur_field] += "\n" + line
     flush()
-
-    header_text = "\n".join(header_lines)
-    header = {
-        "paper_code": (_PAPER_CODE.search(header_text) or [None, None])[1],
-        "subject_name": (_SUBJECT_NAME.search(header_text) or [None, None])[1],
-        "class_name": (_CLASS_NAME.search(header_text) or [None, None])[1],
-        "minutes": exam_minutes(header_text),
-    }
-    for q in questions:
-        missing = [k for k in C.OPTION_LETTERS if not q["options"].get(k)]
-        if missing:
-            q["review_flags"].append(f"缺選項 {''.join(missing)}")
-        if has_figure_hint(q["stem"]):
-            q["has_figure"] = True
-    if len(questions) != paper_questions:
-        warnings.append(f"只解析到 {len(questions)} 題（預期 {paper_questions}）")
-    return header, questions, warnings
+    return header_lines, questions
 
 
 def assign_groups(questions: list[dict]) -> None:
@@ -400,6 +534,7 @@ def assign_groups(questions: list[dict]) -> None:
 
     - 「承上…」開頭 → 跟上一題同組（可連續好幾題，例 110-2 NEURO 78–80）。
     - 「…回答以下 N 題」→ 本題起連續 N 題同組（例 108-2 INTRO 78–80，後兩題沒寫承上題）。
+    - 「…第 N 題至第 M 題」且 N 就是本題 → 本題到第 M 題同組（紙筆格式的共用題幹）。
     每題加上 group_lead（組內第一題題號，非題組為 None）與 group_pos（1 起算）。
     """
     for q in questions:
@@ -419,6 +554,11 @@ def assign_groups(questions: list[dict]) -> None:
             n = int(_CN_NUM.get(m.group(1), m.group(1)))
             for follower in questions[i + 1:i + n]:
                 if follower["group_lead"] is None:
+                    join(q, follower)
+        m = _GROUP_RANGE.search(q["stem"])
+        if m and int(m[1]) == q["number"]:
+            for follower in questions[i + 1:]:
+                if follower["number"] <= int(m[2]) and follower["group_lead"] is None:
                     join(q, follower)
         if i > 0 and q["group_lead"] is None and _GROUP_FOLLOW.match(q["stem"]):
             join(questions[i - 1], q)
@@ -491,6 +631,33 @@ def merge_strips(boxes: list[tuple[float, float, float, float]], gap: float = 1.
     return [tuple(m) for m in merged]
 
 
+def ruled_tables(rects: list[tuple[float, float, float, float]], min_width: float = 80.0
+                 ) -> list[tuple[float, float, float, float]]:
+    """只有格線的表格：從細橫線找出表格範圍（純函式，測試用）。
+
+    紙筆格式的表格是一段一段的細線（三線表連直線都沒有），每條都會被 figure_boxes 當雜點濾掉。
+    同高度相接的線段先接成一條；左右緣都對齊（差 ≤ 4pt）、長度 ≥ min_width 的橫線有兩條以上才算表格，
+    題幹裡的底線左右緣不會對齊。只傳同一題範圍內的線，否則會把兩題的表格連成一張。
+    """
+    rules: list[list[float]] = []
+    for x0, y0, x1, y1 in sorted((r for r in rects if r[3] - r[1] <= 2.5), key=lambda r: (round(r[1]), r[0])):
+        last = rules[-1] if rules else None
+        if last and abs(y0 - last[1]) <= 1 and x0 <= last[2] + 2:
+            last[2], last[3] = max(last[2], x1), max(last[3], y1)
+        else:
+            rules.append([x0, y0, x1, y1])
+    tables: list[list[float]] = []
+    for x0, y0, x1, y1 in rules:
+        if x1 - x0 < min_width:
+            continue
+        t = next((t for t in tables if abs(t[0] - x0) <= 4 and abs(t[2] - x1) <= 4), None)
+        if t:
+            t[1], t[3] = min(t[1], y0), max(t[3], y1)
+        else:
+            tables.append([x0, y0, x1, y1])
+    return [tuple(t) for t in tables if t[3] - t[1] > 10]
+
+
 def trim_clip(fig: tuple[float, float, float, float], clip: tuple[float, float, float, float],
               lines: list[tuple[float, float, float, float]], gap: float = 1.0, tol: float = 3.0
               ) -> tuple[float, float, float, float]:
@@ -514,14 +681,23 @@ def trim_clip(fig: tuple[float, float, float, float], clip: tuple[float, float, 
     return (cx0, cy0, cx1, cy1)
 
 
-_OPTION_LABEL = re.compile(r"^\s*[A-DＡ-Ｄ][\.．]")
-_BARE_LABEL = re.compile(r"^\s*[A-DＡ-Ｄ][\.．]\s*$")
+_OPTION_LABEL = re.compile(r"^\s*(?:[A-DＡ-Ｄ][\.．]|[\ue18c-\ue18f])")
+_BARE_LABEL = re.compile(r"^\s*(?:[A-DＡ-Ｄ][\.．]\s*|(?:[\ue18c-\ue18f]\s*)+)$")
 _QUESTION_NO = re.compile(r"^\s*\d{1,2}[\.．](?!\d)")
+_PAPER_QUESTION_NO = re.compile(r"^\s*\d{1,3}(?:\s|$)")
+
+
+def _is_question_no(text: str, x0: float, body_x: float | None) -> bool:
+    """這行是不是題號行。紙筆格式的題號沒有句點，圖表的座標刻度也是單獨的數字，所以只認印在題號欄的。"""
+    if body_x is None:
+        return bool(_QUESTION_NO.match(text))
+    return x0 < body_x - COLUMN_TOLERANCE and bool(_PAPER_QUESTION_NO.match(text))
 
 
 def include_option_labels(fig: tuple[float, float, float, float], clip: tuple[float, float, float, float],
                           lines: list[tuple[tuple[float, float, float, float], str]], reach: float = 24.0,
-                          gap: float = 1.0, y_limits: tuple[float, float] | None = None
+                          gap: float = 1.0, y_limits: tuple[float, float] | None = None,
+                          body_x: float | None = None
                           ) -> tuple[float, float, float, float]:
     """選項是圖片時，選項代號「A.」要整個框進來（純函式，測試用）。
 
@@ -539,7 +715,7 @@ def include_option_labels(fig: tuple[float, float, float, float], clip: tuple[fl
     cx0, cy0, cx1, cy1 = clip
     lo, hi = y_limits if y_limits else (float("-inf"), float("inf"))
     for (x0, y0, x1, y1), text in lines:
-        if _QUESTION_NO.match(text):
+        if _is_question_no(text, x0, body_x):
             if y0 >= fy1:
                 hi = min(hi, y0)
             elif y1 <= fy0:
@@ -567,13 +743,15 @@ def include_option_labels(fig: tuple[float, float, float, float], clip: tuple[fl
     return (cx0, cy0, cx1, cy1)
 
 
-def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for) -> None:
+def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
+                 body_x: float | None = None) -> None:
     """找出每題範圍內的圖形/圖片並裁成 WebP。
 
     題目範圍 = 從本題題號到下一題題號，可以跨頁（圖常被排到下一頁頂端，或選項是照片、分在兩頁）。
     has_figure 以「範圍內真的有圖形物件」為準（表格、照片、線圖），題幹提到「如下圖」只是輔助：
     - 有圖形 → 裁圖；分在多頁就上下拼成一張。
     - 有提示字但找不到圖形 → 不裁圖、標記人工確認。
+    有共用題幹的題從共用題幹開始算（圖表常印在那裡），不算進上一題。body_x：紙筆格式的內文左緣。
     重新裁切時會刪掉不再需要的舊圖檔。
     """
     try:
@@ -583,20 +761,27 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for) -
     doc = fitz.open(str(pdf_path))
     out_dir.mkdir(parents=True, exist_ok=True)
     by_number = {q["number"]: q for q in questions}
+    mc_page, mc_y = _mc_heading_position(doc)
+
+    def question_start(q: dict) -> tuple[int, float | None]:
+        """這題開始的 (頁碼 0 起算, y)。"""
+        if q.get("intro_page") and q.get("intro_top") is not None:
+            return q["intro_page"] - 1, q["intro_top"]
+        pno = q["page"] - 1
+        return pno, _find_question_y(doc[pno], q["number"], body_x, mc_y if pno == mc_page else 0.0)
+
     prev = None
     for q in questions:
         prev, q_prev = q, prev
         hinted = q["has_figure"]
         q["has_figure"], q["figure"], q["figure_kind"] = False, None, None
         out_path = out_dir / f"{id_for(q['number'])}.webp"
-        start = q["page"] - 1
-        y0 = _find_question_y(doc[start], q["number"])
+        start, y0 = question_start(q)
         if y0 is None:
             q["review_flags"].append("附圖：找不到題號位置")
             continue
         nxt = by_number.get(q["number"] + 1)
-        end = nxt["page"] - 1 if nxt else len(doc) - 1
-        y_end = _find_question_y(doc[end], nxt["number"]) if nxt else None
+        end, y_end = question_start(nxt) if nxt else (len(doc) - 1, None)
 
         clips = []  # [(頁碼, 裁切框)]
         for pno in range(start, end + 1):
@@ -612,6 +797,8 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for) -
             raw = [tuple(d["rect"]) for d in page.get_drawings()] + merge_strips(
                 [tuple(i["bbox"]) for i in infos if tuple(i["bbox"]) not in glyphs])
             raw = [b for b in raw if not any(_inside(b, g) for g in glyphs)]  # 行內字圖片底下的白底框也不算圖
+            tables = [] if body_x is None else ruled_tables([b for b in raw if b[1] >= top and b[3] <= bottom])
+            raw += tables
             boxes = figure_boxes(raw, region, page.rect.width * page.rect.height)
             if boxes:
                 u = fitz.Rect(boxes[0])
@@ -622,8 +809,11 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for) -
                               for blk in page.get_text("dict")["blocks"] for ln in blk.get("lines", [])]
                 text_lines = [(b, t) for b, t in text_lines if t.strip()]
                 clip = trim_clip(tuple(u), tuple(padded), [b for b, _ in text_lines])
-                clip = include_option_labels(tuple(u), clip, text_lines, y_limits=(top, bottom))
-                clips.append((pno, fitz.Rect(clip) & page.rect))
+                clip = include_option_labels(tuple(u), clip, text_lines, y_limits=(top, bottom), body_x=body_x)
+                clip = fitz.Rect(clip)
+                for t in tables:
+                    clip |= fitz.Rect(t)      # 表格範圍是準的，收留白時不可切掉它的上下框線
+                clips.append((pno, clip & page.rect))
 
         if clips:
             _render_clips(fitz, doc, clips, out_path)
@@ -659,18 +849,46 @@ def _render_clips(fitz, doc, clips, out_path: Path, zoom: float = C.FIGURE_ZOOM,
     canvas_doc.close()
 
 
-def _find_question_y(page, number: int) -> float | None:
-    """題號那一行的 y。先找「N.」後面不接數字的；找不到再放寬（題幹以數字開頭，例如「47.38 歲」）。"""
-    strict = re.compile(rf"^\s*{number}[\.．](?!\d)")
-    loose = re.compile(rf"^\s*{number}[\.．]")
-    fallback = None
+def _page_lines(page):
+    """PyMuPDF 的 (文字, bbox)，一行一個。"""
     for block in page.get_text("dict")["blocks"]:
         for line in block.get("lines", []):
-            text = fix_radicals("".join(span["text"] for span in line.get("spans", [])))
-            if strict.match(text):
-                return line["bbox"][1]
-            if fallback is None and loose.match(text) and line["bbox"][0] < 60:
-                fallback = line["bbox"][1]
+            yield fix_radicals("".join(span["text"] for span in line.get("spans", []))), line["bbox"]
+
+
+def _mc_heading_position(doc) -> tuple[int | None, float]:
+    """混合卷選擇題段標題的 (頁碼 0 起算, y)；不是混合卷回 (None, 0)。
+    和標題同一頁的題號要從標題以下找，否則會找到申論的「1.」。"""
+    pages = [list(_page_lines(p)) for p in doc]
+    if has_essay([[t for t, _ in lines] for lines in pages]):
+        for pno, lines in enumerate(pages):
+            for text, bbox in lines:
+                if is_mc_heading(text):
+                    return pno, bbox[1]
+    return None, 0.0
+
+
+def _find_question_y(page, number: int, body_x: float | None = None, min_y: float = 0.0) -> float | None:
+    """題號那一行的 y；只看 min_y 以下。
+
+    電腦格式（body_x=None）：先找「N.」後面不接數字的；找不到再放寬（題幹以數字開頭，例如「47.38 歲」）。
+    紙筆格式：題號欄（x0 小於內文左緣 body_x）裡的「N」。
+    """
+    strict = re.compile(rf"^\s*{number}[\.．](?!\d)")
+    loose = re.compile(rf"^\s*{number}[\.．]")
+    paper = re.compile(rf"^\s*{number}(?:\s|$)")
+    fallback = None
+    for text, bbox in _page_lines(page):
+        if bbox[1] < min_y:
+            continue
+        if body_x is not None:
+            if bbox[0] < body_x - COLUMN_TOLERANCE and paper.match(text):
+                return bbox[1]
+            continue
+        if strict.match(text):
+            return bbox[1]
+        if fallback is None and loose.match(text) and bbox[0] < 60:
+            fallback = bbox[1]
     return fallback
 
 
@@ -703,7 +921,7 @@ def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
     warnings += a_warn
 
     qid = lambda n: C.question_id(roc_year, rnd, subj, n)  # noqa: E731
-    crop_figures(q_pdf, questions, C.FIGURE_DIR, qid)
+    crop_figures(q_pdf, questions, C.FIGURE_DIR, qid, header["body_x"])
 
     out_path = C.JSON_DIR / key / f"{subj}.json"
     keep = _load_existing_tags(out_path)
