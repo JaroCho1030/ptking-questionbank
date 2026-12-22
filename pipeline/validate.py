@@ -6,7 +6,9 @@
 
 檢查項目：
     - 每科 80 題、題號連續、四個選項都有文字、題幹不空
-    - 答案：accepted_answers 非空或 is_voided；字母只在 A-D
+    - 應有的試卷都在、沒有多的回合（class.yaml 有寫 moex.rounds 才查）
+    - 答案：非送分題沒有 accepted_answers 是結構錯誤；字母只在 A-D
+    - 試卷的 exam.warnings：一則一列進審核清單，id 是試卷 id
     - 同一科內重複題（題幹與選項都相同，通常代表解析把兩題黏在一起）
     - 題目的 review_flags（缺選項、答案需確認、附圖問題）
     - 主題：topic 必須在 taxonomy 內（可跨科）；topic_confidence 低於門檻列入審核；未標記的統計
@@ -73,6 +75,14 @@ def check_explanation(q: dict, e: dict) -> tuple[list[str], list[str]]:
     return reasons, errors
 
 
+def missing_papers(papers: set[tuple[str, str]]) -> list[str]:
+    """papers：現有的 (回合, 科目)。和 moex.rounds × 科目比，回傳缺卷與多出來的回合；沒寫 rounds 就不查。"""
+    if C.EXPECTED_ROUNDS is None:
+        return []
+    errors = [f"{key}-{s['code']}: 缺這份試卷" for key in C.EXPECTED_ROUNDS for s in C.SUBJECTS if (key, s["code"]) not in papers]
+    return errors + [f"{key}: 不在 class.yaml 的 moex.rounds" for key in sorted({k for k, _ in papers} - set(C.EXPECTED_ROUNDS))]
+
+
 def validate_file(data: dict, topics: dict,
                   explanations: dict[str, dict] | None = None) -> tuple[list[dict], list[str]]:
     """回傳 (review_rows, errors)。review_rows 是要人看的；errors 是結構性錯誤。
@@ -82,6 +92,9 @@ def validate_file(data: dict, topics: dict,
     exam = data["exam"]
     qs = data["questions"]
     label = exam["id"]
+    for w in exam.get("warnings") or []:
+        rows.append({"id": label, "reasons": w, "stem": "", "answer": "", "topic": "", "alt_topic": "", "note": "",
+                     "source_q": exam.get("source_q") or ""})
 
     expected = C.paper_rule(exam["roc_year"], exam["round"], exam["subject_code"])["questions"]
     if len(qs) != expected:
@@ -113,7 +126,7 @@ def validate_file(data: dict, topics: dict,
             if not (q["options"].get(k) or "").strip():
                 reasons.append(f"選項 {k} 空白")
         if not q["is_voided"] and not q["accepted_answers"]:
-            reasons.append("沒有答案")
+            errors.append(f"{q['id']}: 沒有答案")
         bad = [a for a in q["accepted_answers"] if a not in C.OPTION_LETTERS]
         if bad:
             reasons.append(f"答案字母異常 {bad}")
@@ -182,6 +195,7 @@ def main(argv=None):
                 grouped += 1
                 group_ids.add(q["group_id"])
 
+    all_errors += missing_papers(seen_papers)
     for d, s in sorted(set(expl) - seen_papers):
         all_errors.append(f"data/explanations/{d}/{s}.json: 沒有對應的試卷")
     n_pass = sum(e.get("status") == "pass" for entries in expl.values() for e in entries.values())

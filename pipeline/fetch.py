@@ -79,6 +79,9 @@ def parse_exam_options(html: str) -> list[dict]:
         title = opt.get_text(" ", strip=True)
         if not code or not C.EXAM_TITLE_RE.search(title):
             continue
+        if code in C.EXAM_EXCLUDE_CODES or (C.EXAM_EXCLUDE_RE and C.EXAM_EXCLUDE_RE.search(title)):
+            print(f"[info] 依 class.yaml 的排除設定略過：{code} {title}")
+            continue
         m = _ROUND_RE.search(title)
         if m:
             roc_year, rnd = int(m.group(1)), _CN_NUM[m.group(2)]
@@ -157,6 +160,23 @@ def save_index(index: dict) -> None:
     INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), "utf-8")
 
 
+def claim_round(index: dict, key: str, exam: dict, has_class: bool) -> bool:
+    """這一場能不能寫進 index 的 key 回合；可以就建立或更新該回合並回 True。
+
+    沒有本類科回 False、不動 index（為什麼：網站會截斷考試名稱，同一回合可能有好幾個候選場）。
+    回合已經是另一場考試（題目 ID 會撞）→ ValueError。
+    """
+    if not has_class:
+        return False
+    entry = index["exams"].get(key)
+    if entry and entry["exam_code"] != exam["exam_code"]:
+        raise ValueError(f"{key} 有兩場考試都有{C.CLASS_NAME}：{entry['exam_code']}「{entry['title']}」、"
+                         f"{exam['exam_code']}「{exam['title']}」；確認哪一場是正式場後改 class.yaml 的 moex.exclude_title_regex 或 exclude_exam_codes")
+    entry = index["exams"].setdefault(key, {"subjects": {}})
+    entry.update(exam_code=exam["exam_code"], title=exam["title"])
+    return True
+
+
 def _log_change(msg: str) -> None:
     CHANGES_LOG.parent.mkdir(parents=True, exist_ok=True)
     with CHANGES_LOG.open("a", encoding="utf-8") as f:
@@ -202,26 +222,24 @@ def fetch(roc_years: list[int], refresh: str, refresh_rounds: int, dry_run: bool
 
     for e in exams:
         key = C.exam_dirname(e["roc_year"], e["round"])
-        entry = index["exams"].setdefault(key, {"exam_code": e["exam_code"], "title": e["title"], "subjects": {}})
-        entry["exam_code"], entry["title"] = e["exam_code"], e["title"]
+        entry = index["exams"].get(key)
         do_refresh = refresh == "all" or (refresh == "recent" and key in recent_keys)
 
         # 已完整抓過且不需 refresh → 跳過結果頁，省請求
-        complete = len(entry["subjects"]) == len(C.SUBJECTS) and all(
+        complete = entry and entry["exam_code"] == e["exam_code"] and len(entry["subjects"]) == len(C.SUBJECTS) and all(
             sub.get("q") and sub.get("s_file") for sub in entry["subjects"].values())
         if complete and not do_refresh:
             print(f"{key}: 已完整，略過")
             continue
 
-        print(f"{key}: 掃描結果頁 exam_code={e['exam_code']}")
+        print(f"{key}: 掃描結果頁 exam_code={e['exam_code']} {e['title']}")
         html = _get(sess, C.SEARCH_URL, y=e["roc_year"] + 1911, e=e["exam_code"]).text
         rows = parse_subject_rows(html, e["exam_code"])
-        if not rows:
-            # 考試名稱被網站截斷（結尾「...」）時只能先當候選，結果頁沒有本類科就丟掉
-            if not entry["subjects"]:
-                index["exams"].pop(key, None)
+        # 考試名稱被網站截斷（結尾「...」）時只能先當候選，結果頁有本類科才算
+        if not claim_round(index, key, e, bool(rows)):
             print(f"[info] {key} 結果頁沒有{C.CLASS_NAME}，略過")
             continue
+        entry = index["exams"][key]
         if len(rows) != len(C.SUBJECTS):
             print(f"[warn] {key} 只找到 {len(rows)} 科：{[r['subject_code'] for r in rows]}", file=sys.stderr)
 

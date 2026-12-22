@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import re
@@ -24,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config as C
-from .answers import build_answer_map, extract_text as extract_answer_text
+from .answers import build_answer_map, extract_text as extract_answer_text, identity_problems
 from .paper_format import (OPTION_MARKS, Line, body_left, has_essay, in_number_column, is_mc_heading, is_paper_format,
                            skip_essay, split_questions)
 from .textnorm import (clean_text, count_circled, fix_broken_circled, fix_radicals,
@@ -109,6 +110,11 @@ def is_line_image(bbox) -> bool:
     """一行字高度的小圖（行內公式，例：V̇E/V̇CO₂）。沒見過的要發 warning，否則字會默默消失。"""
     x0, y0, x1, y1 = bbox
     return 5 < x1 - x0 < C.LINE_IMAGE_MAX_W and 5 < y1 - y0 < C.LINE_IMAGE_MAX_H
+
+
+def is_invisible(drawing: dict) -> bool:
+    """沒有框線的純白色塊（PyMuPDF get_drawings 的一筆）：畫面上看不見。"""
+    return drawing.get("color") is None and drawing.get("fill") == (1.0, 1.0, 1.0)
 
 
 def _inside(box, outer, pad: float = 1.0) -> bool:
@@ -824,13 +830,16 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
             infos = page.get_image_info(hashes=True)
             glyphs = [tuple(i["bbox"]) for i in infos
                       if is_inline_glyph(i["bbox"]) or i["digest"].hex() in C.GLYPH_IMAGES]
-            raw = [tuple(d["rect"]) for d in page.get_drawings()] + merge_strips(
+            drawings = page.get_drawings()
+            visible = {tuple(d["rect"]) for d in drawings if not is_invisible(d)} | {tuple(i["bbox"]) for i in infos}
+            hidden = {tuple(d["rect"]) for d in drawings} - visible
+            raw = [tuple(d["rect"]) for d in drawings] + merge_strips(
                 [tuple(i["bbox"]) for i in infos if tuple(i["bbox"]) not in glyphs])
             raw = [b for b in raw if not any(_inside(b, g) for g in glyphs)]  # 行內字圖片底下的白底框也不算圖
             tables = [] if body_x is None else ruled_tables([b for b in raw if b[1] >= top and b[3] <= bottom])
             raw += tables
             boxes = figure_boxes(raw, region, page.rect.width * page.rect.height)
-            if boxes:
+            if not all(b in hidden for b in boxes):      # 只有墊在文字底下的白方塊＝沒有圖
                 u = fitz.Rect(boxes[0])
                 for bx in boxes[1:]:
                     u |= fitz.Rect(bx)
@@ -931,11 +940,38 @@ def _load_existing_tags(json_path: Path) -> dict[str, dict]:
     return {q["id"]: {k: q.get(k) for k in ("topic", "tags", "topic_confidence", "topic_source", "secondary_topics", "alt_topic")} for q in data.get("questions", [])}
 
 
+def manual_pages(text: str, pdf_sha256: str) -> list[list[Line]]:
+    """人工謄本 → 和 extract_pages 相同的 pages（紙筆格式）。
+
+    第一行「sha256: 原卷 PDF 的雜湊」，不符就丟錯（原卷換過，謄本要重對）。其餘同 --dump：「=== PAGE n ===」分頁，
+    題號寫「N.」、選項寫「A.」～「D.」；每個題幹、選項各一行、不折行；選項 D 與下一題之間的行是共用題幹。
+    """
+    first, *lines = text.splitlines()
+    if first.strip() != f"sha256: {pdf_sha256}":
+        raise ValueError(f"人工謄本的原卷雜湊不符（目前的 PDF 是 {pdf_sha256}），確認原卷後重新校對謄本")
+    marks = {letter: mark for mark, letter in OPTION_MARKS.items()}
+    body_x, pages = 100.0, []
+    for line in lines:
+        if line.startswith("=== PAGE "):
+            pages.append([])
+        elif m := _OPT_START.match(line):
+            pages[-1].append(Line(marks[m[1]] + m[2], body_x))
+        elif m := _Q_START.match(line):
+            pages[-1].append(Line(f"{m[1]} {m[2]}", 0.0))
+        elif line.strip():
+            pages[-1].append(Line(line, body_x))
+    return pages
+
+
 def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
     roc_year, rnd = (int(x) for x in key.split("-"))
     q_pdf = C.CLASS_DIR / sub["q"]["path"]
     extract_warnings: list[str] = []
-    pages = extract_pages(q_pdf, extract_warnings)
+    manual = C.MANUAL_DIR / key / f"{subj}.txt"
+    if manual.exists():
+        pages = manual_pages(manual.read_text("utf-8"), hashlib.sha256(q_pdf.read_bytes()).hexdigest())
+    else:
+        pages = extract_pages(q_pdf, extract_warnings)
     rule = C.paper_rule(roc_year, rnd, subj)
     header, questions, warnings = parse_pages(pages, rule["questions"])
     if header.get("minutes") is None:
@@ -947,11 +983,17 @@ def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
 
     s_text = extract_answer_text(C.CLASS_DIR / sub["s_file"]["path"]) if sub.get("s_file") else ""
     m_text = extract_answer_text(C.CLASS_DIR / sub["m_file"]["path"]) if sub.get("m_file") else None
+    q_text = "\n".join(line for lines in pages for line in lines)
+    problems = [p for kind, text in (("S", s_text), ("M", m_text)) if text is not None and sub.get(f"{kind.lower()}_file")
+                for p in identity_problems(q_text, text, kind)]
+    if problems:
+        raise ValueError(f"{key}/{subj}：{'；'.join(problems)}（沒有寫 JSON，確認下載的檔案）")
     answer_map, a_warn = build_answer_map(s_text, m_text, rule["questions"]) if s_text else ({}, ["沒有答案檔"])
     warnings += a_warn
 
     qid = lambda n: C.question_id(roc_year, rnd, subj, n)  # noqa: E731
-    crop_figures(q_pdf, questions, C.FIGURE_DIR, qid, header["body_x"])
+    if not manual.exists():
+        crop_figures(q_pdf, questions, C.FIGURE_DIR, qid, header["body_x"])
 
     out_path = C.JSON_DIR / key / f"{subj}.json"
     keep = _load_existing_tags(out_path)

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from . import config as C
@@ -35,6 +36,57 @@ def extract_text(pdf_path: Path) -> str:
         for page in pdf.pages:
             parts.append(page.extract_text() or "")
     return fix_radicals("\n".join(parts))
+
+
+# ---------------------------------------------------------------- 試題與答案檔的身分
+
+_EXAM_ROUND_RE = re.compile(r"(\d{3})年第([一二三四])次")
+_MAKEUP_RE = re.compile(r"補考|補辦")
+_CODE_RE = re.compile(r"代號:(\d{4})(?!\d)")       # 5 位是申論卷的代號
+_KIND_NAMES = {"S": "答案檔", "M": "更正答案檔"}
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
+
+
+def _exam_label(header: str) -> str:
+    """「106年第二次」「106年第二次補考」；讀不到回空字串。"""
+    m = _EXAM_ROUND_RE.search(header)
+    return m[0] + ("補考" if _MAKEUP_RE.search(header) else "") if m else ""
+
+
+def identity_problems(q_text: str, answer_text: str, kind: str) -> list[str]:
+    """試題卷與答案檔是不是同一場、同一科；回傳問題清單，空＝相符。kind："S" 答案檔、"M" 更正答案檔。
+
+    只看表頭（題目裡也可能出現「補考」）。比考試的年次與是否補考、試題代號、科目名稱；
+    代號不是每份都有，也可能整場共用一個，所以科目名稱一定要比。名稱會被截斷，開頭相同就算相符。
+    """
+    q, a = _squash(q_text), _squash(answer_text)
+    q_head = q.split("考試時間:")[0]
+    a_head = re.split(r"(?:題數|單選題數):", a)[0]
+    problems = []
+
+    q_exam, a_exam = _exam_label(q_head), _exam_label(a_head)
+    if not q_exam or q_exam != a_exam:
+        problems.append(f"{_KIND_NAMES[kind]}不是同一場考試：試題「{q_exam or '讀不到'}」、答案「{a_exam or '讀不到'}」")
+
+    # 名稱一行放不下時，「科目名稱：」會自己一行、排在兩行名稱的中間，這時從「類科名稱」的下一行算起；
+    # 標籤後面有字就從標籤算起（類科名稱與標籤之間可能夾著考試名稱的尾巴）
+    lines = [_squash(ln) for ln in answer_text.splitlines()]
+    klass = next((i for i, ln in enumerate(lines) if ln.startswith("類科名稱:")), len(lines))
+    label = next((i for i, ln in enumerate(lines) if i > klass and re.match(r"科目名稱:.", ln)), klass + 1)
+    end = next((i for i, ln in enumerate(lines) if i > klass and re.match(r"(?:單選)?題數:", ln)), len(lines))
+    a_field = "".join(lines[label:end]).replace("科目名稱:", "")
+    a_subject = re.sub(r"\((?:試題代?號?.*)?$", "", a_field)
+    m = re.search(r"科目(?:名稱)?:(.+)$", q_head)
+    q_subject = m[1] if m else ""
+    q_codes, a_codes = _CODE_RE.findall(q), _CODE_RE.findall(a_field)
+    same_name = bool(q_subject and a_subject) and (q_subject.startswith(a_subject) or a_subject.startswith(q_subject))
+    if not same_name or (q_codes and a_codes and a_codes[-1] not in q_codes):
+        problems.append(f"{_KIND_NAMES[kind]}不是同一科：試題「{q_subject or '讀不到'}」代號 {'、'.join(dict.fromkeys(q_codes)) or '無'}，"
+                        f"答案「{a_subject or '讀不到'}」代號 {'、'.join(a_codes) or '無'}")
+    return problems
 
 
 def parse_answer_text(text: str) -> tuple[list[str], int | None, list[str]]:

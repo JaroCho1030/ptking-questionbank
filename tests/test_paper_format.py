@@ -319,3 +319,22 @@ def test_crop_ignores_number_far_from_split_position(tmp_path):
     crop_figures(tmp_path / "q.pdf", qs, tmp_path, lambda i: f"Q{i}", body_x=58)
     assert [q["has_figure"] for q in qs] == [False, True, False]
     assert [any("題號位置" in f for f in q["review_flags"]) for q in qs] == [False, True, False]
+
+
+def test_white_boxes_under_text_are_not_a_figure(tmp_path):
+    # 有些卷在選項文字底下墊沒有框線的白色方塊，畫面上看不見
+    from pipeline.parse import _new_question, crop_figures
+    def crop(name, black):
+        doc = pymupdf.open()
+        page = doc.new_page()
+        page.insert_text((41, 100), "1")
+        page.insert_text((41, 300), "2")
+        page.draw_rect(pymupdf.Rect(70, 120, 300, 160), color=None, fill=(1, 1, 1))
+        if black:
+            page.draw_rect(pymupdf.Rect(100, 170, 300, 240), color=(0, 0, 0))
+        doc.save(tmp_path / name)
+        qs = [dict(_new_question(n, "題幹", 1), top=top) for n, top in ((1, 88), (2, 288))]
+        crop_figures(tmp_path / name, qs, tmp_path / "fig", lambda n: f"{name}-{n}", body_x=58)
+        return [q["has_figure"] for q in qs]
+    assert crop("white.pdf", black=False) == [False, False]
+    assert crop("both.pdf", black=True) == [True, False]

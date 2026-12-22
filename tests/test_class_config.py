@@ -1,12 +1,14 @@
 """類科設定檔（class.yaml）：讀取、檢查、每卷規則與分類表一致性。"""
 import copy
 import json
+import re
 import sqlite3
 
 import pytest
 import yaml
 
 from pipeline import build as B, config as C
+from pipeline.fetch import parse_exam_options
 from pipeline.parse import exam_minutes
 from tests.test_battle_pool import question
 
@@ -58,6 +60,10 @@ def test_paper_overrides(monkeypatch):
     (lambda c: c["passing"].update(zero_fails="false"), "true 或 false"),
     (lambda c: c["passing"].update(pass_score=60.5), "pass_score"),
     (lambda c: c["subjects"][3].update(min_score="60"), "min_score"),
+    (lambda c: c["moex"].update(rounds=["106-1", "1062"]), "moex.rounds"),
+    (lambda c: c["moex"].update(rounds=["106-1", "106-1"]), "moex.rounds"),
+    (lambda c: c["moex"].update(exclude_exam_codes=[106111]), "exclude_exam_codes"),
+    (lambda c: c["moex"].update(exclude_exam_codes="106111"), "exclude_exam_codes"),
 ])
 def test_load_class_config_rejects_bad_config(tmp_path, change, msg):
     cfg = copy.deepcopy(C.CLASS)
@@ -135,3 +141,22 @@ def test_empty_bank_uses_paper_defaults(tmp_path, monkeypatch):
     rules, manifest = build_with(tmp_path, monkeypatch, [{"until": "115-2", "minutes": 90}], [])
     assert rules == [(80, 60)]
     assert manifest["latest_exam"] is None
+
+
+def test_excluded_exam_title(monkeypatch):
+    monkeypatch.setattr(C, "EXAM_TITLE_RE", re.compile("測試師"))
+    monkeypatch.setattr(C, "EXAM_EXCLUDE_RE", re.compile("補辦|補考"))
+    html = ('<select id="x_ddlExamCode"><option value="106110">106年第二次測試師考試</option>'
+            '<option value="106111">106年第二次測試師考試花東考區補辦考試</option></select>')
+    assert [e["exam_code"] for e in parse_exam_options(html)] == ["106110"]
+    monkeypatch.setattr(C, "EXAM_EXCLUDE_RE", None)
+    assert len(parse_exam_options(html)) == 2
+
+
+def test_excluded_exam_code(monkeypatch):
+    # 兩場的名稱都被網站截斷成一樣，只能靠考試代碼分
+    monkeypatch.setattr(C, "EXAM_TITLE_RE", re.compile("測試師"))
+    monkeypatch.setattr(C, "EXAM_EXCLUDE_CODES", ["106111"])
+    html = ('<select id="x_ddlExamCode"><option value="106111">106年第二次測試師考試...</option>'
+            '<option value="106110">106年第二次測試師考試...</option></select>')
+    assert [e["exam_code"] for e in parse_exam_options(html)] == ["106110"]

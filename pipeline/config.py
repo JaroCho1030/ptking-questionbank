@@ -21,6 +21,7 @@ JSON_DIR = DATA_DIR / "json"        # 解析後的結構化題目（進 git）
 FIGURE_DIR = DATA_DIR / "figures"   # 附圖 WebP（進 git）
 FIGURE_ZOOM = 2.0                   # 裁圖解析度：PDF 1pt → 2px，全寬圖約 1100px（接近 iPhone @3x 全寬）
 FIGURE_WEBP_QUALITY = 85            # 2026-10 實測：113 年 29 張 6.6 MB(PNG) → 0.6 MB，表格字與 X 光細節目視無差
+MANUAL_DIR = DATA_DIR / "manual_text"   # 掃描卷的人工謄本 {年-次}/{科目}.txt（進 git）
 REVIEW_DIR = DATA_DIR / "review"    # 待人工檢查清單（進 git）
 EXPLANATION_DIR = DATA_DIR / "explanations"  # AI 詳解（進 git；.batches/ 是 explain 的中間檔，不進 git）
 DIST_DIR = CLASS_DIR / "dist"       # build 產物（gitignore）
@@ -84,6 +85,13 @@ def load_class_config(path: Path) -> dict:
         for k in ("from", "until"):
             if k in o:
                 _exam_key(o[k])
+    skip = cfg["moex"].get("exclude_exam_codes")
+    if skip is not None and (not isinstance(skip, list) or not all(isinstance(c, str) for c in skip)):
+        raise ValueError(f"{path}: moex.exclude_exam_codes 要是加引號的考試代碼清單，例 [\"106111\"]")
+    rounds = cfg["moex"].get("rounds")
+    if rounds is not None and (not isinstance(rounds, list) or len(set(rounds)) != len(rounds)
+                               or not all(re.fullmatch(r"\d{3}-\d", str(r)) for r in rounds)):
+        raise ValueError(f"{path}: moex.rounds 要是不重複的「年-次」清單，例 [\"106-1\", \"106-2\"]")
     return cfg
 
 
@@ -93,6 +101,12 @@ CLASS_NAME: str = CLASS["name"]                 # 考選部類科名稱，例：
 DISCIPLINE: str = CLASS["discipline"]           # 提示詞用的學系名，例：物理治療
 CLASS_NAME_PATTERN: str = CLASS["moex"]["class_name"]   # 結果頁的群組標題會長得像「專技高考_物理治療師」
 EXAM_TITLE_RE = re.compile(CLASS["moex"]["exam_title_regex"])
+# 選填：符合的考試名稱略過（例：同一次考試另外補辦的場次，題目 ID 會撞）
+EXAM_EXCLUDE_RE = re.compile(CLASS["moex"]["exclude_title_regex"]) if CLASS["moex"].get("exclude_title_regex") else None
+# 選填：要略過的考試代碼（名稱被網站截斷、看不出是補辦場次時用）
+EXAM_EXCLUDE_CODES: list[str] = CLASS["moex"].get("exclude_exam_codes") or []
+# 選填：應有的考試回合，validate 用來查缺卷；沒寫就不檢查
+EXPECTED_ROUNDS: list[str] | None = CLASS["moex"].get("rounds")
 PASS_SCORE: int = CLASS["passing"]["pass_score"]
 ZERO_FAILS: bool = CLASS["passing"]["zero_fails"]
 
