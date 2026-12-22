@@ -159,7 +159,7 @@ def _char(text, x0, x1, top=100.0, size=11.0):
 
 def test_circled_fixed_by_glyph_id():
     # MingLiU 的 ①–⑩ 字形編號固定是 33627–33636；PDF 的字碼表把 ③ 標成 ①，要依字形編號換回
-    chars = [_char("①", 80, 91), _char("①", 91, 102)]
+    chars = [{**_char("①", x, x + 11), "fontname": "ABCDEF+MingLiU"} for x in (80, 91)]
     trace = [{"font": "ABCDEF+MingLiU", "chars": [(0x2460, 33627, (80, 109), (80, 100, 91, 111)),
                                                   (0x2460, 33629, (91, 109), (91, 100, 102, 111))]},
              {"font": "Other", "chars": [(0x2460, 33630, (80, 109), (80, 100, 91, 111))]}]
@@ -182,9 +182,9 @@ def test_ruled_table_from_separate_lines():
     assert ruled_tables([(100, 200, 240, 200.6), (58, 214, 300, 214.6), (300, 230, 340, 230.6)]) == []
 
 def test_spaced_title_is_not_question_one():
-    # 表頭標題字距大（「1 1 2 年第一次…」），也印在題號欄的位置；真的第 1 題出現時要重新開始
+    # 表頭標題字距大又印在題號欄（「1 1 2 年第一次…」）：不猜哪個是第 1 題，保留原文並警告
     qs, warn = split_questions([[n("1 1 2年第一次考試"), b("類 科：測試師"), n("1 真的題幹"), OPTS, n("2 乙"), OPTS]])
-    assert [q["stem"] for q in qs] == ["真的題幹", "乙"] and warn == []
+    assert qs[0]["stem"].endswith("1 真的題幹") and qs[1]["stem"] == "乙" and any("第 1 題" in x for x in warn)
 
 def test_ruled_table_crop_keeps_bottom_rule(tmp_path):
     # 表格下緣緊貼一行字時，收留白不可切掉表格自己的底線
@@ -201,3 +201,121 @@ def test_ruled_table_crop_keeps_bottom_rule(tmp_path):
     im = Image.open(tmp_path / "Q.webp").convert("L")
     dark = [y for y in range(im.height) if sum(im.getpixel((x, y)) < 160 for x in range(100, 600, 5)) > 90]
     assert max(dark) - min(dark) >= 118     # 上緣線到下緣線 60pt × 2
+
+
+# ---- 審查 S1～S11 的反例 ----
+def test_option_d_wrap_near_number_column():
+    # 題號印在內文左邊 16pt 以上；只偏左 5pt 的「2 天後」是歪掉的續行，不是第 2 題
+    _, qs, warn = parse_pages([[n("1 甲"), OPTS, Line("2 天後", 53.0), n("2 真題"), OPTS]], 2)
+    assert qs[1]["stem"].endswith("真題") and "天後" in qs[1]["stem"]
+    assert any("第 2 題" in x and "看原卷" in x for x in warn)      # 續行還是共用題幹分不出來，要人看
+
+def test_intro_not_at_body_column_warns():
+    intro = b("請依上文回答第2題至第3題")
+    _, _, warn = parse_pages([[n("1 甲"), OPTS, Line("2 天後", 61.0), intro, n("2 乙"), OPTS, n("3 丙"), OPTS]], 3)
+    assert any("第 2 題" in x and "選項 D" in x for x in warn)
+    for x0 in (58.0, 33.0):       # 共用題幹真正會出現的兩個位置：內文、題號欄
+        _, _, warn = parse_pages([[n("1 甲"), OPTS, Line("請依上文回答第2題至第3題", x0), n("2 乙"), OPTS, n("3 丙"), OPTS]], 3)
+        assert warn == []
+
+def test_repeated_number_in_number_column_warns():
+    qs, warn = split_questions([[n("1 甲"), OPTS, n("2 天後"), n("2 真題"), OPTS]])
+    assert qs[1]["stem"] == "天後\n2 真題" and any("第 2 題" in x for x in warn)
+
+def test_repeated_question_one_keeps_text():
+    qs, warn = split_questions([[n("1 真題"), n("1 天後"), OPTS]])
+    assert qs[0]["stem"] == "真題\n1 天後" and any("第 1 題" in x for x in warn)
+
+def test_essay_words_in_question_are_not_heading():
+    src = [["1.題目", "一、申論題的評量方式為何？", "A.甲"]]
+    assert skip_essay(src) == ([], src, [])
+    _, pages, _ = skip_essay([["一、申論題：（50 分）", "二、測驗題的優點為何？", "二、測驗題：（50 分）", "1.選擇"]])
+    assert pages == [["1.選擇"]]
+
+@pytest.mark.parametrize("text", ["請依上文回答第2題至第99題", "請依上文回答第2題至第4題"])
+def test_bad_group_range_warns_and_does_not_group(text):
+    # 超出題數、和下一組重疊：範圍不可信，先不分組
+    last = [b("請依上文回答第3題至第4題")] if text.endswith("4題") else []
+    _, qs, warn = parse_pages([[n("1 甲"), OPTS, b(text), n("2 乙"), OPTS, *last, n("3 丙"), OPTS, n("4 丁"), OPTS]], 4)
+    assign_groups(qs)
+    assert qs[1]["group_lead"] is None and any("第 2 題" in x and "範圍" in x for x in warn)
+
+def test_circled_fix_needs_exact_font():
+    c = {**_char("①", 80, 91), "fontname": "ABCDEF+MingLiU"}
+    span = lambda font: [{"font": font, "chars": [(0x2460, 33629, (80, 109), (80, 100, 91, 111))]}]   # noqa: E731
+    assert fix_circled_by_glyph([c], span("OtherMingLiU"))[0]["text"] == "①"
+    assert fix_circled_by_glyph([{**c, "fontname": "X+Other"}], span("MingLiU"))[0]["text"] == "①"
+    assert fix_circled_by_glyph([c], span("MingLiU"))[0]["text"] == "③"
+
+@pytest.mark.parametrize("left,right", [("1", ".5"), ("2", ",000"), ("cm", "²"), ("m", "³"), ("SA", ")")])
+def test_word_gap_not_before_punctuation_or_superscript(left, right):
+    word = lambda s, x: [_char(ch, x + 5 * i, x + 5 * i + 5) for i, ch in enumerate(s)]   # noqa: E731
+    chars = word(left, 58) + word(right, 58 + 5 * len(left) + 2)
+    assert [str(x) for x in chars_to_lines(chars, 3, PAPER_WORD_GAP)] == [left + right]
+
+def test_crop_when_number_touches_text(tmp_path):
+    # 「2second」切題認得，裁圖也要認得，否則第 2 題的圖會跑到第 1 題
+    from pipeline.parse import _new_question, crop_figures
+    doc = pymupdf.open(); page = doc.new_page()
+    for y, t in ((100, "1 first"), (210, "2second"), (360, "3 third")):
+        page.insert_text((41, y), t)
+    page.draw_rect((90, 240, 160, 320)); doc.save(str(tmp_path / "q.pdf"))
+    qs = [_new_question(i, "stem", 1) for i in (1, 2, 3)]
+    crop_figures(tmp_path / "q.pdf", qs, tmp_path, lambda i: f"Q{i}", body_x=58)
+    assert [q["has_figure"] for q in qs] == [False, True, False]
+
+def test_crop_falls_back_to_split_position_and_flags_unknown_end(tmp_path):
+    from pipeline.parse import _new_question, crop_figures
+    doc = pymupdf.open(); page = doc.new_page()
+    page.insert_text((41, 100), "1 first"); page.draw_rect((90, 240, 160, 320)); doc.save(str(tmp_path / "q.pdf"))
+    q1, q2 = _new_question(1, "stem", 1), _new_question(2, "stem", 1)
+    crop_figures(tmp_path / "q.pdf", [q1, q2], tmp_path, lambda i: f"Q{i}", body_x=58)
+    assert any("下一題" in f for f in q1["review_flags"]) and any("題號位置" in f for f in q2["review_flags"])
+    q1, q2 = _new_question(1, "stem", 1), {**_new_question(2, "stem", 1), "top": 200.0}   # 切題時記下的位置
+    crop_figures(tmp_path / "q.pdf", [q1, q2], tmp_path, lambda i: f"Q{i}", body_x=58)
+    assert (q1["has_figure"], q2["has_figure"]) == (False, True)
+
+def test_two_rules_need_side_borders():
+    two = [(50, 100, 180, 101), (50, 130, 180, 131)]
+    assert ruled_tables(two) == []                                                  # 兩行對齊的底線
+    assert ruled_tables([*two, (50, 100, 51, 131)]) == [(50, 100, 180, 131)]        # 有直的框線才是表格
+
+@pytest.mark.parametrize("opt", ["①，①", "①,①", "①和①", "僅①及①"])
+def test_repeated_circled_with_other_separators_warns(opt):
+    _, _, warn = parse_pages([[n("1 甲"), b(f"{A}{opt} {B}② {C}③ {D}④")]], 1)
+    assert any("第 1 題" in x for x in warn)
+
+def test_missing_number_warns():
+    _, qs, warn = parse_pages([[n("1 甲"), OPTS, n("3 丙"), OPTS, n("4 丁"), OPTS]], 4)
+    assert [q["options"]["D"] for q in qs] == ["四"] and any("只解析到 1 題" in x for x in warn)
+
+
+# ---- 複審退回的反例 ----
+@pytest.mark.parametrize("first,again", [("1 年齡為五歲的兒童", "1 天後出院"), ("1 2 年前曾住院", "1 天後出院"), ("1 1 2 年前曾住院", "1 天後")])
+def test_year_words_in_stem_are_not_title(first, again):
+    qs, warn = split_questions([[n(first), n(again), OPTS]])
+    assert qs[0]["stem"] == f"{first[2:]}\n{again}" and any("第 1 題" in x for x in warn)
+
+def test_essay_heading_bracket_must_be_score():
+    src = [["1.題目", "一、申論題（簡答）", "A.甲"]]
+    assert skip_essay(src) == ([], src, [])
+
+@pytest.mark.parametrize("one,two,leads", [
+    ("請回答以下2題", "請回答第2題至第3題", [None, 2, 2]), ("請回答第1題至第3題", "請回答以下2題", [None, 2, 2]),
+    ("請回答以下3題", "請回答以下2題", [None, 2, 2]), ("請回答以下9題", "乙", [None, None, None])])
+def test_overlapping_group_declarations(one, two, leads):
+    _, qs, warn = parse_pages([[n(f"1 {one}"), OPTS, n(f"2 {two}"), OPTS, n("3 丙"), OPTS]], 3)
+    assign_groups(qs)
+    assert [q["group_lead"] for q in qs] == leads and any("第 1 題" in x and "範圍" in x for x in warn)
+
+def test_crop_ignores_number_far_from_split_position(tmp_path):
+    # 題號那行讀不到、下面又有單獨的「2」（座標刻度）：用切題時的位置，並標待確認
+    from pipeline.parse import _new_question, crop_figures
+    doc = pymupdf.open(); page = doc.new_page()
+    for y, t in ((100, "1 first"), (340, "2"), (400, "3 third")):
+        page.insert_text((41, y), t)
+    page.draw_rect((90, 240, 160, 320)); doc.save(str(tmp_path / "q.pdf"))
+    qs = [{**_new_question(i, "stem", 1), "top": top} for i, top in ((1, 90.0), (2, 200.0), (3, 390.0))]
+    crop_figures(tmp_path / "q.pdf", qs, tmp_path, lambda i: f"Q{i}", body_x=58)
+    assert [q["has_figure"] for q in qs] == [False, True, False]
+    assert [any("題號位置" in f for f in q["review_flags"]) for q in qs] == [False, True, False]

@@ -12,12 +12,16 @@ from collections import Counter
 
 OPTION_MARKS = {"\ue18c": "A", "\ue18d": "B", "\ue18e": "C", "\ue18f": "D"}
 
-# 判斷「在哪一欄」的容差（pt）：題號欄比內文左緣至少再左 4pt；選項折行比內文左緣至少再右 4pt
+# 判斷「在哪一欄」（pt）。2026-12 掃 200 多卷：題號印在內文左緣的左邊 16～27pt，選項折行在右邊 4pt 以上
+NUMBER_COLUMN_OFFSET = 12.0
 COLUMN_TOLERANCE = 4.0
+INTRO_TOLERANCE = 1.5      # 共用題幹從內文左緣（或題號欄）開始，差超過這個就可能是選項 D 的續行
 
 _MARK_RE = re.compile(f"[{''.join(OPTION_MARKS)}]")
-_ESSAY_HEAD = re.compile(r"^\s*[甲一]\s*、\s*申論題")
-_MC_HEAD = re.compile(r"^\s*[乙二]\s*、\s*測驗題")
+# 整行只有標題（可加「部分」、配分、代號）才算；題目裡的「一、申論題的評量方式」不是
+_HEAD_TAIL = r"(?:部分)?\s*[:：]?\s*(?:[（(]\s*\d+\s*分\s*[）)])?\s*(?:代\s*號\s*[:：]\s*\d+)?\s*$"
+_ESSAY_HEAD = re.compile(r"^\s*[甲一]\s*、\s*申論題" + _HEAD_TAIL)
+_MC_HEAD = re.compile(r"^\s*[乙二]\s*、\s*測驗題" + _HEAD_TAIL)
 _NUMBER = re.compile(r"^\s*(\d{1,3})(?!\d)\s*(.*)$", re.S)
 _INTRO_RANGE = re.compile(r"第\s*\d+\s*題\s*至\s*第?\s*\d+\s*題")
 
@@ -43,6 +47,10 @@ def is_paper_format(pages: list[list[str]]) -> bool:
 def is_mc_heading(text: str) -> bool:
     """混合卷的選擇題段標題：「乙、測驗題部分：」（紙筆）、「二、測驗題」（電腦）。"""
     return bool(_MC_HEAD.match(text))
+
+
+def in_number_column(x0: float, body_x: float) -> bool:
+    return x0 < body_x - NUMBER_COLUMN_OFFSET
 
 
 def has_essay(pages: list[list[str]]) -> bool:
@@ -76,7 +84,7 @@ def body_left(pages: list[list[str]]) -> float | None:
 def split_questions(pages: list[list[Line]]) -> tuple[list[dict], list[str]]:
     """切紙筆格式的選擇題。回傳 (questions, warnings)。
 
-    每題 {"number", "page", "intro", "stem", "options"}；intro 是印在這題之前的共用題幹（沒有就是 ""），
+    每題 {"number", "page", "top", "intro", "stem", "options"}；intro 是印在這題之前的共用題幹（沒有就是 ""），
     intro_page、intro_top 是它開始的頁碼與 y（裁圖用）。
     文字未清理（折行、部首字由 parse 處理）。
     """
@@ -95,11 +103,10 @@ def split_questions(pages: list[list[Line]]) -> tuple[list[dict], list[str]]:
             x0 = getattr(line, "x0", None)
             x0 = body if x0 is None else x0
             complete = cur is None or len(seen) == len(OPTION_MARKS)
-            m = _NUMBER.match(line)
-            if m and int(m[1]) == 1 and len(raw) == 1 and not seen and x0 < body - COLUMN_TOLERANCE:
-                raw, cur, complete = [], None, True   # 前一個「1」是表頭標題（字距大的「1 1 2 年…」），從這裡重新開始
-            if m and complete and x0 < body - COLUMN_TOLERANCE and int(m[1]) == len(raw) + 1:
-                cur = {"number": int(m[1]), "page": page, "intro": intro, "intro_at": intro_at, "lines": [m[2]]}
+            m = _NUMBER.match(line) if in_number_column(x0, body) else None
+            if m and complete and int(m[1]) == len(raw) + 1:
+                cur = {"number": int(m[1]), "page": page, "top": getattr(line, "top", None),
+                       "intro": intro, "intro_at": intro_at, "lines": [m[2]]}
                 raw.append(cur)
                 seen, intro, intro_at = set(_MARK_RE.findall(m[2])), [], (None, None)
                 continue
@@ -108,10 +115,15 @@ def split_questions(pages: list[list[Line]]) -> tuple[list[dict], list[str]]:
                 if _INTRO_RANGE.search(line):
                     warnings.append(f"第 1 題之前有共用題幹，沒有收進題目：{line[:20]}")
                 continue
+            if m and int(m[1]) in (len(raw), len(raw) + 1):
+                warnings.append(f"第 {m[1]} 題的題號出現兩次或出現太早，可能切錯位置（看原卷確認）：{line[:20]}")
             starts_mark = line.lstrip()[:1] in OPTION_MARKS
             if intro or (complete and not starts_mark and x0 < body + COLUMN_TOLERANCE):
                 if not intro:
                     intro_at = (page, getattr(line, "top", None))
+                    if abs(x0 - body) > INTRO_TOLERANCE and not in_number_column(x0, body):
+                        warnings.append(f"第 {len(raw) + 1} 題的共用題幹可能混到第 {len(raw)} 題選項 D 的續行"
+                                        f"（看原卷確認）：{line[:20]}")
                 intro.append(str(line))
                 continue
             cur["lines"].append(str(line))
@@ -129,7 +141,7 @@ def split_questions(pages: list[list[Line]]) -> tuple[list[dict], list[str]]:
         options = {k: "" for k in "ABCD"}
         for k, part in zip(marks, parts[1:]):
             options[k] += part
-        questions.append({"number": q["number"], "page": q["page"], "intro": "\n".join(q["intro"]),
+        questions.append({"number": q["number"], "page": q["page"], "top": q["top"], "intro": "\n".join(q["intro"]),
                           "intro_page": q["intro_at"][0], "intro_top": q["intro_at"][1],
                           "stem": parts[0].rstrip("\n"), "options": options})
     return questions, warnings

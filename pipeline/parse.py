@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import config as C
 from .answers import build_answer_map, extract_text as extract_answer_text
-from .paper_format import (OPTION_MARKS, COLUMN_TOLERANCE, Line, body_left, has_essay, is_mc_heading, is_paper_format,
+from .paper_format import (OPTION_MARKS, Line, body_left, has_essay, in_number_column, is_mc_heading, is_paper_format,
                            skip_essay, split_questions)
 from .textnorm import (clean_text, count_circled, fix_broken_circled, fix_radicals,
                        has_broken_circled, has_cyrillic)
@@ -48,7 +48,7 @@ _GROUP_FOLLOW = re.compile(r"^\s*承上")                                  # 「
 _GROUP_LEAD_N = re.compile(r"回答(?:以下|下列|下面)\s*([0-9０-９一二三四五六七八九])\s*題")  # 「請依下表回答以下3題」
 _GROUP_RANGE = re.compile(r"第\s*(\d+)\s*題?\s*[至到]\s*第?\s*(\d+)\s*題")   # 「請依上文回答第11題至第13題」「第22至第24題」
 _CIRCLED = re.compile(r"[\u2460-\u2473]")
-_CIRCLED_SET = re.compile(r"^僅?[\u2460-\u2473、\s]+$")   # 「①③」「僅①②」這種組合選項；順序題（①→②→①）本來就會重複
+_CIRCLED_SET = re.compile(r"^僅?[\u2460-\u2473、，,和與及\s]+$")   # 「①③」「僅①、②」這種組合選項；順序題（①→②→①）本來就會重複
 _PRIVATE_USE = re.compile(r"[\ue000-\uf8ff]")
 _CN_NUM = {**{c: i for i, c in enumerate("一二三四五六七八九", start=1)},
            **{c: i for i, c in enumerate("０１２３４５６７８９")}}
@@ -259,21 +259,23 @@ def fix_circled_by_glyph(chars: list[dict], trace: list[dict]) -> list[dict]:
     兩個抽取器都讀同一張錯的字碼表，數量也對，比對不出來；只有字形編號是對的。
     chars 是 pdfplumber 的字元，trace 是同一頁 PyMuPDF 的 get_texttrace()（有字形編號與位置）。
     """
+    base = lambda font: font.split("+")[-1]   # noqa: E731  去掉子集前綴「ABCDEF+」
     fixes = []
     for span in trace:
-        if not span["font"].endswith("MingLiU"):
+        if base(span["font"]) not in ("MingLiU", "PMingLiU"):
             continue
         for uni, gid, _origin, bbox in span["chars"]:
             i = gid - _CIRCLED_GLYPH_BASE
             if 0 <= i < 10 and uni != 0x2460 + i:
-                fixes.append(((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2, chr(0x2460 + i)))
+                fixes.append(((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2, base(span["font"]), chr(0x2460 + i)))
     if not fixes:
         return chars
     out = []
     for c in chars:
         if count_circled(c["text"]):
             x, y = (c["x0"] + c["x1"]) / 2, (c["top"] + c["bottom"]) / 2
-            hit = next((good for fx, fy, good in fixes if abs(fx - x) < 2 and abs(fy - y) < 4), None)
+            hit = next((good for fx, fy, font, good in fixes
+                        if font == base(c["fontname"]) and abs(fx - x) < 2 and abs(fy - y) < 4), None)
             if hit:
                 c = {**c, "text": hit}
         out.append(c)
@@ -283,7 +285,7 @@ def fix_circled_by_glyph(chars: list[dict], trace: list[dict]) -> list[dict]:
 def _split_latin(word: dict, gap: float) -> str:
     """pdfplumber 當成一個字的一段：英數字之間空隙 > gap 的地方補空白。
 
-    中文與英數之間的細縫是排版，不補；數字中間（80、1.5、2,000）與上下標前面也不補。
+    中文與英數之間的細縫是排版，不補；數字中間（80、1.5、2,000）、標點與上下標前面也不補。
     """
     from pdfplumber.utils.text import LIGATURES
     latin = lambda ch: ch.isprintable() and ord(ch) < 0x2100 and ch != "\u2044"   # noqa: E731  含 ₂⁺ 與希臘字母，不含分數線
@@ -291,7 +293,7 @@ def _split_latin(word: dict, gap: float) -> str:
     for c in word["chars"]:
         ch = c["text"]
         if (prev and c["x0"] - prev["x1"] > gap and latin(prev["text"][-1:] or "\n") and latin(ch[:1] or "\n")
-                and not 0x2070 <= ord(ch[0]) <= 0x209F
+                and not 0x2070 <= ord(ch[0]) <= 0x209F and ch[0] not in ".,;:)²³¹"
                 and not (ch[0].isascii() and ch[0].isdigit() and (prev["text"][-1] in ".," or (
                     prev["text"][-1].isascii() and prev["text"][-1].isdigit())))):
             out.append(" ")
@@ -439,6 +441,9 @@ def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> t
         if unknown:
             codes_text = "、".join(f"U+{ord(c):04X}" for c in unknown)
             warnings.append(f"第 {q['number']} 題有沒見過的私用區字元 {codes_text}，看原卷確認後加進 textnorm._PUA_FIXES")
+        last = _declared_last(q)
+        if last and not _range_ok(q["number"], last, questions):
+            warnings.append(f"第 {q['number']} 題寫的題組範圍（到第 {last} 題）超出題數或和別組重疊，沒有分組（看原卷確認）")
         filled = [v for v in q["options"].values() if v]
         if len(set(filled)) < len(filled) or any(_CIRCLED_SET.match(v) and len(set(c := _CIRCLED.findall(v))) < len(c) for v in filled):
             warnings.append(f"第 {q['number']} 題有相同的選項或同一選項裡圈號重複，可能是字碼表錯（看原卷確認）")
@@ -466,7 +471,7 @@ def _paper_questions(pages: list[list[Line]]) -> tuple[list[str], list[dict], li
     found, warnings = split_questions(pages)
     questions = []
     for f in found:
-        q = _finish_question({**_new_question(f["number"], f["stem"], f["page"]), "options": f["options"]})
+        q = _finish_question({**_new_question(f["number"], f["stem"], f["page"]), "top": f["top"], "options": f["options"]})
         if f["intro"]:
             intro = clean_text(f["intro"])
             q["intro_page"], q["intro_top"] = f["intro_page"], f["intro_top"]
@@ -529,6 +534,21 @@ def _computer_questions(pages: list[list[str]]) -> tuple[list[str], list[dict]]:
     return header_lines, questions
 
 
+def _declared_last(q: dict) -> int | None:
+    """題幹宣告從本題開始的題組，回傳末題題號：「回答以下 N 題」或「第（本題）題至第 M 題」。"""
+    if m := _GROUP_LEAD_N.search(q["stem"]):
+        return q["number"] + int(_CN_NUM.get(m[1], m[1])) - 1
+    m = _GROUP_RANGE.search(q["stem"])
+    return int(m[2]) if m and int(m[1]) == q["number"] else None
+
+
+def _range_ok(first: int, last: int, questions: list[dict]) -> bool:
+    """宣告的範圍可信：末題存在，範圍裡沒有另一組的開頭。"""
+    inside = [q for q in questions if first <= q["number"] <= last]
+    return any(q["number"] == last for q in inside) and not any(
+        _declared_last(q) for q in inside if q["number"] != first)
+
+
 def assign_groups(questions: list[dict]) -> None:
     """標出題組（純函式，測試用）：同一組的題目要一起出，後面的題目離開前題就看不懂。
 
@@ -549,16 +569,10 @@ def assign_groups(questions: list[dict]) -> None:
         q["group_lead"], q["group_pos"] = lead_q["number"], size + 1
 
     for i, q in enumerate(questions):
-        m = _GROUP_LEAD_N.search(q["stem"])
-        if m:
-            n = int(_CN_NUM.get(m.group(1), m.group(1)))
-            for follower in questions[i + 1:i + n]:
-                if follower["group_lead"] is None:
-                    join(q, follower)
-        m = _GROUP_RANGE.search(q["stem"])
-        if m and int(m[1]) == q["number"]:
+        last = _declared_last(q)
+        if last and _range_ok(q["number"], last, questions):
             for follower in questions[i + 1:]:
-                if follower["number"] <= int(m[2]) and follower["group_lead"] is None:
+                if follower["number"] <= last and follower["group_lead"] is None:
                     join(q, follower)
         if i > 0 and q["group_lead"] is None and _GROUP_FOLLOW.match(q["stem"]):
             join(questions[i - 1], q)
@@ -637,8 +651,9 @@ def ruled_tables(rects: list[tuple[float, float, float, float]], min_width: floa
 
     紙筆格式的表格是一段一段的細線（三線表連直線都沒有），每條都會被 figure_boxes 當雜點濾掉。
     同高度相接的線段先接成一條；左右緣都對齊（差 ≤ 4pt）、長度 ≥ min_width 的橫線有兩條以上才算表格，
-    題幹裡的底線左右緣不會對齊。只傳同一題範圍內的線，否則會把兩題的表格連成一張。
+    只有兩條時還要有直的框線（題幹裡兩行底線也可能剛好對齊）。只傳同一題範圍內的線，否則會把兩題的表格連成一張。
     """
+    sides = [r for r in rects if r[2] - r[0] <= 2.5 and r[3] - r[1] > 10]
     rules: list[list[float]] = []
     for x0, y0, x1, y1 in sorted((r for r in rects if r[3] - r[1] <= 2.5), key=lambda r: (round(r[1]), r[0])):
         last = rules[-1] if rules else None
@@ -652,10 +667,11 @@ def ruled_tables(rects: list[tuple[float, float, float, float]], min_width: floa
             continue
         t = next((t for t in tables if abs(t[0] - x0) <= 4 and abs(t[2] - x1) <= 4), None)
         if t:
-            t[1], t[3] = min(t[1], y0), max(t[3], y1)
+            t[1], t[3], t[4] = min(t[1], y0), max(t[3], y1), t[4] + 1
         else:
-            tables.append([x0, y0, x1, y1])
-    return [tuple(t) for t in tables if t[3] - t[1] > 10]
+            tables.append([x0, y0, x1, y1, 1])
+    bordered = lambda t: any(t[0] - 4 <= s[0] <= t[2] + 4 and s[1] < t[3] and s[3] > t[1] for s in sides)   # noqa: E731
+    return [tuple(t[:4]) for t in tables if t[3] - t[1] > 10 and (t[4] > 2 or bordered(t))]
 
 
 def trim_clip(fig: tuple[float, float, float, float], clip: tuple[float, float, float, float],
@@ -684,14 +700,14 @@ def trim_clip(fig: tuple[float, float, float, float], clip: tuple[float, float, 
 _OPTION_LABEL = re.compile(r"^\s*(?:[A-DＡ-Ｄ][\.．]|[\ue18c-\ue18f])")
 _BARE_LABEL = re.compile(r"^\s*(?:[A-DＡ-Ｄ][\.．]\s*|(?:[\ue18c-\ue18f]\s*)+)$")
 _QUESTION_NO = re.compile(r"^\s*\d{1,2}[\.．](?!\d)")
-_PAPER_QUESTION_NO = re.compile(r"^\s*\d{1,3}(?:\s|$)")
+_PAPER_QUESTION_NO = re.compile(r"^\s*\d{1,3}(?!\d)")
 
 
 def _is_question_no(text: str, x0: float, body_x: float | None) -> bool:
     """這行是不是題號行。紙筆格式的題號沒有句點，圖表的座標刻度也是單獨的數字，所以只認印在題號欄的。"""
     if body_x is None:
         return bool(_QUESTION_NO.match(text))
-    return x0 < body_x - COLUMN_TOLERANCE and bool(_PAPER_QUESTION_NO.match(text))
+    return in_number_column(x0, body_x) and bool(_PAPER_QUESTION_NO.match(text))
 
 
 def include_option_labels(fig: tuple[float, float, float, float], clip: tuple[float, float, float, float],
@@ -764,11 +780,23 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
     mc_page, mc_y = _mc_heading_position(doc)
 
     def question_start(q: dict) -> tuple[int, float | None]:
-        """這題開始的 (頁碼 0 起算, y)。"""
+        """這題開始的 (頁碼 0 起算, y)。
+
+        紙筆格式切題時記下了題號位置 top；兩個抽取器的行高差約 1pt，所以仍以 PyMuPDF 的為準，
+        但只在 top 附近找（遠處的單獨數字是座標刻度），找不到就用 top 並標待確認。"""
         if q.get("intro_page") and q.get("intro_top") is not None:
             return q["intro_page"] - 1, q["intro_top"]
         pno = q["page"] - 1
-        return pno, _find_question_y(doc[pno], q["number"], body_x, mc_y if pno == mc_page else 0.0)
+        min_y, top = mc_y if pno == mc_page else 0.0, q.get("top")
+        if top is None:
+            return pno, _find_question_y(doc[pno], q["number"], body_x, min_y)
+        y = _find_question_y(doc[pno], q["number"], body_x, max(min_y, top - 8))
+        if y is not None and y <= top + 8:
+            return pno, y
+        flag = "附圖：切題的題號位置在頁面上對不到題號，確認有沒有裁錯題"
+        if flag not in q["review_flags"]:
+            q["review_flags"].append(flag)
+        return pno, top
 
     prev = None
     for q in questions:
@@ -782,6 +810,8 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
             continue
         nxt = by_number.get(q["number"] + 1)
         end, y_end = question_start(nxt) if nxt else (len(doc) - 1, None)
+        if nxt and y_end is None:
+            q["review_flags"].append("附圖：找不到下一題的位置，可能裁到下一題的圖")
 
         clips = []  # [(頁碼, 裁切框)]
         for pno in range(start, end + 1):
@@ -876,13 +906,13 @@ def _find_question_y(page, number: int, body_x: float | None = None, min_y: floa
     """
     strict = re.compile(rf"^\s*{number}[\.．](?!\d)")
     loose = re.compile(rf"^\s*{number}[\.．]")
-    paper = re.compile(rf"^\s*{number}(?:\s|$)")
+    paper = re.compile(rf"^\s*{number}(?!\d)")
     fallback = None
     for text, bbox in _page_lines(page):
         if bbox[1] < min_y:
             continue
         if body_x is not None:
-            if bbox[0] < body_x - COLUMN_TOLERANCE and paper.match(text):
+            if in_number_column(bbox[0], body_x) and paper.match(text):
                 return bbox[1]
             continue
         if strict.match(text):
