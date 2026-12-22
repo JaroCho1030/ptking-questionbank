@@ -115,6 +115,7 @@ SUBJECTS: list[dict] = [{**s, "sort": i} for i, s in enumerate(CLASS["subjects"]
 SUBJECT_BY_CODE = {s["code"]: s for s in SUBJECTS}
 QUESTIONS_PER_PAPER: int = CLASS["paper"]["questions"]   # 沒有 overrides 時的每卷題數
 MINUTES_PER_PAPER: int = CLASS["paper"]["minutes"]
+ESSAY_POINTS = 50          # 混合卷的申論題配分：2026-12 查過 129 份原卷都是 50（validate 用來抓切錯題）
 
 
 def subject_code_for(name: str) -> str | None:
@@ -182,6 +183,11 @@ def exam_dirname(roc_year: int, rnd: int) -> str:
 
 def question_id(roc_year: int, rnd: int, subject_code: str, number: int) -> str:
     return f"{roc_year}-{rnd}-{subject_code}-{number:03d}"
+
+
+def essay_id(roc_year: int, rnd: int, subject_code: str, number: int) -> str:
+    """申論題也從 1 編號，題號加 E 才不會和選擇題撞；發布後不可變。"""
+    return f"{roc_year}-{rnd}-{subject_code}-E{number:02d}"
 
 
 def exam_id(roc_year: int, rnd: int, subject_code: str) -> str:

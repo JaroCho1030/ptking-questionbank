@@ -7,6 +7,7 @@
 檢查項目：
     - 每科 80 題、題號連續、四個選項都有文字、題幹不空
     - 應有的試卷都在、沒有多的回合（class.yaml 有寫 moex.rounds 才查）
+    - 申論題（混合卷才有 essays）：至少一題、題號連續、每題都有配分而且合計等於 ESSAY_POINTS
     - 答案：非送分題沒有 accepted_answers 是結構錯誤；字母只在 A-D
     - 試卷的 exam.warnings：一則一列進審核清單，id 是試卷 id
     - 同一科內重複題（題幹與選項都相同，通常代表解析把兩題黏在一起）
@@ -83,6 +84,29 @@ def missing_papers(papers: set[tuple[str, str]]) -> list[str]:
     return errors + [f"{key}: 不在 class.yaml 的 moex.rounds" for key in sorted({k for k, _ in papers} - set(C.EXPECTED_ROUNDS))]
 
 
+def check_essays(exam: dict, essays: list[dict]) -> tuple[list[dict], list[str]]:
+    """混合卷的申論題 → (審核列, 結構錯誤)。題號或配分不對通常是切錯題。"""
+    label, errors = exam["id"], []
+    if not essays:
+        return [], [f"{label}: 有申論段但沒有解析到申論題"]
+    if [e["number"] for e in essays] != list(range(1, len(essays) + 1)):
+        errors.append(f"{label}: 申論題的題號不連續")
+    points = [e["points"] for e in essays]
+    if sum(points) != C.ESSAY_POINTS or not all(points):
+        errors.append(f"{label}: 申論題配分 {points}，合計要 {C.ESSAY_POINTS} 而且每題都有")
+    rows = []
+    for e in essays:
+        reasons = list(e["review_flags"])
+        if not e["stem"].strip():
+            reasons.append("題目空白")
+        if leftovers := sorted({ch for ch in e["stem"] if _is_radical(ch)}):
+            reasons.append(f"部首字殘留 {''.join(leftovers)}")
+        if reasons:
+            rows.append({"id": e["id"], "reasons": "；".join(dict.fromkeys(reasons)), "stem": e["stem"][:60], "answer": "",
+                         "topic": "", "alt_topic": "", "note": "", "source_q": exam.get("source_q") or ""})
+    return rows, errors
+
+
 def validate_file(data: dict, topics: dict,
                   explanations: dict[str, dict] | None = None) -> tuple[list[dict], list[str]]:
     """回傳 (review_rows, errors)。review_rows 是要人看的；errors 是結構性錯誤。
@@ -107,6 +131,11 @@ def validate_file(data: dict, topics: dict,
     for (stem, _), n in stems.items():
         if n > 1:
             errors.append(f"{label}: 重複題幹 x{n}: {stem[:30]}…")
+
+    if "essays" in data:
+        r, e = check_essays(exam, data["essays"])
+        rows += r
+        errors += e
 
     groups: dict[str, list[dict]] = {}
     for q in qs:
@@ -174,7 +203,7 @@ def main(argv=None):
 
     tax = load_taxonomy()
     all_rows, all_errors = [], []
-    total, tagged, voided, figures, grouped, group_ids = 0, 0, 0, 0, 0, set()
+    total, tagged, voided, figures, grouped, group_ids, n_essays = 0, 0, 0, 0, 0, set(), 0
     expl = {(d, s): entries for d, s, entries in iter_explanation_files()}
     seen_papers = set()
     for path, data in iter_json_files():
@@ -186,6 +215,7 @@ def main(argv=None):
         rows, errors = validate_file(data, tax["topics"], entries)
         all_rows += rows
         all_errors += errors
+        n_essays += len(data.get("essays") or [])
         for q in data["questions"]:
             total += 1
             tagged += bool(q.get("topic"))
@@ -209,7 +239,8 @@ def main(argv=None):
         w.writeheader()
         w.writerows(all_rows)
 
-    print(f"題目總數 {total}，已標主題 {tagged}，送分 {voided}，附圖 {figures}，題組 {len(group_ids)} 組 {grouped} 題，詳解 {n_expl} 則（通過 {n_pass}）")
+    print(f"題目總數 {total}，已標主題 {tagged}，送分 {voided}，附圖 {figures}，題組 {len(group_ids)} 組 {grouped} 題，詳解 {n_expl} 則（通過 {n_pass}）"
+          + (f"，申論 {n_essays} 題" if n_essays else ""))
     print(f"待審核 {len(all_rows)} 題 → {out}（已審略過 {n_reviewed} 題）")
     for e in all_errors:
         print("[error]", e)

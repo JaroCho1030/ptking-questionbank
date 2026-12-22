@@ -148,6 +148,24 @@ CREATE VIRTUAL TABLE questions_fts USING fts5(
 """
 
 
+# 申論題（混合卷）：有收申論題的題庫才加這張表與欄位，其他題庫的結構不變
+ESSAY_SQL = """
+ALTER TABLE exams ADD COLUMN essay_points INTEGER NOT NULL DEFAULT 0;   -- 申論題配分；選擇題滿分＝100 減它
+CREATE TABLE essay_questions (
+    id           TEXT PRIMARY KEY,   -- 113-2-NEURO-E01
+    exam_id      TEXT NOT NULL REFERENCES exams(id),
+    subject_code TEXT NOT NULL REFERENCES subjects(code),
+    number       INTEGER NOT NULL,
+    stem         TEXT NOT NULL,      -- 含小題，段落以換行分開
+    points       INTEGER NOT NULL,
+    figure       BLOB,               -- WebP
+    figure_kind  TEXT,
+    key_points   TEXT                -- 參考要點；還沒整理是 NULL
+);
+CREATE INDEX idx_essay_questions_exam ON essay_questions(exam_id, number);
+"""
+
+
 def is_battle_eligible(question: dict) -> bool:
     """依題庫原始字元數篩選對戰題目，不修改題目或答案。"""
     if (question.get("group_id") is not None
@@ -226,6 +244,29 @@ def _insert_explanations(con: sqlite3.Connection, questions: dict[str, dict]) ->
     return n, n_flag, stale
 
 
+def read_figure(q: dict) -> bytes | None:
+    """題目的附圖內容；檔案不存在回 None。"""
+    fig = (C.DATA_DIR / q["figure"]).resolve()
+    # 防呆：figure 路徑必須落在 data/figures/ 內，擋掉被污染的 ../ 路徑把任意檔案讀進 BLOB
+    if not fig.is_relative_to(C.FIGURE_DIR.resolve()):
+        raise ValueError(f"{q['id']} 的 figure 路徑超出 data/figures/：{q['figure']!r}")
+    return fig.read_bytes() if fig.exists() else None
+
+
+def _insert_essays(con: sqlite3.Connection, papers: list[tuple[dict, list[dict]]]) -> int:
+    """papers：[(exam, essays)]，只有混合卷。沒有申論題時什麼都不改。回傳題數。"""
+    if not papers:
+        return 0
+    con.executescript(ESSAY_SQL)
+    for ex, essays in papers:
+        con.execute("UPDATE exams SET essay_points = ? WHERE id = ?", (sum(e["points"] for e in essays), ex["id"]))
+        for e in essays:
+            con.execute("INSERT INTO essay_questions VALUES (?,?,?,?,?,?,?,?,NULL)",
+                        (e["id"], ex["id"], ex["subject_code"], e["number"], e["stem"], e["points"],
+                         read_figure(e) if e.get("figure") else None, e.get("figure_kind")))
+    return sum(len(essays) for _, essays in papers)
+
+
 def current_paper_rule(subject_code: str, latest: dict | None) -> dict:
     """subjects 的「目前每卷題數與時間」：以實際入庫的最新一次考試為準；題庫沒有試卷時用 paper 預設值。"""
     if latest is None:
@@ -260,6 +301,7 @@ def build(version: str, release_base_url: str | None) -> None:
     all_questions: dict[str, dict] = {}
     catalog_entries = []
     battle_entries = []
+    essay_papers = []
     for p in sorted(C.JSON_DIR.glob("*/*.json")):
         data = json.loads(p.read_text("utf-8"))
         ex, qs = data["exam"], data["questions"]
@@ -286,13 +328,10 @@ def build(version: str, release_base_url: str | None) -> None:
                         con.execute("INSERT INTO question_topics VALUES (?,?,?)", (q["id"], c, len(seen) - 1))
             con.execute("INSERT INTO questions_fts VALUES (?,?,?,?,?,?)",
                         (q["id"], q["stem"], q["options"]["A"], q["options"]["B"], q["options"]["C"], q["options"]["D"]))
-            if q.get("figure"):
-                fig = (C.DATA_DIR / q["figure"]).resolve()
-                # 防呆：figure 路徑必須落在 data/figures/ 內，擋掉被污染的 ../ 路徑把任意檔案讀進 BLOB
-                if not fig.is_relative_to(C.FIGURE_DIR.resolve()):
-                    raise ValueError(f"{q['id']} 的 figure 路徑超出 data/figures/：{q['figure']!r}")
-                if fig.exists():
-                    con.execute("INSERT INTO figures VALUES (?,?,?)", (q["id"], fig.read_bytes(), q.get("figure_kind")))
+            if q.get("figure") and (image := read_figure(q)) is not None:
+                con.execute("INSERT INTO figures VALUES (?,?,?)", (q["id"], image, q.get("figure_kind")))
+        if data.get("essays"):
+            essay_papers.append((ex, data["essays"]))
         exams_summary.append({"id": ex["id"], "roc_year": ex["roc_year"], "round": ex["round"],
                               "subject_code": ex["subject_code"], "question_count": len(qs)})
         q_total += len(qs)
@@ -308,6 +347,7 @@ def build(version: str, release_base_url: str | None) -> None:
         for i, t in enumerate(tax_s["topics"], start=1):
             con.execute("INSERT INTO topics VALUES (?,?,?,?,?)", (t["code"], s["code"], t["name"], t.get("group"), i))
 
+    n_essays = _insert_essays(con, essay_papers)
     catalog = make_question_catalog(version, catalog_entries)
     n_expl, n_flag, n_stale = _insert_explanations(con, all_questions)
     if n_stale:
@@ -345,7 +385,8 @@ def build(version: str, release_base_url: str | None) -> None:
     (C.DIST_DIR / "battle_pool.json").write_text(json.dumps(battle_pool, ensure_ascii=False, indent=2), "utf-8")
     (C.DIST_DIR / "question_catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), "utf-8")
     print(f"question_catalog → {C.DIST_DIR / 'question_catalog.json'}（{catalog['question_count']} 題）")
-    print(f"questions.sqlite {db_path.stat().st_size / 1e6:.1f} MB，{q_total} 題（詳解 {n_expl} 題），版本 {version}")
+    print(f"questions.sqlite {db_path.stat().st_size / 1e6:.1f} MB，{q_total} 題（詳解 {n_expl} 題），版本 {version}"
+          + (f"，申論 {n_essays} 題" if n_essays else ""))
     print(f"manifest → {C.DIST_DIR / 'manifest.json'}")
     print(f"battle_pool → {C.DIST_DIR / 'battle_pool.json'}（{battle_pool['question_count']} 題）")
 

@@ -3,7 +3,7 @@
 考選部的試題 PDF 有兩種卷面（docs/PIPELINE.md「兩種卷面格式」）：
 - 電腦格式：題號「N.」、選項「A.」～「D.」各自起一行，由 parse.parse_pages 切題。
 - 紙筆格式：選項代號是私用區字元、題號沒有句點而且印在內文左邊的獨立欄，由這裡切題。
-兩種都可能是申論與選擇混合，只收選擇題（skip_essay）。
+兩種都可能是申論與選擇混合：split_essays 切申論題，skip_essay 去掉申論段後再切選擇題。
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ OPTION_MARKS = {"\ue18c": "A", "\ue18d": "B", "\ue18e": "C", "\ue18f": "D"}
 # 判斷「在哪一欄」（pt）。2026-12 掃 200 多卷：題號印在內文左緣的左邊 16～27pt，選項折行在右邊 4pt 以上
 NUMBER_COLUMN_OFFSET = 12.0
 COLUMN_TOLERANCE = 4.0
+ESSAY_INDENT = 36.0        # 申論題折行比題號內縮 13～33pt，超過這個是另外列的公式或查表值
 INTRO_TOLERANCE = 1.5      # 共用題幹從內文左緣（或題號欄）開始，差超過這個就可能是選項 D 的續行
 
 _MARK_RE = re.compile(f"[{''.join(OPTION_MARKS)}]")
@@ -24,6 +25,11 @@ _ESSAY_HEAD = re.compile(r"^\s*[甲一]\s*、\s*申論題" + _HEAD_TAIL)
 _MC_HEAD = re.compile(r"^\s*[乙二]\s*、\s*測驗題" + _HEAD_TAIL)
 _NUMBER = re.compile(r"^\s*(\d{1,3})(?!\d)\s*(.*)$", re.S)
 _INTRO_RANGE = re.compile(r"第\s*\d+\s*題\s*至\s*第?\s*\d+\s*題")
+_CN_DIGITS = "一二三四五六七八九十"
+_ESSAY_NUMBER = re.compile(rf"^\s*(?:([{_CN_DIGITS}])\s*、|(\d)\s*[.．])\s*(.*)$", re.S)
+_SUB_MARK = re.compile(rf"^\s*(?:([\ue129-\ue132])|[（(]([{_CN_DIGITS}])[）)])")   # 小題「㈠」（紙筆，私用區）、「（一）」（電腦）
+_POINTS_END = re.compile(r"分\s*[）)]\s*$")
+_POINTS = re.compile(r"[（(](?:[^（()）]*共)?(\d+)分[）)]")                    # 「（10分）」「（每小題5分，共15分）」
 
 
 class Line(str):
@@ -145,3 +151,58 @@ def split_questions(pages: list[list[Line]]) -> tuple[list[dict], list[str]]:
                           "intro_page": q["intro_at"][0], "intro_top": q["intro_at"][1],
                           "stem": parts[0].rstrip("\n"), "options": options})
     return questions, warnings
+
+
+def split_essays(pages: list[list[str]]) -> tuple[list[dict] | None, tuple[int, float | None] | None]:
+    """切混合卷的申論題。回傳 (essays, 申論段結尾的 (頁碼, y))；沒有申論段回 (None, None)，有申論段卻切不到題是 []。
+
+    每題 {"number", "page", "top", "paragraphs", "points"}：題號「一、」（紙筆）或「1.」（電腦）要和段標題切齊而且連號，
+    所以內文裡的「二、三項」「3.1」不會被當成題號。第一題之前的作答須知不收。
+    paragraphs 是還沒接回折行的段落。另起一段的是：照順序出現在行首的小題、縮排改變的行、小題寫完配分之後、「（註：…）」
+    （句中的「（三）」或配分剛好折到行首行尾時不分段）。
+    """
+    essays: list[dict] = []
+    head_x: float | None = None
+    inside = False
+    hang: float | None = None      # 目前段落折行的 x0；None＝還沒看到折行
+    subs = 0                       # 目前這題已經出現在行首的小題數
+    for page, lines in enumerate(pages, start=1):
+        for line in lines:
+            x0, top = getattr(line, "x0", None), getattr(line, "top", None)
+            if not inside:
+                if _ESSAY_HEAD.match(line):
+                    inside, head_x = True, x0
+                continue
+            if is_mc_heading(line):
+                return _with_points(essays), (page, top)
+            m = _ESSAY_NUMBER.match(line)
+            number = (_CN_DIGITS.index(m[1]) + 1 if m[1] else int(m[2])) if m else None
+            aligned = x0 is None or head_x is None or x0 < head_x + COLUMN_TOLERANCE
+            if number == len(essays) + 1 and aligned:
+                essays.append({"number": number, "page": page, "top": top, "paragraphs": [m[3]]})
+                hang, subs = None, int(bool(_SUB_MARK.match(m[3])))
+                continue
+            if not essays:
+                continue
+            paragraphs = essays[-1]["paragraphs"]
+            sub = _SUB_MARK.match(line)
+            if sub and (ord(sub[1]) - 0xE129 if sub[1] else _CN_DIGITS.index(sub[2])) == subs:
+                paragraphs.append(str(line))
+                hang, subs = None, subs + 1
+                continue
+            moved = hang is not None and x0 is not None and abs(x0 - hang) > COLUMN_TOLERANCE
+            body = not subs and x0 is not None and head_x is not None and x0 < head_x + ESSAY_INDENT
+            if moved or line.startswith("（註") or (_POINTS_END.search(paragraphs[-1]) and not body):
+                paragraphs.append(str(line))
+                hang = x0
+            else:
+                paragraphs[-1] += "\n" + line
+                hang = x0
+    return (_with_points(essays), None) if inside else (None, None)
+
+
+def _with_points(essays: list[dict]) -> list[dict]:
+    """配分＝題目裡寫的配分加總（配分可能折行，先去掉空白再找）。"""
+    for e in essays:
+        e["points"] = sum(int(n) for n in _POINTS.findall(re.sub(r"\s", "", "".join(e["paragraphs"]))))
+    return essays

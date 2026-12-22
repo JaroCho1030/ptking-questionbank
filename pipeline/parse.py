@@ -27,7 +27,7 @@ from pathlib import Path
 from . import config as C
 from .answers import build_answer_map, extract_text as extract_answer_text, identity_problems
 from .paper_format import (OPTION_MARKS, Line, body_left, has_essay, in_number_column, is_mc_heading, is_paper_format,
-                           skip_essay, split_questions)
+                           skip_essay, split_essays, split_questions)
 from .textnorm import (clean_text, count_circled, fix_broken_circled, fix_radicals,
                        has_broken_circled, has_cyrillic)
 
@@ -416,6 +416,7 @@ def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> t
     """paper_questions：這卷應有的題數（class.yaml 的 paper 規則）；省略用預設每卷題數。"""
     paper_questions = paper_questions or C.QUESTIONS_PER_PAPER
     paper = is_paper_format(pages)
+    essays, essay_end = split_essays(pages)
     before, pages, warnings = skip_essay(pages)
     body_x = body_left(pages) if paper else None
     if paper:
@@ -436,17 +437,20 @@ def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> t
         "subject_name": (_SUBJECT_NAME.search(header_text) or [None, None])[1],
         "class_name": (_CLASS_NAME.search(header_text) or [None, None])[1],
         "minutes": exam_minutes(header_text),
+        "essays": None if essays is None else [_new_essay(e) for e in essays],     # None＝沒有申論題的卷
+        "essay_end": None if essay_end is None else (essay_end[0] - 1, essay_end[1]),
     }
+    for e in header["essays"] or []:
+        if unknown := _unknown_chars(e["stem"]):
+            warnings.append(f"申論第 {e['number']} 題有沒見過的私用區字元 {unknown}，看原卷確認後加進 textnorm._PUA_FIXES")
     for q in questions:
         missing = [k for k in C.OPTION_LETTERS if not q["options"].get(k)]
         if missing:
             q["review_flags"].append(f"缺選項 {''.join(missing)}")
         if has_figure_hint(q["stem"]):
             q["has_figure"] = True
-        unknown = sorted(set(_PRIVATE_USE.findall(q["stem"] + "".join(q["options"].values()))))
-        if unknown:
-            codes_text = "、".join(f"U+{ord(c):04X}" for c in unknown)
-            warnings.append(f"第 {q['number']} 題有沒見過的私用區字元 {codes_text}，看原卷確認後加進 textnorm._PUA_FIXES")
+        if unknown := _unknown_chars(q["stem"] + "".join(q["options"].values())):
+            warnings.append(f"第 {q['number']} 題有沒見過的私用區字元 {unknown}，看原卷確認後加進 textnorm._PUA_FIXES")
         last = _declared_last(q)
         if last and not _range_ok(q["number"], last, questions):
             warnings.append(f"第 {q['number']} 題寫的題組範圍（到第 {last} 題）超出題數或和別組重疊，沒有分組（看原卷確認）")
@@ -456,6 +460,18 @@ def parse_pages(pages: list[list[str]], paper_questions: int | None = None) -> t
     if len(questions) != paper_questions:
         warnings.append(f"只解析到 {len(questions)} 題（預期 {paper_questions}）")
     return header, questions, warnings
+
+
+def _unknown_chars(text: str) -> str:
+    return "、".join(f"U+{ord(c):04X}" for c in sorted(set(_PRIVATE_USE.findall(text))))
+
+
+def _new_essay(e: dict) -> dict:
+    """split_essays 的一題 → 清理過文字、可以交給 crop_figures 的申論題。"""
+    stem = "\n".join(re.sub(r"^(（[一二三四五六七八九十]）)\s+", r"\1", clean_text(p)) for p in e["paragraphs"])
+    return {"number": e["number"], "stem": stem, "points": e["points"], "page": e["page"],
+            "start": (e["page"] - 1, e["top"]),
+            "has_figure": has_figure_hint(stem), "figure": None, "figure_kind": None, "review_flags": []}
 
 
 def _finish_question(q: dict) -> dict:
@@ -766,7 +782,7 @@ def include_option_labels(fig: tuple[float, float, float, float], clip: tuple[fl
 
 
 def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
-                 body_x: float | None = None) -> None:
+                 body_x: float | None = None, end_at: tuple[int, float | None] | None = None) -> None:
     """找出每題範圍內的圖形/圖片並裁成 WebP。
 
     題目範圍 = 從本題題號到下一題題號，可以跨頁（圖常被排到下一頁頂端，或選項是照片、分在兩頁）。
@@ -774,6 +790,7 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
     - 有圖形 → 裁圖；分在多頁就上下拼成一張。
     - 有提示字但找不到圖形 → 不裁圖、標記人工確認。
     有共用題幹的題從共用題幹開始算（圖表常印在那裡），不算進上一題。body_x：紙筆格式的內文左緣。
+    申論題自己帶位置 start＝(頁碼 0 起算, y)；end_at 是最後一題的結尾（選擇題段的標題），省略就到卷尾。
     重新裁切時會刪掉不再需要的舊圖檔。
     """
     try:
@@ -790,6 +807,8 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
 
         紙筆格式切題時記下了題號位置 top；兩個抽取器的行高差約 1pt，所以仍以 PyMuPDF 的為準，
         但只在 top 附近找（遠處的單獨數字是座標刻度），找不到就用 top 並標待確認。"""
+        if q.get("start"):
+            return q["start"]
         if q.get("intro_page") and q.get("intro_top") is not None:
             return q["intro_page"] - 1, q["intro_top"]
         pno = q["page"] - 1
@@ -815,7 +834,7 @@ def crop_figures(pdf_path: Path, questions: list[dict], out_dir: Path, id_for,
             q["review_flags"].append("附圖：找不到題號位置")
             continue
         nxt = by_number.get(q["number"] + 1)
-        end, y_end = question_start(nxt) if nxt else (len(doc) - 1, None)
+        end, y_end = question_start(nxt) if nxt else (end_at or (len(doc) - 1, None))
         if nxt and y_end is None:
             q["review_flags"].append("附圖：找不到下一題的位置，可能裁到下一題的圖")
 
@@ -994,6 +1013,9 @@ def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
     qid = lambda n: C.question_id(roc_year, rnd, subj, n)  # noqa: E731
     if not manual.exists():
         crop_figures(q_pdf, questions, C.FIGURE_DIR, qid, header["body_x"])
+        if header["essays"]:
+            crop_figures(q_pdf, header["essays"], C.FIGURE_DIR, lambda n: C.essay_id(roc_year, rnd, subj, n),
+                         header["body_x"], header["essay_end"])
 
     out_path = C.JSON_DIR / key / f"{subj}.json"
     keep = _load_existing_tags(out_path)
@@ -1058,6 +1080,10 @@ def assemble(header: dict, questions: list[dict], answer_map: dict, warnings: li
             "warnings": warnings,
         },
         "questions": result_questions,
+        **({} if header.get("essays") is None else {"essays": [
+            {"id": C.essay_id(roc_year, rnd, subj, e["number"]),
+             **{k: e[k] for k in ("number", "stem", "points", "has_figure", "figure", "figure_kind", "page", "review_flags")}}
+            for e in header["essays"]]}),
     }
 
 
