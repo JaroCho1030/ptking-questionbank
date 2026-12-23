@@ -259,3 +259,9 @@ def test_reviewed_reason_with_trailing_space_is_dropped(tmp_path):
     path.write_text(f"id,reasons\n110-1-X,{reason}\n", encoding="utf-8")
     kept, n = drop_reviewed([{"id": "110-1-X", "reasons": reason}], load_reviewed(path))
     assert (kept, n) == ([], 1)
+
+
+def test_invisible_private_use_char_is_removed():
+    # 句尾看不見的 U+F8F8（原卷畫面上沒有東西），留著會在 App 顯示成方框
+    from pipeline.textnorm import clean_text
+    assert clean_text("無法舉高\uf8f8") == "無法舉高"
