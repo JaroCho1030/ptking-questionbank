@@ -41,6 +41,7 @@ def extract_text(pdf_path: Path) -> str:
 # ---------------------------------------------------------------- 試題與答案檔的身分
 
 _EXAM_ROUND_RE = re.compile(r"(\d{3})年第([一二三四])次")
+_EXAM_YEAR_RE = re.compile(r"(\d{3})年")        # 一年只辦一次的考試，名稱可能不寫「第X次」
 _MAKEUP_RE = re.compile(r"補考|補辦")
 _CODE_RE = re.compile(r"代號:(\d{4})(?!\d)")       # 5 位是申論卷的代號
 _KIND_NAMES = {"S": "答案檔", "M": "更正答案檔"}
@@ -51,8 +52,8 @@ def _squash(text: str) -> str:
 
 
 def _exam_label(header: str) -> str:
-    """「106年第二次」「106年第二次補考」；讀不到回空字串。"""
-    m = _EXAM_ROUND_RE.search(header)
+    """「106年第二次」「106年第二次補考」，沒寫次別就是「110年」；讀不到回空字串。"""
+    m = _EXAM_ROUND_RE.search(header) or _EXAM_YEAR_RE.search(header)
     return m[0] + ("補考" if _MAKEUP_RE.search(header) else "") if m else ""
 
 

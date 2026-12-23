@@ -7,7 +7,7 @@ import pytest
 from pipeline import config as C, parse as P
 from pipeline.answers import identity_problems
 from pipeline.fetch import claim_round
-from pipeline.validate import missing_papers, validate_file
+from pipeline.validate import drop_reviewed, load_reviewed, missing_papers, validate_file
 from tests.test_battle_pool import question
 
 EXAM_X = {"exam_code": "106110", "roc_year": 106, "round": 2, "title": "106年第二次甲考試"}
@@ -82,6 +82,14 @@ def test_identity_makeup_word_in_question_is_not_the_exam_name():
 def test_identity_wrong_year():
     problems = identity_problems(q_text(exam="109年第二次專門職業考試試題"), a_text(exam="108年第二次專門職業考試"), "S")
     assert len(problems) == 1 and "109" in problems[0] and "108" in problems[0]
+
+
+def test_identity_exam_without_round():
+    # 一年只辦一次的考試，名稱可能不寫「第X次」
+    q = q_text(exam="110年專門職業考試試題")
+    assert identity_problems(q, a_text(exam="110年專門職業考試"), "S") == []
+    for other in ("109年專門職業考試", "110年第二次專門職業考試", "110年專門職業考試補考"):
+        assert len(identity_problems(q, a_text(exam=other), "S")) == 1, other
 
 
 def test_identity_correction_without_code():
@@ -206,3 +214,48 @@ def test_manual_text_replaces_pdf(tmp_path, monkeypatch):
 def test_manual_text_of_another_pdf_stops(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="謄本"):
         manual_paper(tmp_path, monkeypatch, sha="0" * 64)
+
+
+# ---------------------------------------------------------------- 人工改寫題目文字
+
+def _exam_data():
+    q = {"id": "110-1-PHSTAT-001", "stem": "舊題幹", "options": {"A": "甲", "B": "乙", "C": "丙", "D": "丁"},
+         "official_answer": "C", "accepted_answers": ["C"]}
+    return {"exam": {"id": "110-1-PHSTAT"}, "questions": [q],
+            "essays": [{"id": "110-1-PHSTAT-E01", "stem": "舊申論"}]}
+
+
+def _row(**kw):
+    return {"id": "110-1-PHSTAT-001", "field": "B", "text": "x̄ − μ", "pdf_sha256": "abc", **kw}
+
+
+def test_text_override_replaces_field():
+    data, before = _exam_data(), _exam_data()
+    P.apply_text_overrides(data, [_row(), _row(id="110-1-PHSTAT-E01", field="stem", text="新申論"),
+                                  _row(id="110-1-PHEPI-001", pdf_sha256="別卷")], "abc")
+    before["questions"][0]["options"]["B"] = "x̄ − μ"
+    before["essays"][0]["stem"] = "新申論"
+    assert data == before
+
+
+@pytest.mark.parametrize("row", [_row(pdf_sha256="舊版"), _row(id="110-1-PHSTAT-041"), _row(field="E"),
+                                 _row(id="110-1-PHSTAT-E01", field="A"), _row(text="")])
+def test_bad_text_override_stops(row):
+    with pytest.raises(ValueError):
+        P.apply_text_overrides(_exam_data(), [row], "abc")
+
+
+@pytest.mark.parametrize("raw,char", [("\uf02d", "−"), ("\uf03e", ">"), ("\uf062", "β"), ("\uf073", "σ"),
+                                      ("\uf0b3", "≥"), ("\uf0b9", "≠"), ("\uf0e5", "∑")])
+def test_symbol_font_chars(raw, char):
+    from pipeline.textnorm import clean_text
+    assert clean_text(f"a{raw}b") == f"a{char}b"
+
+
+def test_reviewed_reason_with_trailing_space_is_dropped(tmp_path):
+    # 原因尾端帶空白（截斷的題幹片段）時，已審紀錄也要對得上
+    reason = "共用題幹範圍不明：( = 2 = "
+    path = tmp_path / "reviewed.csv"
+    path.write_text(f"id,reasons\n110-1-X,{reason}\n", encoding="utf-8")
+    kept, n = drop_reviewed([{"id": "110-1-X", "reasons": reason}], load_reviewed(path))
+    assert (kept, n) == ([], 1)

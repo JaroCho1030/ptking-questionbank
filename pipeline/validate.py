@@ -45,7 +45,7 @@ def load_reviewed(path: Path | None = None) -> set[tuple[str, str]]:
 
 def drop_reviewed(rows: list[dict], reviewed: set[tuple[str, str]]) -> tuple[list[dict], int]:
     """拿掉同 id、同原因已審過的列（純函式，測試用）。"""
-    kept = [r for r in rows if (r["id"], r["reasons"]) not in reviewed]
+    kept = [r for r in rows if (r["id"], r["reasons"].strip()) not in reviewed]
     return kept, len(rows) - len(kept)
 
 

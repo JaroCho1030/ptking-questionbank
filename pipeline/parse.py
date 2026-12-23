@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import logging
@@ -1019,7 +1020,9 @@ def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
 
     out_path = C.JSON_DIR / key / f"{subj}.json"
     keep = _load_existing_tags(out_path)
-    return assemble(header, questions, answer_map, warnings, roc_year, rnd, subj, sub, exam_code, keep)
+    data = assemble(header, questions, answer_map, warnings, roc_year, rnd, subj, sub, exam_code, keep)
+    apply_text_overrides(data, load_text_overrides(), hashlib.sha256(q_pdf.read_bytes()).hexdigest())
+    return data
 
 
 def assemble(header: dict, questions: list[dict], answer_map: dict, warnings: list[str],
@@ -1085,6 +1088,37 @@ def assemble(header: dict, questions: list[dict], answer_map: dict, warnings: li
              **{k: e[k] for k in ("number", "stem", "points", "has_figure", "figure", "figure_kind", "page", "review_flags")}}
             for e in header["essays"]]}),
     }
+
+
+def load_text_overrides() -> list[dict]:
+    """data/review/text_overrides.csv（id,field,text,pdf_sha256）：抽不出來的公式由人工改寫；沒有檔案回空清單。"""
+    path = C.REVIEW_DIR / "text_overrides.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def apply_text_overrides(data: dict, rows: list[dict], pdf_sha256: str) -> None:
+    """用人工改寫的文字取代本卷抽出的題幹或選項（原地修改）。原卷換過、id 或欄位寫錯就丟錯，不默默略過。"""
+    prefix = data["exam"]["id"] + "-"
+    questions = {q["id"]: q for q in data["questions"]}
+    essays = {e["id"]: e for e in data.get("essays") or []}
+    for r in rows:
+        if not r["id"].startswith(prefix):
+            continue
+        where = f"text_overrides.csv：{r['id']} {r['field']}"
+        if r["pdf_sha256"] != pdf_sha256:
+            raise ValueError(f"{where} 的 pdf_sha256 和目前原卷不符，看過原卷後更新")
+        if not r["text"]:
+            raise ValueError(f"{where} 沒有文字")
+        q = questions.get(r["id"])
+        if q and r["field"] in C.OPTION_LETTERS:
+            q["options"][r["field"]] = r["text"]
+        elif r["field"] == "stem" and (q or r["id"] in essays):
+            (q or essays[r["id"]])["stem"] = r["text"]
+        else:
+            raise ValueError(f"{where}：找不到這一題或欄位")
 
 
 def main(argv=None):
