@@ -238,7 +238,19 @@ def test_text_override_replaces_field():
     assert data == before
 
 
+def test_text_override_removes_redundant_figure():
+    # 圖的內容題幹或選項已經有文字時，用 field=figure、text=remove 拿掉附圖
+    data = _exam_data()
+    for q in (data["questions"][0], data["essays"][0]):
+        q.update(has_figure=True, figure=f"figures/{q['id']}.webp", figure_kind="graphic")
+    ids = [data["questions"][0]["id"], data["essays"][0]["id"]]
+    P.apply_text_overrides(data, [_row(id=i, field="figure", text="remove") for i in ids], "abc")
+    for q in (data["questions"][0], data["essays"][0]):
+        assert (q["has_figure"], q["figure"], q["figure_kind"]) == (False, None, None)
+
+
 @pytest.mark.parametrize("row", [_row(pdf_sha256="舊版"), _row(id="110-1-PHSTAT-041"), _row(field="E"),
+                                 _row(field="figure", text="remove"), _row(field="figure", text="x"),
                                  _row(id="110-1-PHSTAT-E01", field="A"), _row(text="")])
 def test_bad_text_override_stops(row):
     with pytest.raises(ValueError):

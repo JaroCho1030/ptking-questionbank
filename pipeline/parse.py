@@ -1021,7 +1021,11 @@ def parse_one(key: str, subj: str, sub: dict, exam_code: str) -> dict:
     out_path = C.JSON_DIR / key / f"{subj}.json"
     keep = _load_existing_tags(out_path)
     data = assemble(header, questions, answer_map, warnings, roc_year, rnd, subj, sub, exam_code, keep)
-    apply_text_overrides(data, load_text_overrides(), hashlib.sha256(q_pdf.read_bytes()).hexdigest())
+    overrides = load_text_overrides()
+    apply_text_overrides(data, overrides, hashlib.sha256(q_pdf.read_bytes()).hexdigest())
+    for r in overrides:
+        if r["field"] == "figure" and r["id"].startswith(data["exam"]["id"] + "-"):
+            (C.FIGURE_DIR / f"{r['id']}.webp").unlink(missing_ok=True)
     return data
 
 
@@ -1091,7 +1095,7 @@ def assemble(header: dict, questions: list[dict], answer_map: dict, warnings: li
 
 
 def load_text_overrides() -> list[dict]:
-    """data/review/text_overrides.csv（id,field,text,pdf_sha256）：抽不出來的公式由人工改寫；沒有檔案回空清單。"""
+    """data/review/text_overrides.csv（id,field,text,pdf_sha256）：抽不出來的公式由人工改寫、拿掉多餘的附圖；沒有檔案回空清單。"""
     path = C.REVIEW_DIR / "text_overrides.csv"
     if not path.exists():
         return []
@@ -1100,7 +1104,10 @@ def load_text_overrides() -> list[dict]:
 
 
 def apply_text_overrides(data: dict, rows: list[dict], pdf_sha256: str) -> None:
-    """用人工改寫的文字取代本卷抽出的題幹或選項（原地修改）。原卷換過、id 或欄位寫錯就丟錯，不默默略過。"""
+    """用人工改寫的文字取代本卷抽出的題幹或選項（原地修改）。原卷換過、id 或欄位寫錯就丟錯，不默默略過。
+
+    field=figure、text=remove：附圖內容題幹或選項已經有文字，拿掉附圖（圖檔由呼叫端刪）。
+    """
     prefix = data["exam"]["id"] + "-"
     questions = {q["id"]: q for q in data["questions"]}
     essays = {e["id"]: e for e in data.get("essays") or []}
@@ -1115,6 +1122,8 @@ def apply_text_overrides(data: dict, rows: list[dict], pdf_sha256: str) -> None:
         q = questions.get(r["id"])
         if q and r["field"] in C.OPTION_LETTERS:
             q["options"][r["field"]] = r["text"]
+        elif r["field"] == "figure" and r["text"] == "remove" and (q or essays.get(r["id"]) or {}).get("figure"):
+            (q or essays[r["id"]]).update(has_figure=False, figure=None, figure_kind=None)
         elif r["field"] == "stem" and (q or r["id"] in essays):
             (q or essays[r["id"]])["stem"] = r["text"]
         else:
