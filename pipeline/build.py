@@ -305,6 +305,8 @@ def build(version: str, release_base_url: str | None) -> None:
     for p in sorted(C.JSON_DIR.glob("*/*.json")):
         data = json.loads(p.read_text("utf-8"))
         ex, qs = data["exam"], data["questions"]
+        if ex["roc_year"] < C.BUILD_MIN_YEAR:
+            continue
         battle_entries.extend((ex["subject_code"], q) for q in qs)
         con.execute("INSERT INTO exams VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (ex["id"], ex["roc_year"], ex["round"], ex["subject_code"], ex.get("paper_code"),

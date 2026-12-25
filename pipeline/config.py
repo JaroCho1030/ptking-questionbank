@@ -107,6 +107,8 @@ EXAM_EXCLUDE_RE = re.compile(CLASS["moex"]["exclude_title_regex"]) if CLASS["moe
 EXAM_EXCLUDE_CODES: list[str] = CLASS["moex"].get("exclude_exam_codes") or []
 # 選填：應有的考試回合，validate 用來查缺卷；沒寫就不檢查
 EXPECTED_ROUNDS: list[str] | None = CLASS["moex"].get("rounds")
+# 選填：build 只收這一年（民國年）起的試卷；資料照留在 data/，不寫就全收
+BUILD_MIN_YEAR: int = CLASS.get("build_min_year") or 0
 PASS_SCORE: int = CLASS["passing"]["pass_score"]
 ZERO_FAILS: bool = CLASS["passing"]["zero_fails"]
 
