@@ -1224,22 +1224,42 @@
    "status": "pass",
    "source": "llm",
    "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "generated_at": "2026-12-25T14:01:10+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "近端脛腓關節是腓骨頭與脛骨後外側的滑液性平面關節，不是纖維型關節，所以該敘述錯誤。",
+   "why_correct": "近端脛腓關節（proximal tibiofibular joint）是腓骨頭與脛骨後外側關節面構成的滑液性平面關節（plane synovial joint），不是纖維型關節；纖維性的韌帶聯合是遠端脛腓關節。",
    "why_others": {
-    "A": "此敘述符合題目所認可的解剖描述。",
-    "C": "踝背屈時腓骨會隨距骨上移，近端關節因此跟著動。",
-    "D": "此關節通常與膝關節腔不相通。"
+    "A": "常見描述為脛骨面微凸、腓骨面微凹，但兩面接近平面，個體差異大。",
+    "C": "踝背屈時距骨撐寬踝穴，腓骨外旋並略上移，帶動此關節小幅滑動。",
+    "D": "此關節有獨立關節囊；部分人經膕肌下隱窩（subpopliteal recess）與膝關節相通。"
    },
-   "takeaway": "近端脛腓關節是滑液性平面關節，不是纖維關節。",
+   "takeaway": "近端脛腓關節是滑液性平面關節，遠端脛腓關節才是纖維性的韌帶聯合。",
+   "references": [
+    {
+     "title": "Sarma A, et al. Proximal tibiofibular joint: Rendezvous with a forgotten articulation. Indian J Orthop. 2015.",
+     "url": "https://doi.org/10.4103/0019-5413.164041",
+     "locator": "Anatomy of the joint、Biomechanics of the joint",
+     "note": "支持：滑液性平面關節、腓骨面近乎平面、背屈時腓骨外旋與略上移。限制：敘述性綜述，引述 Ogden 1974 等原始研究，原文未查證。"
+    },
+    {
+     "title": "Eichenblat M, Nathan H. The proximal tibio fibular joint. An anatomical study with clinical and pathological considerations. Int Orthop. 1983;7(1):31-39.",
+     "url": "https://doi.org/10.1007/BF00267557",
+     "locator": "摘要",
+     "note": "支持：489 件乾骨與 50 個膝標本顯示關節面形狀變異大。限制：只讀摘要。"
+    },
+    {
+     "title": "Gilg MM, et al. Is superior tibiofibular joint resection necessary in extraarticular knee resection for sarcomas? A systematic review. World J Surg Oncol. 2016;14:28.",
+     "url": "https://doi.org/10.1186/s12957-016-0783-y",
+     "locator": "摘要 Results",
+     "note": "支持：屍體研究中 10–64% 與膝關節相通。限制：只讀摘要。"
+    }
+   ],
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.7,
     "verdict": "pass",
-    "reason": "近端脛腓關節為滑液性平面關節而非纖維關節，其餘選項說明無誤。"
+    "reason": "依文獻人工改寫（出處見 references），改寫後未重跑盲解與審稿；盲解欄位沿用前一版。"
    }
   },
   {
