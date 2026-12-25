@@ -34,7 +34,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if curl -fsSL -o prev_manifest.json "https://github.com/${GH_REPO}/releases/latest/download/manifest.json"; then
-            python -m pipeline.release_notes --previous-manifest prev_manifest.json
+            # 帶標示的詳解題數不在 manifest，要上一版的 SQLite 才能比增減；抓不到就只比正常詳解
+            curl -fsSL -o prev_questions.sqlite "https://github.com/${GH_REPO}/releases/latest/download/questions.sqlite" \
+              || rm -f prev_questions.sqlite
+            python -m pipeline.release_notes --previous-manifest prev_manifest.json --previous-db prev_questions.sqlite
           else
             python -m pipeline.release_notes
           fi

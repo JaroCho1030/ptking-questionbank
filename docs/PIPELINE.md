@@ -226,7 +226,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 
 - `status`：`pass`／`rejected`／`pending`（寫了還沒審完）。人工改寫：直接改三段、`source` 設 `human`、`status` 設 `pass`（答案被更正後要人工改內容並更新 `answers_hash`）。
 - `build` 只把 `status = pass` 且 `answers_hash` 與現況一致（答案沒被更正過）的題寫進 SQLite `explanations(question_id, why_correct, why_others, takeaway, model, generated_at)`；`why_others` 存 JSON 字串。`schema_version` 維持 1（舊 App 不讀這張表照常可用）。manifest 加 `explanation_count`。
-- 不通過、但 `review.fails` 只有 `blind_mismatch`／`answer_disputed` 的（人工結論不是 `exclude`、`rewrite`）寫進另一張 `explanations_flagged`，多一欄 `flags`（逗號分隔），App 顯示時加標示；`reasoning_error`、`format` 照舊不收錄（`explain.display_flags`）。答案被更正的一樣不收錄。數量記在 `meta.flagged_explanation_count`，manifest 不加欄位。
+- 不通過、但 `review.fails` 只有 `blind_mismatch`／`answer_disputed` 的（人工結論不是 `exclude`、`rewrite`）寫進另一張 `explanations_flagged`，多一欄 `flags`（逗號分隔），App 顯示時加標示；`reasoning_error`、`format` 照舊不收錄（`explain.display_flags`）。答案被更正的一樣不收錄。數量記在 `meta.flagged_explanation_count`，manifest 不加欄位。Release 說明的詳解題數與增減算兩張表的合計。
 - `validate` 檢查：status 合法、題目存在；`status = pass` 的欄位齊、字數上限、`why_others` 的 key 都是該題存在且非正解的選項、非送分題每個非正解選項都有（以上錯了算結構錯誤，`--strict` 會失敗）；`pass` 的 `answers_hash` 與現況不一致 → 審核清單（原因 `explanation_stale`）。
 
 ## 考選部網站與 PDF（2026-10 觀察）

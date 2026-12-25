@@ -125,6 +125,24 @@ def test_release_notes_mention_new_explanations():
     assert same[0] == "收錄的考試不變，修正題目內容、答案或主題分類。"
 
 
+def test_release_notes_count_flagged_explanations(tmp_path):
+    """帶標示的詳解 App 看得到，題數與增減都要算進去；舊題庫沒有那張表算 0。"""
+    import sqlite3
+    from pipeline import release_notes as R
+    for name, flagged in (("old", None), ("new", 3)):
+        con = sqlite3.connect(tmp_path / name)
+        con.execute("CREATE TABLE explanations(question_id)")
+        con.executemany("INSERT INTO explanations VALUES (?)", [("a",), ("b",)])
+        if flagged:
+            con.execute("CREATE TABLE explanations_flagged(question_id)")
+            con.executemany("INSERT INTO explanations_flagged VALUES (?)", [(i,) for i in range(flagged)])
+        con.commit()
+        con.close()
+    assert (R.displayed_explanations(tmp_path / "old"), R.displayed_explanations(tmp_path / "new")) == (2, 5)
+    m = {"bank_version": "2026.12.26-1", "question_count": 10, "explanation_count": 2, "exams": []}
+    assert "AI 詳解增加 3 題，共 5 題。" in R._changes(m, m, (2, 5))
+
+
 def test_select_retry_and_export_retry(dirs):
     from tests.test_explain import _entry
     qs = [_q(f"110-1-NEURO-{i:03d}", accepted=("C",)) for i in range(1, 7)]
