@@ -1019,32 +1019,39 @@
    "status": "rejected",
    "source": "llm",
    "model": "subagent writer=opus review=opus (rewrite)",
-   "generated_at": "2026-12-25T08:09:01+00:00",
+   "generated_at": "2026-12-25T08:28:20+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "「4」測試應採仰臥，測試側髖屈曲、外展、外轉，足踝放在對側膝部上方，形成「4」字。A寫成趴臥，並把足部放在膝窩，姿勢錯誤。",
+   "why_correct": "「4」測試採趴臥，測試側膝彎曲，小腿放在對側伸直腿的「下方」，踝部對齊對側的脛骨粗隆。A的趴臥是對的，錯在足部位置：趴臥時膝窩朝上，放在膝窩等於壓在對側腿上方。",
    "why_others": {
-    "B": "外展加外轉的姿勢，會牽拉髖前側組織與內轉肌群。",
-    "C": "左右比較骨盆的ASIS等固定骨性標記到床面的距離，可以量化。",
-    "D": "FABER就是Patrick測試，同樣是髖屈曲、外展、外轉的姿勢。"
+    "B": "此姿勢需要髖伸直與外轉，前側關節囊、髂腰肌與內轉肌群過緊就會受限。",
+    "C": "前側組織越緊，骨盆越貼不到床面，ASIS離床面就越遠。",
+    "D": "FABER（Patrick）測試採仰臥，但同樣可看髖外展、外轉時的受限情形。"
    },
-   "takeaway": "「4」測試、FABER、Patrick：都是仰臥，髖屈曲＋外展＋外轉。",
+   "takeaway": "「4」測試趴臥、量ASIS到床面距離；FABER（Patrick）仰臥。",
+   "references": [
+    {
+     "title": "Coloma Martínez T, Lluch E, Torres-Cueco R, Pecos-Martín D, McConnell J. Concurrent Criterion-related Validity, Reliability, and Responsiveness to Treatment of the Figure-of-Four Position for Measurement of Anterior Hip Joint Structures Tightness. J Manipulative Physiol Ther. 2018;41(9):780-788.",
+     "url": "https://doi.org/10.1016/j.jmpt.2018.04.004",
+     "locator": "第781頁（前言）、第782頁「Assessment of Tightness of Anterior Hip Joint Structures」與圖1",
+     "note": "支持：趴臥、測試腳彎曲置於對側伸直腿下方、踝部對齊脛骨粗隆，並量ASIS到床面的距離。限制：受試者為無症狀男性足球員；命題依據的教科書未查證。"
+    }
+   ],
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.4,
-    "verdict": "answer_disputed",
-    "reason": "以ASIS到床面距離量化的「4」字牽拉測試是趴臥執行，足部置於對側膝下，A的描述與此版本相符；若照詳解採仰臥，標準量測是膝外側到床面的距離，C就成為錯誤。A與C無法如詳解所述一錯一對。未查證原文，須查證。",
+    "verdict": "pass",
+    "reason": "趴臥、測試腿彎曲置於對側伸直腿下方、踝部對齊脛骨粗隆、量ASIS到床面距離，均與所附論文（Coloma Martínez 等，2018）摘錄相符；趴臥時膝窩朝上，A把足部放在膝窩即成壓在對側腿上方，與論文擺位不同，故A錯可成立；B的前側組織與內轉肌群、C的量測、D的FABER仰臥且目的相近也都正確。僅依主代理提供的摘錄核對，未讀論文全文。",
     "fails": [
-     "blind_mismatch",
-     "answer_disputed"
+     "blind_mismatch"
     ],
     "previous": {
-     "verdict": "reasoning_error",
-     "reason": "選 A 沒問題，但 B 的選項原文是「內轉肌群」，詳解卻寫成「內收肌群」，等於沒有回應選項實際寫的內容；C 也沒說明為什麼可以用 ASIS 當測量點，只用「體表標記」帶過，與選項不符。",
+     "verdict": "answer_disputed",
+     "reason": "以ASIS到床面距離量化的「4」字牽拉測試是趴臥執行，足部置於對側膝下，A的描述與此版本相符；若照詳解採仰臥，標準量測是膝外側到床面的距離，C就成為錯誤。A與C無法如詳解所述一錯一對。未查證原文，須查證。",
      "fails": [
       "blind_mismatch",
-      "reasoning_error"
+      "answer_disputed"
      ]
     }
    }
