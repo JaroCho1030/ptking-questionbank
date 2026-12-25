@@ -1559,31 +1559,31 @@
    "id": "107-1-TECH-068",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "頸椎側彎的正常終末感為緊實的（軟組織拉緊）；出現硬的終末感代表有異常骨性阻擋，屬異常。",
+   "why_correct": "頸椎側彎主要由對側的肌肉、韌帶與關節囊拉緊來限制，正常終末感覺是緊實的（firm）。如果出現硬的感覺，表示可能有骨性阻擋，屬於異常。",
    "why_others": {
-    "B": "胸腰椎伸直因棘突相碰，出現硬終末感可屬正常。",
-    "C": "胸腰椎側彎時肋骨、小面關節可相抵，正常可為硬。",
-    "D": "胸腰椎旋轉受小面關節與肋骨阻擋，正常可為硬。"
+    "B": "伸直時棘突或小面關節可能相碰，可以出現硬的感覺。",
+    "C": "側彎時同側小面關節與肋骨可能互相靠攏，可以偏硬。",
+    "D": "旋轉時腰椎小面關節會互相抵住，可以偏硬。"
    },
-   "takeaway": "頸椎側彎正常為緊實，出現硬終末感是異常。",
+   "takeaway": "由軟組織限制的動作是緊實感；骨頭相碰才會是硬的。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.3,
-    "verdict": "reasoning_error",
-    "reason": "Norkin 所列胸腰椎側彎與旋轉的正常終末感覺為緊實，詳解稱 C、D 正常可為硬缺乏依據。",
+    "verdict": "pass",
+    "reason": "頸椎側彎由對側軟組織限制，正常為緊實感，出現硬感屬異常；胸腰椎伸直、側彎、旋轉可因棘突或小面關節相抵而偏硬，說明合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
+     "blind_mismatch"
     ],
     "previous": {
      "verdict": "reasoning_error",
-     "reason": "C、D 只寫「本題不視為異常答案」，沒說明胸腰椎側彎與旋轉的正常終末感，等於沒有解釋。",
+     "reason": "Norkin 所列胸腰椎側彎與旋轉的正常終末感覺為緊實，詳解稱 C、D 正常可為硬缺乏依據。",
      "fails": [
+      "blind_mismatch",
       "reasoning_error"
      ]
     }

@@ -28,27 +28,34 @@
    "id": "107-2-ORTHO-002",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "後仰使椎管與椎間孔空間變小，加重對脊髓或神經根的壓迫，症狀因而增加；屈曲使椎管空間變大，症狀減輕。此為椎管狹窄的典型表現。",
+   "why_correct": "頸椎後仰時椎管與椎間孔變窄，神經受壓加重，所以手麻增加；屈曲時空間變大，症狀減輕。這種姿勢變化最符合椎管狹窄。",
    "why_others": {
-    "A": "退化是較廣泛的病理變化，題目症狀的姿勢特性更指向椎管空間不足。",
-    "C": "椎間盤突出通常屈曲時症狀加重，與本題相反。",
-    "D": "淺層肌肉拉傷以局部痛為主，不會因後仰而手麻。"
+    "A": "頸椎退化是籠統的診斷，沒有直接指出神經受壓的原因。",
+    "C": "椎間盤突出後仰也可能加重，但屈曲常增加椎間盤壓力，不會穩定緩解。",
+    "D": "淺層肌肉拉傷以局部疼痛為主，不會造成手麻。"
    },
-   "takeaway": "後仰加重、屈曲減輕的神經症狀，想到椎管狹窄。",
+   "takeaway": "後仰加重、屈曲緩解的神經症狀，先想到椎管狹窄。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "C 稱頸椎間盤突出通常屈曲時加重不正確，頸椎神經根症狀常因後伸（如 Spurling）加重，不能以此排除。",
+    "verdict": "pass",
+    "reason": "後仰使椎管與椎間孔變窄、屈曲變寬，加上休息緩解，符合椎管狹窄；椎間盤突出與肌肉拉傷的區分正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C 稱頸椎間盤突出通常屈曲時加重不正確，頸椎神經根症狀常因後伸（如 Spurling）加重，不能以此排除。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

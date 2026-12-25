@@ -1017,27 +1017,34 @@
    "id": "111-1-NEURO-045",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "②頭部兩側放毛巾捲可避免過度側彎或轉動；③肩胛與骨盆放毛巾或小枕頭可避免後縮，這兩項正確，故為②③。",
+   "why_correct": "②頭兩側放毛巾捲，可以維持頭部在中線；③在肩胛與骨盆後方墊高，可以避免後縮，減少異常張力。這兩項是正確擺位。",
    "why_others": {
-    "A": "①頸屈曲墊高與④髖膝 45 度屈曲都不是正確擺位。",
-    "B": "漏掉②，且⑤後穿式踝足裝具不是此題認定的正確擺位。",
-    "C": "包含⑤，後穿式踝足裝具不屬此題正確擺位。"
+    "A": "①頸部長時間屈曲會加重異常姿勢；④膝下墊枕容易造成髖膝屈曲攣縮。",
+    "B": "漏掉②；⑤後穿式踝足裝具偏軟，撐不住過強的蹠屈張力。",
+    "C": "②③正確，但⑤的裝具偏軟，無法控制過強的蹠屈張力。"
    },
-   "takeaway": "LOCF 第二級去皮質擺位：頭兩側固定、肩胛骨盆防後縮。",
+   "takeaway": "擺位：頭在中線、肩胛與骨盆不後縮、不長時間墊膝下。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "對①④⑤為何不正確只以「不是此題認定的正確擺位」循環帶過，未提供任何專業理由，尤其⑤是本題關鍵卻沒說明，考生無法據此理解。",
+    "verdict": "pass",
+    "reason": "頭部中線與肩胛、骨盆墊高正確；頸屈曲、長時間墊膝及偏軟的後穿式裝具無法控制強蹠屈張力，排除理由都成立。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "對①④⑤為何不正確只以「不是此題認定的正確擺位」循環帶過，未提供任何專業理由，尤其⑤是本題關鍵卻沒說明，考生無法據此理解。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

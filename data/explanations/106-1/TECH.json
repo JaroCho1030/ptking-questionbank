@@ -304,27 +304,34 @@
    "id": "106-1-TECH-014",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "高壓間歇式直流電（HVPC）脈波很短、峰值電壓高，刺激舒適且穿透較深，最適合用於疼痛的調適。",
+   "why_correct": "高壓間歇式直流電的脈波極短、峰值電壓高，刺激感覺神經時較舒適，適合以感覺刺激調節疼痛。",
    "why_others": {
-    "B": "血氧濃度降低不是其治療目標。",
-    "C": "功能性動作訓練需用功能性或神經肌肉電刺激。",
-    "D": "慢性水腫的控制主要靠加壓、抬高與循環機等處置。"
+    "B": "它不會用來降低血氧濃度，也沒有這種治療目標。",
+    "C": "功能性動作訓練需較強且持久的肌肉收縮，多用功能性電刺激。",
+    "D": "它對水腫主要用在急性期、抑制水腫形成；慢性水腫以加壓、運動為主。"
    },
-   "takeaway": "高壓直流電可用於疼痛調適。",
+   "takeaway": "高壓脈衝電流：脈波短、感覺舒適，用於止痛、急性水腫與傷口。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "D 的排除理由只說慢性水腫靠加壓抬高，忽略高壓脈衝電流本身常用於水腫控制（含肌肉幫浦收縮），未說明為何不及疼痛調適，推理不足以排除 D。",
+    "verdict": "pass",
+    "reason": "高壓脈衝電流脈波短、峰值電壓高，感覺刺激舒適可用於止痛；水腫主要用於急性期抑制形成，排除慢性水腫的理由合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "D 的排除理由只說慢性水腫靠加壓抬高，忽略高壓脈衝電流本身常用於水腫控制（含肌肉幫浦收縮），未說明為何不及疼痛調適，推理不足以排除 D。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

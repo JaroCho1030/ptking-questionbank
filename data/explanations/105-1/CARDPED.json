@@ -853,27 +853,35 @@
    "id": "105-1-CARDPED-038",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "兒童及青少年肥胖建議每天 60 分鐘的高強度運動，並減少螢幕（上網）時間，以增加總能量消耗。",
+   "why_correct": "兒童青少年的活動建議是每天60分鐘，並減少久坐與螢幕時間，四個選項中C最符合。嚴格來說，強度應為中等至費力，不必全程高強度，選項用語不夠精確。",
    "why_others": {
-    "A": "有氧運動的熱量消耗通常比阻力運動更有效。",
-    "B": "相同熱量消耗下，快走與散步效果相同，差別在耗能多寡。",
-    "D": "150 分鐘多半不足以長期維持體重，通常需要更多運動量。"
+    "A": "同樣時間下，有氧運動通常比阻力運動消耗更多熱量。",
+    "B": "消耗的熱量相同時，減重效果相近；快走只是較省時間。",
+    "D": "每週150分鐘多用於促進健康，長期維持減重通常需要更多。"
    },
-   "takeaway": "兒童肥胖：每天 60 分鐘，減少螢幕時間。",
+   "takeaway": "兒童每天60分鐘並少用螢幕；成人維持減重通常要超過每週150分鐘。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "詳解直接稱兒童青少年建議每天60分鐘高強度運動，實際指引為每天60分鐘中等至高強度，應說明題目用語不精確。",
+    "verdict": "answer_disputed",
+    "reason": "C寫每天60分鐘「高強度」運動，與建議的中等至費力強度不符，詳解自己也承認；D寫每週至少150分鐘中強度可長期「維持體重」，和ACSM每週150至250分鐘可預防體重增加的說法相近，反而較站得住。詳解排除D時把「維持體重」換成「維持減重」，也與選項原意不同（未查證原文）。",
     "fails": [
      "blind_mismatch",
-     "reasoning_error"
-    ]
+     "answer_disputed"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解直接稱兒童青少年建議每天60分鐘高強度運動，實際指引為每天60分鐘中等至高強度，應說明題目用語不精確。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

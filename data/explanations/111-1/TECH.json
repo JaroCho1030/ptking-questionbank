@@ -1703,27 +1703,34 @@
    "id": "111-1-TECH-074",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "高活動型輪椅常將座背夾角設為略大於 90 度，以配合髖屈曲範圍並提升坐姿穩定。圖中髖屈曲範圍大，設為 90 度顯然不恰當。",
+   "why_correct": "圖中測得髖關節角度只能到約100度，表示髖無法彎到90度。座背夾角若設為90度，患者的骨盆會被迫後傾、往前滑，所以夾角應至少配合100度。",
    "why_others": {
-    "A": "臀至膝窩長 19 吋，座深略短一些為 18 吋，合適。",
-    "B": "臀寬 14 吋，座寬加約 1 吋為 15 吋，合適。",
-    "D": "肩胛下角高 16 吋，椅背高 16 吋合適，利於軀幹活動。"
+    "A": "臀到膝窩長19吋，減掉約1吋的間隙，座深18吋合適。",
+    "B": "臀寬14吋，加上約1吋，座寬15吋合適。",
+    "D": "椅背16吋沒有超過肩胛下角，肩胛骨可以自由活動、方便推輪。"
    },
-   "takeaway": "高活動輪椅：座深略短、座寬略寬、椅背低於肩胛下角。",
+   "takeaway": "座背夾角要配合髖關節可彎的角度；椅背不超過肩胛下角。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "圖中髖屈曲角度為不超過 100 度（受限），詳解卻說「髖屈曲範圍大」，與附圖不符；D 說椅背與肩胛下角同高 16 吋合適，又與 takeaway「椅背低於肩胛下角」互相矛盾。",
+    "verdict": "pass",
+    "reason": "附圖髖關節角度100度、臀至膝窩19吋、臀寬14吋、肩胛下角高16吋，與詳解數字一致；髖彎不到90度時座背夾角設90度會使骨盆後傾，推理正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "圖中髖屈曲角度為不超過 100 度（受限），詳解卻說「髖屈曲範圍大」，與附圖不符；D 說椅背與肩胛下角同高 16 吋合適，又與 takeaway「椅背低於肩胛下角」互相矛盾。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

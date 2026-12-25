@@ -1621,27 +1621,34 @@
    "id": "107-1-BASIC-071",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "矢狀面的承重期關節活動以髖、膝、踝為主，骨盆前轉、後轉是水平面旋轉的描述，選項所述的順序不符，因此錯誤。",
+   "why_correct": "題目問矢狀面，骨盆的動作應理解為前傾與後傾。承重期骨盆先略為後傾，中後期轉為前傾，腳跟離地後再後傾；A的順序正好相反。",
    "why_others": {
-    "B": "髖關節由屈曲到伸直，正確。",
-    "C": "承重期膝關節皆保持在屈曲範圍，正確。",
-    "D": "踝依序蹠屈、背屈、蹠屈，正確。"
+    "B": "髖由著地時的屈曲，逐漸到站立末期的伸直。",
+    "C": "膝在站立中期接近伸直，但通常仍留在輕微屈曲，不會過伸。",
+    "D": "踝先蹠屈到足放平，再背屈，最後推離時蹠屈。"
    },
-   "takeaway": "承重期矢狀面看髖膝踝，骨盆旋轉在水平面。",
+   "takeaway": "承重期：髖由屈到伸，膝不過伸，踝蹠屈→背屈→蹠屈。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "題目限定矢狀面，所以骨盆前轉、後轉應理解為前傾、後傾，詳解卻說它是水平面旋轉，沒有說明A的順序為何錯；另外承重中末期膝關節接近完全伸直，說C「皆保持屈曲」正確也有疑義。",
+    "verdict": "pass",
+    "reason": "矢狀面骨盆於承重期大致為後傾、前傾、再後傾，與A的順序相反；髖由屈到伸、膝不過伸、踝蹠屈背屈再蹠屈皆正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "題目限定矢狀面，所以骨盆前轉、後轉應理解為前傾、後傾，詳解卻說它是水平面旋轉，沒有說明A的順序為何錯；另外承重中末期膝關節接近完全伸直，說C「皆保持屈曲」正確也有疑義。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

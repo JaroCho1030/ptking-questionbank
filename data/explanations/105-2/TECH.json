@@ -491,27 +491,34 @@
    "id": "105-2-TECH-022",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "中等強度冷療會使神經傳導速度降低而止痛，這是冷療的預期效應，因此「較不會」導致的選項要選此題問法中的止痛以外的效應；其他三項則是冷刺激常見的立即反應。",
+   "why_correct": "冷療要止痛，組織溫度必須降得夠低，才能明顯減慢感覺神經傳導。只有中等強度時，主要引起血管收縮、豎毛等表層反應與刺激感，止痛較不明顯。",
    "why_others": {
-    "B": "血管收縮造成皮膚發白，是常見反應。",
-    "C": "冷刺激引起豎毛肌收縮，是常見反應。",
-    "D": "冷療初期對感覺受器有刺激作用，是常見反應。"
+    "B": "皮膚血管受冷收縮，血流減少而發白，很容易出現。",
+    "C": "冷覺刺激引起豎毛肌反射性收縮，很容易出現。",
+    "D": "中等冷刺激會興奮皮膚的冷覺受器，有刺激作用。"
    },
-   "takeaway": "冷療常見：血管收縮、豎毛、初期刺激。",
+   "takeaway": "輕中度冷：刺激、發白、豎毛；要止痛須降到更低溫。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "正解說明先稱止痛是中等冷療的預期效應，又要選止痛為較不會發生者，前後矛盾，未說明為何止痛較不會出現。",
+    "verdict": "pass",
+    "reason": "止痛需組織溫度降得夠低才能明顯減慢神經傳導；中等冷刺激主要引起血管收縮發白、豎毛與刺激感，推理合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "正解說明先稱止痛是中等冷療的預期效應，又要選止痛為較不會發生者，前後矛盾，未說明為何止痛較不會出現。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

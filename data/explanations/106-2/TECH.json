@@ -744,27 +744,34 @@
    "id": "106-2-TECH-033",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "撫法（stroking）的輕柔手法可把組織液沿著引流方向導向淋巴結，進而促進循環。",
+   "why_correct": "臉部撫法以輕柔力道，由臉部中線向外、向下推向耳前與頸部的淋巴結，幫助組織液回流、促進循環，所以C正確。",
    "why_others": {
-    "A": "圖上橫線只是示意位置，不是固定的分區按摩原則。",
-    "B": "箭頭只是圖中標示的方向，並非所有手法皆須照該方向。",
-    "D": "顏面神經麻痺的臉部組織薄弱，施力應輕，不是額頭較重。"
+    "A": "臉部依額、頰、下巴等部位分區施行，不是以鼻下橫線分成上下兩區。",
+    "B": "圖中箭頭由外側指向額頭中線，和由中線向外的方向相反。",
+    "D": "額頭皮下組織薄、下方就是骨頭，施力不應比兩頰大。"
    },
-   "takeaway": "顏面按摩力道輕柔，沿引流方向導向淋巴結。",
+   "takeaway": "臉部撫法：力道輕，由中線向外推向淋巴結。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.35,
-    "verdict": "reasoning_error",
-    "reason": "附圖箭頭由兩側指向額中線，與撫法應由中線向外導向淋巴結的方向相反，詳解卻稱「並非皆須照該方向」，A、B未說明錯誤所在。",
+    "verdict": "pass",
+    "reason": "圖中箭頭確實由外指向額頭中線、橫線在鼻下，詳解描述相符；輕柔由中線向外推向淋巴結以促進回流正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "附圖箭頭由兩側指向額中線，與撫法應由中線向外導向淋巴結的方向相反，詳解卻稱「並非皆須照該方向」，A、B未說明錯誤所在。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

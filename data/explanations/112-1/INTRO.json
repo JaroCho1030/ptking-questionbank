@@ -724,27 +724,34 @@
    "id": "112-1-INTRO-032",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "走廊供一名輪椅使用者與一名行人雙向通行，無障礙設計規範要求寬度至少120公分。",
+   "why_correct": "建築物無障礙設施設計規範列出：1名輪椅使用者與1名行人雙向通行，所需寬度為120公分以上。",
    "why_others": {
-    "A": "90公分僅供單一輪椅通過。",
-    "C": "150公分是兩輪椅相向所需的寬度。",
-    "D": "180公分超過此情境所需最低寬度。"
+    "A": "90公分只夠一輛輪椅單向通過，無法再和行人交會。",
+    "C": "150公分是輪椅使用者與拐杖使用者雙向通行所需的寬度。",
+    "D": "180公分是兩名輪椅使用者雙向通行所需的寬度。"
    },
-   "takeaway": "輪椅加行人通行走廊至少120公分。",
+   "takeaway": "輪椅＋行人120、輪椅＋拐杖150、輪椅＋輪椅180公分。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.7,
-    "verdict": "reasoning_error",
-    "reason": "150公分是輪椅迴轉所需寬度，兩輪椅相向錯身需180公分，詳解對C、D的說明有誤。",
+    "verdict": "pass",
+    "reason": "輪椅與行人雙向120公分以上，與90公分單向、180公分雙輪椅的層級一致，推理無矛盾；規範數字（含輪椅加拐杖150公分）未查證原文。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "150公分是輪椅迴轉所需寬度，兩輪椅相向錯身需180公分，詳解對C、D的說明有誤。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1613,27 +1620,34 @@
    "id": "112-1-INTRO-070",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "高血壓性顱內出血好發於基底核、丘腦、橋腦、小腦等深部位置，丘腦（thalamus）是常見好發處。",
+   "why_correct": "高血壓造成的顱內出血，多發生在深部小穿通動脈供應的部位，例如殼核、丘腦、橋腦與小腦。選項中只有丘腦屬於這些典型部位。",
    "why_others": {
-    "A": "大腦皮質出血較少見，常與血管異常相關。",
-    "B": "放射冠不是顱內出血的典型好發位置。",
-    "C": "內囊雖鄰近基底核，但題目所列的好發位置以丘腦為準。"
+    "A": "皮質或腦葉出血較常與類澱粉血管病變或血管畸形有關。",
+    "B": "放射冠是白質，不是典型的出血起始部位。",
+    "C": "內囊常是被殼核或丘腦的出血延伸波及，不是典型的起始部位。"
    },
-   "takeaway": "高血壓性腦出血好發於基底核、丘腦等深部。",
+   "takeaway": "高血壓性腦出血：殼核、丘腦、橋腦、小腦。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "C選項只說「以丘腦為準」未給出專業理由，且未說明最常見部位為殼核（基底核），內囊受累多為殼核出血延伸。",
+    "verdict": "pass",
+    "reason": "高血壓性腦出血好發於殼核、丘腦、橋腦、小腦，內囊多為血腫延伸波及，皮質出血與類澱粉血管病變或血管畸形的關聯也正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C選項只說「以丘腦為準」未給出專業理由，且未說明最常見部位為殼核（基底核），內囊受累多為殼核出血延伸。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

@@ -1659,27 +1659,34 @@
    "id": "107-1-ORTHO-072",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "距下關節過度旋後時足部偏僵硬，承重時前足需往旋前方向代償，使第一蹠趾關節承受較大壓力，容易造成大腳趾外翻。",
+   "why_correct": "距下關節偏向旋後時，承重後足部會靠旋前來代償，好讓內側前足著地。第一蹠骨內側負荷增加，久了容易出現大腳趾外翻（hallux valgus）。",
    "why_others": {
-    "A": "代償通常是中跗旋前，不是過度旋後。",
-    "B": "下肢外轉是距下旋後連帶的結果，不是代償。",
-    "D": "前足內翻是結構問題，是造成距下旋前的原因。"
+    "A": "代償方向是旋前，不是再增加旋後。",
+    "B": "足部旋前代償時，下肢會跟著內轉，不是外轉。",
+    "D": "代償使前足相對外翻，常見的是功能性前足外翻。"
    },
-   "takeaway": "距下過度旋後，前足代償旋前，易有拇趾外翻。",
+   "takeaway": "後足旋後的承重代償：足旋前、下肢內轉、前足外翻、大腳趾外翻。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "D 選項明寫「功能性」前足內翻，詳解卻以「前足內翻是結構問題」排除，與題目不符；B 以「連帶結果非代償」排除亦缺乏依據。",
+    "verdict": "pass",
+    "reason": "距下關節過度旋後的承重代償為中跗旋前、下肢內轉、功能性前足外翻與大腳趾外翻，詳解與各選項排除一致。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "D 選項明寫「功能性」前足內翻，詳解卻以「前足內翻是結構問題」排除，與題目不符；B 以「連帶結果非代償」排除亦缺乏依據。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

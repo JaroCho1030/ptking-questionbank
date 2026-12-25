@@ -1344,27 +1344,34 @@
    "id": "108-2-TECH-058",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "軀幹旋轉時，若胸大肌過度作用，可能以手臂代償協助旋轉，所以測試時要注意，避免代償影響肌力判斷。",
+   "why_correct": "軀幹旋轉時，胸大肌若過度用力，會把肩膀往前帶，看起來像軀幹有轉動，所以測試時要注意這個代償。",
    "why_others": {
-    "A": "向右旋轉由左腹外斜肌與右腹內斜肌作用，敘述顛倒。",
-    "C": "仰臥雙手抱胸，抬起一側肩胛離床為3分，不是5分。",
-    "D": "坐姿能完成旋轉動作為2分是針對無法抗重力的情況，敘述分級不符。"
+    "A": "向右旋轉用到的是左腹外斜肌與右腹內斜肌，選項左右顛倒。",
+    "C": "仰臥、雙手抱胸能讓肩胛骨離床，是4分；雙手放頭側才是5分。",
+    "D": "2分是在仰臥下，無法讓肩胛骨離床但看得到肋骨下壓。"
    },
-   "takeaway": "軀幹旋轉：對側外斜肌加同側內斜肌，並留意胸大肌代償。",
+   "takeaway": "轉向右側：左外斜肌＋右內斜肌；手放頭側5分、抱胸4分。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.35,
-    "verdict": "reasoning_error",
-    "reason": "選項C說明稱雙手抱胸抬起一側肩胛離床為3分，依Daniels應為4分（3分為雙手前伸）。",
+    "verdict": "pass",
+    "reason": "右轉為左腹外斜肌加右腹內斜肌，手放頭側5分、抱胸4分、2分為仰臥時只見肋骨下壓，並需防胸大肌代償，與徒手肌力測試標準相符。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "選項C說明稱雙手抱胸抬起一側肩胛離床為3分，依Daniels應為4分（3分為雙手前伸）。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

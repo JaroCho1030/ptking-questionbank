@@ -1108,60 +1108,57 @@
    "id": "110-1-ORTHO-049",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "切除與清創後不需修復組織癒合，承重限制較少，建議的部分承重時間較短，至少維持約2週。",
+   "why_correct": "髖臼唇只做切除或清創時，沒有縫合的組織要保護，部分承重的時間較短，但仍建議至少約2週，等疼痛與發炎下降。",
    "why_others": {
-    "A": "修復後需保護癒合組織，通常要限制承重。",
-    "C": "限制承重的理由與時間依術式而異，此敘述過於籠統。",
-    "D": "腳尖觸地的時間依術式而定，未必固定為4～6週。"
+    "A": "修復後縫合處需要時間癒合，必須限制承重。",
+    "C": "保護早期纖維軟骨形成，是微骨折術（microfracture）限制承重的理由。",
+    "D": "腳尖觸地維持4～6週，多用於合併微骨折術等情況。"
    },
-   "takeaway": "切除清創較快承重，修復術後限制較久。",
+   "takeaway": "清創：部分承重較短；修復：要保護縫合處；微骨折：保護纖維軟骨。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "C 錯的關鍵是「保護早期纖維軟骨形成」是微骨折術後限制承重的理由而非髖臼唇手術，詳解僅以「過於籠統」帶過，未正確說明其錯誤所在。",
+    "verdict": "pass",
+    "reason": "單純清創部分承重約2週、修復須限制承重保護縫合處、保護早期纖維軟骨屬微骨折術的理由，區分正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C 錯的關鍵是「保護早期纖維軟骨形成」是微骨折術後限制承重的理由而非髖臼唇手術，詳解僅以「過於籠統」帶過，未正確說明其錯誤所在。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
    "id": "110-1-ORTHO-050",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "後外側進路較易造成後側關節不穩定與脫位，因此術中會修補後側關節囊與短外旋肌群，以提高穩定度。",
+   "why_correct": "後外側進路會切開後側關節囊與短外旋肌，術後容易往後脫位，所以常把後側關節囊修補回去，以提高穩定度。",
    "why_others": {
-    "A": "後外側進路保留臀中肌，直接外側進路才會破壞臀中肌。",
-    "B": "此類患者後脫位風險高，常選前外側等進路並處理軟組織失衡。",
-    "D": "直接外側進路涉及臀中肌、臀小肌，不包含髂腰肌。"
+    "A": "後外側進路保留臀中肌；影響臀中肌的是直接外側進路。",
+    "B": "這類患者後脫位風險高，教科書歸為前外側進路的適用對象。",
+    "D": "直接外側進路影響臀中肌、臀小肌與闊筋膜張肌，不包括髂腰肌。"
    },
-   "takeaway": "後外側進路易脫位，需修補後關節囊。",
+   "takeaway": "後外側：保留外展肌、易後脫位；直接外側：影響外展肌。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "B 的說明只說常選前外側等進路，沒有駁倒直接外側進路；直接外側進路本來就常用於後脫位風險高的病人，推理不成立。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "B 僅稱「非公認原則、說法不嚴謹」而未說明錯誤原因；文獻中對髖屈曲內轉姿勢、後脫位風險高的神經肌肉失衡患者，確有偏好採外側／前外側進路的說法，詳解未能交代此選項為何錯。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "後外側進路保留臀中肌但易後脫位故修補後側關節囊，直接外側進路影響臀中肌、臀小肌與闊筋膜張肌而不含髂腰肌，皆正確。"
    }
   },
   {

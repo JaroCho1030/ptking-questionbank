@@ -143,27 +143,34 @@
    "id": "110-1-TECH-007",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "干擾波由兩組不同頻率電流在組織中交會，產生的收縮是不同步的，各運動單位依序被活化，因此難以精準控制深層肌肉收縮與放鬆的時間比例。",
+   "why_correct": "干擾波的載波是中頻電流，每條神經纖維在高頻刺激下各自放電，收縮不同步；干擾區的強度也隨位置與時間變動，所以無法準確控制深層肌肉的收縮與放鬆時間。",
    "why_others": {
-    "A": "干擾波不是同步收縮，也無法精準控制時間比例。",
-    "B": "雖為不同步收縮，但並不能精準控制收縮放鬆比例。",
-    "C": "收縮並非同步，此敘述前半錯誤。"
+    "A": "收縮不是同步的，時間比例也不能準確控制。",
+    "B": "不同步是對的，但無法準確控制收縮與放鬆時間。",
+    "C": "無法準確控制是對的，但收縮不是同步的。"
    },
-   "takeaway": "干擾波為不同步收縮，無法精確控制收縮與放鬆比例。",
+   "takeaway": "要精準控制收縮放鬆的時間，用可設定通斷比的神經肌肉電刺激。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "「各運動單位依序被活化，因此難以控制收縮放鬆比例」的因果推論不成立，無法控制比例主要因干擾場位置與調幅特性，而非不同步收縮所致。",
+    "verdict": "pass",
+    "reason": "中頻電流使神經纖維非同步放電，干擾區強度又隨位置變動，難以精準控制深層肌收縮與放鬆時間，各選項排除對應正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "「各運動單位依序被活化，因此難以控制收縮放鬆比例」的因果推論不成立，無法控制比例主要因干擾場位置與調幅特性，而非不同步收縮所致。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1695,35 +1702,25 @@
   },
   {
    "id": "110-1-TECH-074",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:50+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "座深不足會使大腿支撐面積變小，壓力集中於坐骨而易產生壓瘡，也讓坐姿不穩、骨盆易歪斜；膝後窩受壓導致薦椎坐姿是座深過長的問題。",
+   "why_correct": "座深不足時，大腿被支撐的面積變小，體重集中在坐骨，容易產生壓瘡（①）；支撐底面變小也使骨盆不穩、容易歪斜（③）。",
    "why_others": {
-    "B": "完全損傷者下肢感覺喪失，主要風險不是腿部不適；且漏了①。",
-    "C": "④膝後窩受壓是座深過長才會發生。",
-    "D": "②下肢感覺喪失不以不適為主；④是座深過長的問題。"
+    "B": "③正確，但漏掉①；②的腿部不適不是主因，損傷平面以下感覺已減退。",
+    "C": "①正確，但④膝後窩受壓是座深「過長」的結果。",
+    "D": "②因感覺減退而較不明顯；④是座深過長的問題。"
    },
-   "takeaway": "座深不足：壓力集中、骨盆不穩；過長才壓膝後窩。",
+   "takeaway": "座深太短：壓力集中、骨盆不穩；座深太長：壓膝後窩、薦椎坐姿。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "L3 以下完全損傷仍保留大腿前側部分感覺，詳解以「下肢感覺喪失」排除②，事實描述有誤。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "詳解承認②「有可能」，卻只以「本題未承認」排除，沒有提出專業理由，推理不成立。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "①③成立、④屬座深過長皆正確，並已補上②的排除理由：L3以下完全損傷使腿部感覺減退，不適感不是主要問題，推理合理。"
    }
   },
   {

@@ -1528,28 +1528,25 @@
   },
   {
    "id": "113-1-INTRO-066",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus",
-   "generated_at": "2026-11-04T09:15:43+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:50+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "患者上肢功能正常，下肢僅髖屈與膝伸有部分肌力，且左右不對稱、踝部全無，屬下胸段層級的損傷。此類功能預期以手推一般輪椅作為社區移動方式最實際。",
+   "why_correct": "附表中雙側踝部肌力都是0；膝伸直右側3分、左側只有1分，髖屈曲也只有3分與2分，不足以長距離行走。上肢功能正常，可以自己推輪椅，所以社區移動最可能使用一般輪椅。",
    "why_others": {
-    "A": "上肢功能正常，可自行推一般輪椅，不需電動輪椅。",
-    "C": "下胸段層級KAFO行走耗能大，多僅治療性或室內使用。",
-    "D": "AFO行走需足夠髖膝肌力，本例左膝伸僅1分。"
+    "A": "上肢與認知都正常，不需要電動輪椅。",
+    "C": "穿KAFO靠枴杖走路非常耗能，較難用於社區移動。",
+    "D": "AFO只能控制踝部，左膝只有1分，撐不住。"
    },
-   "takeaway": "上肢正常的胸髓損傷，社區移動多以一般輪椅為主。",
+   "takeaway": "上肢正常、下肢無力又需長距離移動時，以一般輪椅最實際。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "附表感覺正常至T5、T6以下才受損，屬中上胸段而非「下胸段」，且稱下肢「僅」髖屈與膝伸有肌力，漏了右側伸趾長肌1分，與附表不符。",
-    "fails": [
-     "reasoning_error"
-    ]
+    "verdict": "pass",
+    "reason": "所引踝部0分、膝伸直右3左1、髖屈曲右3左2與附表一致，上肢正常可自推輪椅，KAFO步行耗能高、AFO無法支撐左膝，推理正確。"
    }
   },
   {

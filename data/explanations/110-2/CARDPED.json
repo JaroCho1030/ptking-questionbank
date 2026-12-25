@@ -1575,27 +1575,34 @@
    "id": "110-2-CARDPED-069",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "產前變形多由子宮內外在機械壓力造成，並非以內在因素為主要原發原因，因此此敘述不正確。",
+   "why_correct": "內在因素造成的變形，通常是先有神經肌肉疾病等問題，使胎動減少，才續發出現變形，所以大多是次發的，不是原發的。",
    "why_others": {
-    "B": "右側先天性肌肉斜頸時，頭向右傾，臉轉向左，敘述正確。",
-    "C": "輕中度內收蹠的被動關節活動度正常，敘述正確。",
-    "D": "先天性杵形足可能由外因或內因造成，敘述正確。"
+    "B": "右側斜頸時頭倒向右側，臉轉向左側。",
+    "C": "輕、中度內收蹠仍柔軟，被動活動度可以矯正到正常位置。",
+    "D": "杵狀足可能與子宮內姿勢有關，也可能與神經肌肉異常有關。"
    },
-   "takeaway": "產前變形多與外在機械因素有關。",
+   "takeaway": "內因性變形多續發於胎兒本身的疾病；外因性來自子宮內擠壓。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "A錯在內在因素造成的變形通常是續發於原發性異常（如神經肌肉疾病），詳解以「多為外在壓力」推論，未針對內在因素並非原發的重點，推理不成立。",
+    "verdict": "pass",
+    "reason": "內在因素變形多續發於胎兒神經肌肉疾病等造成的胎動減少，右斜頸頭倒向右、臉轉向左，杵狀足可為內因或外因，敘述合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "A錯在內在因素造成的變形通常是續發於原發性異常（如神經肌肉疾病），詳解以「多為外在壓力」推論，未針對內在因素並非原發的重點，推理不成立。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

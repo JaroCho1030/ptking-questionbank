@@ -348,35 +348,25 @@
   },
   {
    "id": "107-1-CARDPED-016",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:50+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "依國健署分類，高三酸甘油酯血症的切點為三酸甘油酯≧150 mg/dL，不是200，故C錯誤。",
+   "why_correct": "依國健局《高血脂防治手冊》表4.7，高三酸甘油酯血症要三酸甘油酯≧200 mg/dL，並合併總膽固醇與HDL-C比值≧5，或HDL-C＜40 mg/dL。C只寫三酸甘油酯，漏了合併條件，所以錯誤。",
    "why_others": {
-    "A": "高血脂分為高膽固醇、高三酸甘油酯與混合型三類，正確。",
-    "B": "總膽固醇≧200 mg/dL為高膽固醇血症，正確。",
-    "D": "混合型切點為兩者皆≧200 mg/dL，與單純高TG切點不同。"
+    "A": "手冊把血脂異常分成這三型。",
+    "B": "手冊定義高膽固醇血症為總膽固醇≧200 mg/dL。",
+    "D": "手冊定義混合型為總膽固醇與三酸甘油酯都≧200 mg/dL。"
    },
-   "takeaway": "高三酸甘油酯血症≧150；混合型兩者皆≧200。",
+   "takeaway": "高三酸甘油酯血症：三酸甘油酯過高，還要合併HDL-C相關的異常。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.3,
-    "verdict": "reasoning_error",
-    "reason": "詳解稱國健署高三酸甘油酯血症切點為 150、混合型卻為 200，前後切點不一致且未說明出處，無法確認，疑為編造。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "D選項以「題幹以C為錯」循環論證而未說明其定義為何正確，且主張高TG切點為150卻接受混合型以TG≥200定義，前後不一致。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "高三酸甘油酯血症須合併TC/HDL-C≧5或HDL-C＜40，與主代理提供的手冊表4.7原文相符，C漏列合併條件故錯；混合型定義亦相符。B的總膽固醇≧200不在所提供的節錄內，但與通用切點一致；本人未直接查證原文。"
    }
   },
   {
@@ -498,27 +488,34 @@
    "id": "107-1-CARDPED-022",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "左下肺葉後基底區痰液引流需採俯臥類姿勢；開心手術後避免頭低位以免增加心臟負荷，故採水平3/4俯臥較合適。",
+   "why_correct": "後基底部位在下葉後方，要讓背側朝上引流。標準姿勢是俯臥加床腳抬高，但開心手術後要避免頭低位，也要避免壓迫胸骨傷口，所以改用水平3/4俯臥。",
    "why_others": {
-    "A": "全俯臥且頭低對開心術後病人不宜。",
-    "B": "床腳抬高側臥是引流外側基底區，且頭低不宜。",
-    "C": "全俯臥並非針對左側後基底區，也不易耐受。"
+    "A": "位置對，但頭低會增加心臟負擔，全俯臥也會壓到傷口。",
+    "B": "側臥加床腳抬高主要引流外側基底部位，而且一樣是頭低位。",
+    "C": "水平全俯臥能引流後側，但體重壓在胸骨傷口上，術後不適合。"
    },
-   "takeaway": "開心術後引流避免頭低，後基底區用俯臥類姿勢。",
+   "takeaway": "後基底部位要背側朝上；開心術後不頭低、不壓胸骨。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.8,
-    "verdict": "reasoning_error",
-    "reason": "C的反駁稱全俯臥「並非針對後基底區」有誤，俯臥正是後基底區引流的標準姿勢，水平俯臥亦為不可頭低時的常見修正姿勢。",
+    "verdict": "pass",
+    "reason": "後基底部標準姿勢為俯臥加床腳抬高，開心手術後避免頭低位與胸骨受壓而改水平3/4俯臥，各選項排除理由正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C的反駁稱全俯臥「並非針對後基底區」有誤，俯臥正是後基底區引流的標準姿勢，水平俯臥亦為不可頭低時的常見修正姿勢。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1635,27 +1632,34 @@
    "id": "107-1-CARDPED-071",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "屈膝步態（crouch gait）的站立期，髖、膝過度屈曲，主要原因是膕旁肌（hamstrings）過度活化或攣縮，使膝關節無法伸直。",
+   "why_correct": "屈膝步態（crouch gait）在站立期膝持續屈曲。膕旁肌過度活化或過緊會把膝拉向屈曲，使膝在站立期伸不直，是常見原因。",
    "why_others": {
-    "A": "股四頭肌多為被拉長而力量不足，並非過度活化。",
-    "C": "蹠屈肌若過度活化，通常造成垂足或馬蹄足，而非屈膝。",
-    "D": "臀大肌不是屈膝步態的主要問題。"
+    "A": "股四頭肌會因膝屈曲而費力支撐，但它的作用是伸膝，不會造成屈膝。",
+    "C": "蹠屈肌過度活化會造成馬蹄足，並傾向把膝推向伸直。",
+    "D": "臀大肌是伸髖肌，過度活化不會造成髖膝屈曲。"
    },
-   "takeaway": "屈膝步態：膕旁肌緊或過度活化，股四頭肌負荷大。",
+   "takeaway": "屈膝步態：膕旁肌過度活化、膝伸不直；蹠屈肌過強則偏向膝過伸。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "C說蹠屈肌過度活化會造成垂足有誤，垂足是背屈肌無力所致，蹠屈肌過度活化應造成馬蹄足或膝過度伸直。",
+    "verdict": "pass",
+    "reason": "膕旁肌過度活化使站立期膝持續屈曲，是屈膝步態常見原因；股四頭肌為代償支撐、蹠屈肌過強傾向膝伸直，敘述正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C說蹠屈肌過度活化會造成垂足有誤，垂足是背屈肌無力所致，蹠屈肌過度活化應造成馬蹄足或膝過度伸直。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

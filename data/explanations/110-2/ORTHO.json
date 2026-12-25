@@ -74,27 +74,34 @@
    "id": "110-2-ORTHO-004",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "喀嗒聲反映髁突與間盤之間的協調不良，常見於韌帶鬆弛、動作幅度過大的高動性（hypermobile）顳頜關節。",
+   "why_correct": "顳頜關節的韌帶與關節囊鬆弛、活動過大時，髁突與間盤的配合較不穩定，動作中容易滑動出聲，所以喀嗒聲較常見於高動性關節。",
    "why_others": {
-    "A": "張嘴越晚才出現喀嗒聲，表示間盤越偏前，不是越後。",
-    "B": "閉嘴喀嗒聲是間盤再度滑向前方，並非附著組織太緊。",
-    "C": "張嘴喀嗒聲多表示間盤可復位，不等於無法復位的脫位。"
+    "A": "張嘴時越晚出聲，表示間盤移位得越前面，不是越後面。",
+    "B": "閉嘴時的聲音，多與間盤附著組織過鬆、間盤又往前滑有關。",
+    "C": "喀嗒聲也可能來自關節面不平整或韌帶鬆弛，不能直接判定脫位。"
    },
-   "takeaway": "顳頜關節喀嗒聲多見於高動性關節。",
+   "takeaway": "張嘴喀嗒聲越晚，間盤越前移；高動性關節較容易出聲。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "張嘴喀嗒聲本身就代表間盤前移位（可復位），詳解把「脫位」解讀成無法復位來排除 C，理由站不住。",
+    "verdict": "pass",
+    "reason": "高動性關節較易出聲，張嘴喀嗒越晚間盤越前移，閉嘴聲與間盤附著組織過鬆有關，且喀嗒聲不等於必有脫位，皆正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "張嘴喀嗒聲本身就代表間盤前移位（可復位），詳解把「脫位」解讀成無法復位來排除 C，理由站不住。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

@@ -1148,27 +1148,35 @@
    "id": "109-2-INTRO-050",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "治療師回顧既有病歷，分析手術方式與術後生活品質的關係，沒有介入或依結果分組追蹤，屬於探究（探索）關聯性的觀察型研究。",
+   "why_correct": "治療師只是整理去年的病歷，看手術方式與生活品質有沒有關聯，沒有介入，也沒有事先設計追蹤，屬於探索變項關係的探究型研究。",
    "why_others": {
-    "B": "世代研究要依暴露分組並追蹤結果，此題為病歷分析。",
-    "C": "病例對照是依有無疾病分組回溯暴露。",
-    "D": "實驗型研究需研究者施予介入，此題沒有。"
+    "B": "世代研究要明確依暴露分組並比較後續結果，題幹沒有這樣描述。",
+    "C": "病例對照研究先依有無某種結果分組，再回頭找暴露因子。",
+    "D": "實驗型研究要由研究者操弄或分派介入，本題沒有。"
    },
-   "takeaway": "回顧病歷看關聯，屬觀察、探究型而非實驗。",
+   "takeaway": "先看有沒有介入，再看是依暴露還是依結果分組。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "B 以「此題為病歷分析」排除世代研究不成立，回溯性世代研究正是利用既有病歷依暴露分組比較結果。",
+    "verdict": "answer_disputed",
+    "reason": "依手術方式（暴露）比較術後生活品質（後續結果）並回溯病歷，符合回溯性世代研究，B也可成立，而探究型是包含世代研究的較廣分類；詳解說題幹沒有暴露與後續結果的描述不成立，且「沒有事先設計追蹤」不能排除回溯性世代研究；未查證原文。",
     "fails": [
      "blind_mismatch",
-     "reasoning_error"
-    ]
+     "answer_disputed"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "B 以「此題為病歷分析」排除世代研究不成立，回溯性世代研究正是利用既有病歷依暴露分組比較結果。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

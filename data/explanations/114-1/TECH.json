@@ -1367,27 +1367,34 @@
    "id": "114-1-TECH-060",
    "status": "rejected",
    "source": "llm",
-   "model": "claude-opus-5-5",
-   "generated_at": "2026-11-03T03:12:08+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "叩擊法（clapping）和劈擊法（hacking）都屬於扣擊類手法（tapotement），是一種節奏快、輕快的刺激性手法。快速反覆的叩擊可以刺激皮膚與肌肉的感覺接受器，引發肌肉收縮反應，所以能提高肌肉活性。",
+   "why_correct": "叩擊法（clapping）是快速而有節奏的扣擊手法，可以刺激皮膚與肌肉的感覺受器，提高肌肉活性，所以A正確。",
    "why_others": {
-    "B": "劈擊法用手掌尺側，靠放鬆的腕部與前臂快速擺動來做，不是靠手肘屈伸。",
-    "C": "叩擊法用杯狀手，靠腕關節快速屈伸帶動，手肘不屈伸。",
-    "D": "劈擊法要手部放鬆、輕快地拍擊，不必額外加壓；快速是手法本身的特性。"
+    "B": "劈擊法用手掌尺側，主要靠放鬆的前臂與手腕快速擺動。",
+    "C": "叩擊法用杯狀手，主要靠放鬆的手腕屈伸帶動；手肘只是配合。",
+    "D": "劈擊法應輕快、放鬆，不需要額外加壓用力。"
    },
-   "takeaway": "扣擊類手法（叩擊、劈擊）靠放鬆的腕部輕快執行，不額外加壓，作用是刺激肌肉活性。",
+   "takeaway": "叩擊與劈擊：手腕放鬆、輕快有節奏，作用是刺激。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "答案 A 沒有問題，但詳解排除 C 時寫「叩擊法手肘不屈伸」說得太絕對：不少按摩教科書描述叩擊法時，都提到動作會牽涉手肘屈伸配合放鬆的腕部，所以這句排除理由在事實上站不住。",
+    "verdict": "pass",
+    "reason": "叩擊法具刺激作用、可提高肌肉活性正確；劈擊法以前臂與手腕快速輕擊、不需加壓也正確。叩擊法用腕或肘帶動各教科書寫法略有不同，不影響A為正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "答案 A 沒有問題，但詳解排除 C 時寫「叩擊法手肘不屈伸」說得太絕對：不少按摩教科書描述叩擊法時，都提到動作會牽涉手肘屈伸配合放鬆的腕部，所以這句排除理由在事實上站不住。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

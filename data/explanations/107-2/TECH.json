@@ -1429,87 +1429,103 @@
    "id": "107-2-TECH-062",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "頸伸直的抗重力姿勢是俯臥，最小重力姿勢則為側躺；仰臥是頸屈曲的抗重力測法，故本選項說法依題目組合承認為正確。",
+   "why_correct": "頸伸直的抗重力姿勢是俯臥。肌力不足時改為仰臥，請患者把頭往下壓向床面或治療師的手，不必把頭抬離床面，所以A正確。",
    "why_others": {
-    "B": "頸屈曲最小重力姿勢為仰臥以外的組合，並非側躺。",
-    "C": "軀幹旋轉最小重力姿勢為仰臥，不是坐姿。",
-    "D": "側抬骨盆抗重力姿勢為俯臥，不是站姿。"
+    "B": "頸屈曲肌力不足時仍採仰臥，讓頭左右轉動並觸摸肌肉收縮。",
+    "C": "軀幹旋轉的較低等級也在仰臥下測試，看肋骨下壓與肌肉收縮。",
+    "D": "側抬骨盆是仰臥或俯臥時把骨盆拉向肋骨，不是站姿。"
    },
-   "takeaway": "測肌力需分清抗重力與最小重力姿勢。",
+   "takeaway": "頸伸直：抗重力用俯臥，較低等級用仰臥把頭往下壓。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "why_correct 說頸伸直最小重力姿勢為側躺，又說 A（仰臥）承認為正確，自相矛盾；B 的「仰臥以外的組合」語意不通，未說明真正理由。",
+    "verdict": "pass",
+    "reason": "頸伸直較低等級改仰臥、頭往下壓床面或治療師手；頸屈曲與軀幹旋轉低等級採仰臥，側抬骨盆採仰臥或俯臥，符合常用徒手肌力測試做法。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "why_correct 說頸伸直最小重力姿勢為側躺，又說 A（仰臥）承認為正確，自相矛盾；B 的「仰臥以外的組合」語意不通，未說明真正理由。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
    "id": "107-2-TECH-063",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "測中斜方肌（肩胛內收）時，阻力施於上臂遠端附近，以對抗肩胛肌群動作。",
+   "why_correct": "測中斜方肌時患者俯臥、肩外展90度。第5級的阻力通常加在肱骨遠端，力臂長、較容易分辨等級；後三角肌無力時才改在肩胛骨或肩部施阻。",
    "why_others": {
-    "A": "徒手肌力測試測的是動作的主要肌群，無法分離單一肌肉。",
-    "B": "雙關節肌肉測試應放在中間範圍，不是末端。",
-    "D": "髖外展阻力應施於股骨遠端稍上方以外的位置，題述不成立。"
+    "A": "徒手肌力測試評的是完成該動作的主要肌群，無法完全分離單一肌肉。",
+    "B": "雙關節肌應放在活動範圍中段施阻；單關節肌才常用末端。",
+    "D": "測髖外展第5級，阻力最好加在踝部；改在膝部時力臂較短。"
    },
-   "takeaway": "徒手肌力測試測的是動作肌群，不是單一肌肉。",
+   "takeaway": "雙關節肌測中段；第5級盡量用長力臂施阻。",
    "review": {
     "blind_answer": [
      "C",
      "D"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "D 的說明「應施於股骨遠端稍上方以外的位置」語意不清，未給出正確施力位置（Daniels 以膝外側即股骨遠端施阻，D 本身有爭議），說明不成立。",
+    "verdict": "pass",
+    "reason": "中斜方肌第5級阻力加在肱骨遠端，後三角肌無力才改近端；雙關節肌測中段、髖外展第5級阻力在踝部皆正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "D 的說明「應施於股骨遠端稍上方以外的位置」語意不清，未給出正確施力位置（Daniels 以膝外側即股骨遠端施阻，D 本身有爭議），說明不成立。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
    "id": "107-2-TECH-064",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:50+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "肩伸肌 4 分表示可抗中度阻力，阻力施於肩胛，所測肌力等級依抗阻能力而定。",
+   "why_correct": "測肩胛內收及向下旋轉時，若肩伸肌力量足夠，上臂能把阻力傳到肩胛骨，就在上臂施阻。本例肩伸肌有4分，足以這樣測；等級再依實際能抵抗的阻力判斷。",
    "why_others": {
-    "A": "阻力應施於肩胛，不是上臂。",
-    "B": "測肩胛動作阻力施於肩胛，不是上臂。",
-    "C": "肌力等級不是只能高於 4 分，要依實際抗阻力判斷。"
+    "A": "阻力位置正確，但等級不會被限定只能高於4分。",
+    "C": "肩伸肌太弱時才改在肩胛骨施阻，等級也沒有這種限定。",
+    "D": "肩伸肌有4分，不需要改在肩胛骨施阻。"
    },
-   "takeaway": "肩胛動作測試阻力施於肩胛，等級依表現判定。",
+   "takeaway": "菱形肌：肩伸肌夠強就在上臂施阻，太弱才改在肩胛骨。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.6,
-    "verdict": null,
-    "reason": null,
+    "verdict": "pass",
+    "reason": "菱形肌測試在肩伸肌肌力足夠時於上臂施阻，太弱才改在肩胛骨，4分符合上臂施阻條件，等級依抗阻能力判定，各選項排除正確。",
     "fails": [
-     "format",
      "blind_mismatch"
     ],
-    "problems": [
-     "why_others 含正解選項 B",
-     "why_others 缺選項 D",
-     "check: 結果檔 107-2_TECH_2 缺這題"
-    ]
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "答案B正確，但「肩伸肌力量夠（約4分以上）」的門檻有誤：就我所知Daniels的標準是肩伸肌3分以上就在上臂施阻，低於3分才改在肩胛骨；應改為3分以上（須查證）。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

@@ -1785,27 +1785,34 @@
    "id": "108-1-CARDPED-078",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "題幹描述的評估重點是自發性動作與簡單口令反應，治療目標為提升活動動機，符合兒童瑞秋量表此級別的表現。",
+   "why_correct": "兒童瑞秋量表的級數和成人版相反，數字越小功能越好：V級沒有反應，I級最好。II級已經能察覺並回應環境，可以評估自發動作與簡單口令，治療以引起動機為主。",
    "why_others": {
-    "A": "此級別的特徵與題幹描述不符。",
-    "B": "此級別的特徵與題幹描述不符。",
-    "C": "此級別的特徵與題幹描述不符。"
+    "A": "V級對刺激沒有反應，無法評估口令動作。",
+    "B": "IV級只有全身性、不一致的反應，還不能聽從口令。",
+    "C": "III級只對感覺刺激有局部反應，治療以感覺刺激為主。"
    },
-   "takeaway": "依意識與反應層級選擇評估與治療重點。",
+   "takeaway": "兒童瑞秋量表：V級沒有反應、I級最好，和成人版相反。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "詳解未說明兒童瑞秋量表 II 級（對環境有反應、能做簡單口令）的特徵，其餘選項僅寫「特徵不符」，未實際解釋各級別內容。",
+    "verdict": "pass",
+    "reason": "兒童瑞秋量表V級無反應、IV級全身性反應、III級局部反應、II級能察覺並回應環境、I級最好，級數方向與II級治療重點正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解未說明兒童瑞秋量表 II 級（對環境有反應、能做簡單口令）的特徵，其餘選項僅寫「特徵不符」，未實際解釋各級別內容。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

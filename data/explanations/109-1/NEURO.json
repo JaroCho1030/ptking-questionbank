@@ -701,27 +701,34 @@
    "id": "109-1-NEURO-031",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "兩側針刺與輕觸感覺在 T2 以上都是 2 分，所以感覺平面為 T2，T1 以下的肌力正常，運動平面為 T2。薦區 S4-5 輕觸或針刺有部分感覺，且無薦區運動，所以為 ASIA B，神經機能部位為 T2。",
+   "why_correct": "兩側針刺覺與輕觸覺正常的最低節段都是T2，所以感覺平面是T2；胸段沒有關鍵肌，C5到T1都正常時，運動平面跟著感覺平面定為T2。S4-5有感覺、沒有運動，所以是ASIA B。",
    "why_others": {
-    "A": "神經機能部位應為 T2，且薦區感覺保留，不是 ASIA A。",
-    "B": "神經機能部位不是 T1。",
-    "D": "無薦區運動機能，不可能是 ASIA C，且部位也不是 T3。"
+    "A": "S4-5還有感覺，不是完全損傷的A級；平面也不是T1。",
+    "B": "級別正確，但T2感覺仍正常，平面應為T2。",
+    "D": "C級需要薦髓或損傷平面以下保留運動；左側T3感覺也不正常。"
    },
-   "takeaway": "薦區有感覺無運動為 ASIA B。",
+   "takeaway": "胸段沒有關鍵肌，運動平面跟著感覺平面走。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.75,
-    "verdict": "reasoning_error",
-    "reason": "詳解寫「T1 以下的肌力正常」與題目不符（T1 以下為 0 分，胸段無關鍵肌，運動平面以感覺平面 T2 認定），推理敘述錯誤。",
+    "verdict": "pass",
+    "reason": "左右側針刺覺與輕觸覺皆正常的最低節段為T2（右側輕觸覺單項到T3，但針刺覺只到T2），胸段運動平面隨感覺平面，S4-5有感覺無運動為B級，判定正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解寫「T1 以下的肌力正常」與題目不符（T1 以下為 0 分，胸段無關鍵肌，運動平面以感覺平面 T2 認定），推理敘述錯誤。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

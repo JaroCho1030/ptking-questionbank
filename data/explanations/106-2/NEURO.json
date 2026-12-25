@@ -54,27 +54,34 @@
    "id": "106-2-NEURO-003",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "個案處理模式的順序是先檢查蒐集資料，接著評估、診斷，再訂定治療計畫並介入。本題選項中只有 D 的順序依此排列。",
+   "why_correct": "個案處理模式的順序是檢查、評估、診斷、預後與治療計畫、介入，之後再評量成效。D的②③①④⑤符合這個順序。",
    "why_others": {
-    "A": "缺少檢查前提，且把診斷放在檢查之前，順序顛倒。",
-    "B": "題幹的臨床決策步驟順序不含詢問病史為獨立首步，且與評估、診斷順序不符。",
-    "C": "評估不能先於檢查，順序顛倒。"
+    "A": "還沒檢查與評估就先下診斷，順序錯誤。",
+    "B": "病史屬於檢查的一部分，而且這個選項缺少①診斷。",
+    "C": "評估放在檢查之前，也缺少①診斷。"
    },
-   "takeaway": "檢查、評估、診斷、計畫、介入。",
+   "takeaway": "檢查→評估→診斷→計畫→介入；病史包含在檢查裡。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.85,
-    "verdict": "reasoning_error",
-    "reason": "B 錯在缺少①診斷（且病史屬檢查一部分），詳解卻說其與評估、診斷順序不符，B 根本不含診斷，說明不正確。",
+    "verdict": "pass",
+    "reason": "檢查、評估、診斷、預後與計畫、介入的順序正確；病史屬檢查的一部分，B、C缺少診斷的說明也正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "B 錯在缺少①診斷（且病史屬檢查一部分），詳解卻說其與評估、診斷順序不符，B 根本不含診斷，說明不正確。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -128,35 +135,25 @@
   },
   {
    "id": "106-2-NEURO-006",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "巴可鬆（baclofen）最主要的給藥方式是口服，脊髓腔注射只用於嚴重痙攣或口服效果不佳者，選項稱脊髓腔注射為最主要給藥方式是錯的，故 A 為答案。",
+   "why_correct": "巴可鬆（baclofen）最常用的給藥方式是口服。脊髓腔注射用於嚴重痙攣、口服效果不佳或副作用太大的患者，不是最主要的方式，所以A錯誤。",
    "why_others": {
-    "B": "巴可鬆經 GABA-B 受體抑制神經傳導，此敘述不是本題錯誤處。",
-    "C": "副作用包含嗜睡、頭暈，治療時需防跌倒，敘述正確。",
-    "D": "降低痙攣的同時可能使肌力下降，敘述正確。"
+    "B": "它是GABA-B受體致效劑，中樞與周邊都有這種受體；臨床效果主要在脊髓。",
+    "C": "常見副作用有嗜睡、頭暈，治療時要防跌倒。",
+    "D": "它會降低肌肉張力，部分患者也會覺得肌力變差。"
    },
-   "takeaway": "巴可鬆以口服為主，注意頭暈、肌力下降與跌倒。",
+   "takeaway": "巴可鬆以口服為主；注意嗜睡、頭暈、無力與跌倒。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "B 的說明只說「不是本題錯誤處」而未解釋；巴可鬆主要作用於中樞（脊髓）GABA-B 受體，詳解未說明為何「中樞與周邊皆有作用」可接受，推理不完整。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "A 的主要錯誤是巴可鬆最主要給藥方式為口服而非脊髓腔注射，詳解未指出此點，只質疑平躺時間的絕對說法。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "巴可鬆以口服為最常用途徑，脊髓腔注射用於嚴重或口服不佳者；GABA-B受體、頭暈嗜睡與無力的說明正確。"
    }
   },
   {
@@ -485,28 +482,35 @@
    "id": "106-2-NEURO-021",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "指鼻測試可看出動作的準確度、協調與意向性震顫。回彈現象是要求病人抗阻後突然放開，檢查拮抗肌煞車能力，不是此測試能檢出的。",
+   "why_correct": "回彈現象的測法是患者用力屈肘抵抗阻力，治療師突然放手，看能不能及時煞住。指鼻動作沒有「抗阻後突然放開」的過程，所以檢查不出來。",
    "why_others": {
-    "A": "輪替運動困難需用快速輪替動作測試，題幹動作並非檢查此項，但指鼻測試過程中仍有一定關聯。",
-    "B": "指鼻動作可觀察多關節協同不良，能檢出。",
-    "C": "接近目標時出現意向性震顫，能在指鼻測試中看出。"
+    "A": "反覆往返需要肘屈伸快速交替，可看出交替動作變慢或節律不整。",
+    "B": "指鼻要肩肘腕一起配合，協同不良時動作會分解。",
+    "C": "手指接近鼻子時震顫加重，就是意向性震顫。"
    },
-   "takeaway": "回彈現象需抗阻後放手測試，指鼻看不出。",
+   "takeaway": "回彈現象：抗阻後突然放手；指鼻測試看協同、震顫與往返節律。",
    "review": {
     "blind_answer": [
      "A",
      "D"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "A 的說明自相矛盾，先說指鼻並非檢查輪替運動困難（等於也是正解），又說仍有關聯，未清楚說明 A 為何能被檢出。",
+    "verdict": "pass",
+    "reason": "回彈現象須抗阻後突然放手才能測出；指鼻往返可觀察交替動作、協同不良與意向性震顫，敘述正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "A 的說明自相矛盾，先說指鼻並非檢查輪替運動困難（等於也是正解），又說仍有關聯，未清楚說明 A 為何能被檢出。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

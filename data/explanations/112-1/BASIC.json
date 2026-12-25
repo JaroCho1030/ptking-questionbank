@@ -1513,27 +1513,34 @@
    "id": "112-1-BASIC-066",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "預期接球時，身體預備性姿勢控制以共同收縮策略穩定髖部，同時活化腰大肌與臀大肌，使髖關節在前方受力時維持穩定。",
+   "why_correct": "預備接球時要讓髖部先變穩。腰大肌在髖前方、臀大肌在髖後方，兩者是拮抗肌，同時收縮可以增加髖關節的剛性，是共同收縮策略。",
    "why_others": {
-    "A": "伸脊肌與臀大肌共同活化不符合此題標準答案的髖穩定策略。",
-    "B": "題意為共同收縮，不是先後交互活化。",
-    "D": "同樣是交互活化，與預備姿勢的共同收縮不符。"
+    "A": "伸脊肌與臀大肌都在身體後側，不是互相拮抗的一對。",
+    "B": "先後輪流活化屬於交互活化，無法在接球瞬間讓關節維持剛性。",
+    "D": "臀大肌與腿後肌都是伸髖肌，不是拮抗肌，也不是同時收縮。"
    },
-   "takeaway": "預備接球時以共同收縮穩定髖關節。",
+   "takeaway": "共同收縮＝關節兩側的拮抗肌同時出力，增加關節剛性。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "否定 A 只用「不符合此題標準答案」這種循環理由，沒有說明伸脊肌與臀大肌共同收縮為什麼不對，考生看了無從判斷。",
+    "verdict": "pass",
+    "reason": "腰大肌與臀大肌為髖屈伸拮抗肌，共同收縮增加髖剛性正確；A的排除就髖與軀幹動作而言成立（兩肌對骨盆傾斜的作用雖相反，不影響結論）。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "否定 A 只用「不符合此題標準答案」這種循環理由，沒有說明伸脊肌與臀大肌共同收縮為什麼不對，考生看了無從判斷。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

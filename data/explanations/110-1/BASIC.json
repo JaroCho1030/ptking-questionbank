@@ -649,27 +649,34 @@
    "id": "110-1-BASIC-029",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "關鍵期缺乏視覺刺激確實會造成視覺發展受損，但「永久」損害的說法過於絕對，神經可塑性仍可能部分改善，因此本敘述錯誤。",
+   "why_correct": "視覺的關鍵期主要在出生後的最初幾年，嬰幼兒期最敏感。5到8歲時敏感度已下降，這時才缺少視覺刺激，不會像嬰兒期那樣造成永久損害，所以C錯誤。",
    "why_others": {
-    "A": "可塑性與年齡有關，許多關鍵期在生命早期，敘述合理。",
-    "B": "豐富的環境與運動可促進神經新生等可塑性變化，敘述合理。",
-    "D": "語言學習可塑性在青春期前較高，之後減慢，敘述合理。"
+    "A": "許多系統的關鍵期在生命早期，可塑性會隨年紀改變。",
+    "B": "豐富環境與運動可促進海馬迴等區域的神經新生。",
+    "D": "語言學習在青春期前可塑性較高，之後逐漸變慢。"
    },
-   "takeaway": "神經可塑性在關鍵期最強，但不是完全不可逆。",
+   "takeaway": "視覺關鍵期在出生後早期，越早缺少刺激影響越大。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "C錯在視覺關鍵期主要在出生後早期而非5～8歲，詳解改以「永久過於絕對、仍可改善」為理由，與關鍵期概念相矛盾且未點出真正錯處。",
+    "verdict": "pass",
+    "reason": "視覺關鍵期以出生後最初幾年最敏感，5至8歲敏感度已下降，C的必然永久受損說法過度；運動與豐富環境促進海馬迴神經新生、語言可塑性的說明合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C錯在視覺關鍵期主要在出生後早期而非5～8歲，詳解改以「永久過於絕對、仍可改善」為理由，與關鍵期概念相矛盾且未點出真正錯處。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1411,27 +1418,34 @@
    "id": "110-1-BASIC-062",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "圖中收下巴姿勢，臉朝右。C0C1位置位於頭部重心後方，頭重使頭往前屈，產生順時針力矩；C7T1位置位於頭部重心下後方，頭重線在其前方，產生逆時針方向的力矩效應，所以選順時針、逆時針。",
+   "why_correct": "圖中臉朝右。頭部重心在C0C1前方（右側），重力使頭往前屈，是順時針；收下巴後頭往後移，重心落到C7T1後方（左側），重力產生伸直方向的逆時針力矩。",
    "why_others": {
-    "A": "C7T1處的力矩方向判斷錯誤，不是順時針。",
-    "C": "兩個位置的方向正好相反。",
-    "D": "C0C1處為順時針，不是逆時針。"
+    "A": "收下巴後重心在C7T1後方，不會是順時針。",
+    "C": "兩個位置的方向都相反。",
+    "D": "頭部重心仍在C0C1前方，C0C1應為順時針。"
    },
-   "takeaway": "頭重線與關節的前後關係決定力矩方向，各節段可不同。",
+   "takeaway": "臉朝右：重心在關節前方是順時針，在後方是逆時針。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "臉朝右時若頭重線位於 C7T1 前方應產生屈曲（順時針）力矩，詳解卻據此得出逆時針，推理自相矛盾；收下巴時頭重線應落在 C7T1 後方才產生逆時針伸直力矩。",
+    "verdict": "pass",
+    "reason": "看圖臉朝右，頭部重心落在上方×的右側、下方×的左側，重力力矩分別為順時針與逆時針，與詳解一致。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "臉朝右時若頭重線位於 C7T1 前方應產生屈曲（順時針）力矩，詳解卻據此得出逆時針，推理自相矛盾；收下巴時頭重線應落在 C7T1 後方才產生逆時針伸直力矩。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

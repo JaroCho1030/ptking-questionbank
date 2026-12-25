@@ -949,35 +949,25 @@
   },
   {
    "id": "105-1-BASIC-042",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "以肘關節軸心為轉動中心，平衡時兩側力矩相等。M1是沿前臂、通過軸心的分力，不產生力矩；垂直前臂的肌力分力M2力臂為c，阻力分力R1力臂為d，所以M2 × c = R1 × d。",
+   "why_correct": "以肘關節為轉軸，靜止時肌力與阻力的力矩相等。圖中M2垂直前臂、力臂為c，R1垂直前臂、力臂為d，所以M2×c＝R1×d。",
    "why_others": {
-    "B": "a是MF對肘的垂直力臂，但d不是R的垂直力臂。",
-    "C": "M1沿前臂通過肘軸心，力臂為零，不產生力矩。",
-    "D": "M1、M2、R方向不同，不能直接純量相加。"
+    "B": "MF的垂直力臂是b、R的垂直力臂是f，不是a和d。",
+    "C": "M1沿前臂通過肘關節軸，力臂為零，不產生力矩。",
+    "D": "平衡要比較力矩；M1與M2方向不同，也不能直接相加。"
    },
-   "takeaway": "力矩平衡：垂直於槓桿的分力乘以各自的垂直力臂。",
+   "takeaway": "力矩＝垂直於槓桿的分力×到轉軸的距離；通過轉軸的分力不產生力矩。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "附圖中標有直角記號的 b 才是 MF 對肘軸的垂直力臂，a 是肌肉起點到肘軸的距離，B 選項說 a 是 MF 的垂直力臂與圖不符。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "M1是沿前臂的分力而非轉動中心位置，且依圖a應為MF對肘的垂直力臂，詳解稱a不是MF力臂有誤，B錯的原因應是d並非R的力臂。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "與附圖相符：M2、R1垂直前臂，力臂為c、d；MF的垂直力臂是b、R的垂直力臂是f；M1沿前臂通過肘軸不產生力矩，M2×c＝R1×d成立。"
    }
   },
   {

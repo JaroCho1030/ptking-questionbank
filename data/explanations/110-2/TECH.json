@@ -261,27 +261,34 @@
    "id": "110-2-TECH-012",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "依本題認定，肌肉再教育訓練採較低訊號靈敏度搭配較高閾值，需有足夠的肌電活動才給予回饋，鼓勵患者做出更明確的收縮。",
+   "why_correct": "肌肉再教育要讓患者更用力收縮。閾值設得較高，肌電訊號夠大才有回饋；靈敏度調低，小訊號不會被放大，也能促使患者增加收縮。肌肉很弱時，初期可先用較高靈敏度。",
    "why_others": {
-    "A": "閾值設得較低，與本題認定的再教育設定不符。",
-    "C": "靈敏度與閾值的組合不符合本題認定的放鬆訓練設定。",
-    "D": "放鬆訓練與再教育的設定方向不同，此組合不適用於放鬆訓練。"
+    "A": "閾值太低，輕微收縮就有回饋，不能鼓勵更用力。",
+    "C": "放鬆訓練要求肌電活動降低，閾值應往下調，不是調高。",
+    "D": "放鬆訓練要偵測微小的肌電活動，靈敏度應較高、閾值較低。"
    },
-   "takeaway": "肌電回饋再教育：低靈敏度、高閾值。",
+   "takeaway": "再教育：閾值逐步調高；放鬆：靈敏度高、閾值逐步調低。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "詳解以「依本題認定」循環論證，未說明為何低靈敏度高閾值適用，C、D也只寫「不符本題認定」而無專業理由，且未處理教科書常見弱肌再教育採高靈敏度的觀點。",
+    "verdict": "pass",
+    "reason": "再教育以低靈敏度、高閾值促使更大收縮，放鬆以高靈敏度、低閾值偵測微小活動，並註明肌肉很弱時可先用高靈敏度，推理正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解以「依本題認定」循環論證，未說明為何低靈敏度高閾值適用，C、D也只寫「不符本題認定」而無專業理由，且未處理教科書常見弱肌再教育採高靈敏度的觀點。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1796,27 +1803,34 @@
    "id": "110-2-TECH-078",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "規範要求無障礙廁所的求助鈴同時設置在馬桶側邊近地面處與較高處，乙圖在兩個位置都標示求助鈴，並符合所標示的高度。",
+   "why_correct": "規範要求設兩處求助鈴：一處在馬桶前緣往後15公分、座墊上方60公分；另一處供跌倒後使用，距地板15到25公分。乙圖兩處都符合。",
    "why_others": {
-    "A": "甲圖求助鈴位置與高度不符規範。",
-    "C": "丙圖求助鈴位置與高度不符規範。",
-    "D": "丁圖求助鈴位置與高度不符規範。"
+    "A": "甲圖上方的鈴設在馬桶前緣的前方，應該往後15公分。",
+    "C": "丙圖只有一處，缺少跌倒後能按到的低處求助鈴。",
+    "D": "丁圖較低的鈴離地60公分，跌倒後不容易按到。"
    },
-   "takeaway": "無障礙廁所求助鈴要設在低處與可及的高處兩處。",
+   "takeaway": "求助鈴兩處：前緣往後15、座墊上60公分；另一處離地15到25公分。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.35,
-    "verdict": "reasoning_error",
-    "reason": "附圖中甲也有高、低兩處求助鈴，詳解以兩處都有標示作為乙正確的理由無法區分甲乙，且未依規範的位置與高度具體說明各圖錯在哪裡。",
+    "verdict": "pass",
+    "reason": "看圖乙的上方鈴在馬桶前緣往後15、座墊上60公分，下方鈴離地15至25公分；甲在前緣前方、丙僅一處、丁低處鈴離地60公分，與詳解一致；規範未查證原文。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "附圖中甲也有高、低兩處求助鈴，詳解以兩處都有標示作為乙正確的理由無法區分甲乙，且未依規範的位置與高度具體說明各圖錯在哪裡。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

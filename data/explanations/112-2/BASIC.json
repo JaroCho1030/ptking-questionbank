@@ -1139,27 +1139,34 @@
    "id": "112-2-BASIC-050",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "拇指腕掌關節掌骨外展的主要動力是外展拇長肌，外展拇短肌為輔助並作用於近端指骨，說它主要負責掌骨外展的滾動並不正確。",
+   "why_correct": "拇指腕掌關節外展時，在關節面上帶動掌骨滾動的主要是外展拇長肌，它止於第一掌骨底。外展拇短肌止於近端指骨，只是協助外展，所以C錯誤。",
    "why_others": {
-    "A": "完全外展會拉長掌間韌帶、橈側副韌帶與內收拇肌，正確。",
-    "B": "外展時動作軸位於凸面的掌骨底，正確。",
-    "D": "腕掌關節近端骨為大多角骨，正確。"
+    "A": "完全外展會拉長虎口與關節周圍的韌帶，以及內收拇肌。",
+    "B": "外展的動作軸通過第一掌骨底部附近。",
+    "D": "這個關節由大多角骨與第一掌骨底構成。"
    },
-   "takeaway": "拇指腕掌外展主力是外展拇長肌。",
+   "takeaway": "外展拇長肌止於掌骨底，帶動腕掌關節；外展拇短肌止於近端指骨。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "A選項完全外展時被拉長的是尺側／前斜韌帶而非橈側副韌帶有疑義，詳解直接判A正確未加說明，且外展拇短肌也是腕掌外展主動肌，判C錯誤的理由說服力不足。",
+    "verdict": "pass",
+    "reason": "外展拇長肌止於第一掌骨底，是腕掌關節外展滾動的主要肌肉；外展拇短肌止於近端指骨，動作軸與骨骼構成的說明也正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "A選項完全外展時被拉長的是尺側／前斜韌帶而非橈側副韌帶有疑義，詳解直接判A正確未加說明，且外展拇短肌也是腕掌外展主動肌，判C錯誤的理由說服力不足。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

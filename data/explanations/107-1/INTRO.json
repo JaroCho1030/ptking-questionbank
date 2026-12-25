@@ -788,35 +788,25 @@
   },
   {
    "id": "107-1-INTRO-035",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "依規定，領得物理治療師證書未逾五年即申請執業登記者，免附繼續教育積分證明。王先生領證才2年，因此不需要檢附。",
+   "why_correct": "依醫事人員執業登記及繼續教育辦法，領得證書五年內申請執業登記，可以免附繼續教育證明。王先生領證只有2年，所以不需要。",
    "why_others": {
-    "A": "領證未逾五年者免附積分，此點數不適用。",
-    "B": "此點數用於領證逾五年者，本案不適用。",
-    "C": "王先生領證未逾五年，不需檢附任何積分。"
+    "A": "150點不是首次執業登記的規定，他也不需附積分。",
+    "B": "120點是物理治療師每六年更新執照所需的總積分。",
+    "C": "領證五年內免附證明，不需要任何積分。"
    },
-   "takeaway": "領證未逾五年申請執業登記，免附繼續教育積分。",
+   "takeaway": "領證五年內申請執業登記免附積分；之後每六年更新執照才要。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "B 說明稱 120 點「用於領證逾五年者」缺乏依據，逾五年者應檢具申請前一年內的積分比例，此說法疑為編造。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "免附繼續教育積分的理由是領證未逾五年即申請執業登記，而非「首次登記一律不需」；領證逾五年者首次登記仍須檢附積分證明，詳解理由錯誤。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "領證五年內申請執業登記得免附繼續教育證明，王先生領證僅2年故不需要；物理治療師每六年120點亦正確（未查證原文）。"
    }
   },
   {
@@ -1329,27 +1319,34 @@
    "id": "107-1-INTRO-058",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "實證實務的歷程包括提出問題、搜尋證據、評析、應用，以及回頭評估自身表現（自我評估與反思），同儕審查是期刊發表的程序，不屬其中。",
+   "why_correct": "實證實務最後一步是評估自己的表現：回頭檢視自己有沒有提出好問題、找證據、應用證據，並反思臨床實務。同儕審查是由他人評核，不屬於這個自我檢視的步驟。",
    "why_others": {
-    "A": "提出問題是實證實務的第一步。",
-    "B": "自我評估是檢視自己執行成效的步驟。",
-    "C": "反思臨床實務是評估過程的一部分。"
+    "A": "要檢視自己提出的臨床問題是否清楚、可以回答。",
+    "B": "自我評估正是這一步的核心。",
+    "C": "反思臨床實務，才能找出下次可以改進的地方。"
    },
-   "takeaway": "同儕審查屬期刊出版，不是實證實務步驟。",
+   "takeaway": "實證實務最後一步是自我檢視；同儕審查是他人評核。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "題目問評估實證過程表現的步驟，詳解卻以實證五步驟說明，且把同儕審查斷定為期刊發表程序並不正確，臨床上同儕審查也是評估表現的方式之一，A 也只說是第一步而沒有扣回評估表現。",
+    "verdict": "pass",
+    "reason": "實證實務最後一步是自我評估提問、找證據、應用與反思，同儕審查屬他人評核，區分合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "題目問評估實證過程表現的步驟，詳解卻以實證五步驟說明，且把同儕審查斷定為期刊發表程序並不正確，臨床上同儕審查也是評估表現的方式之一，A 也只說是第一步而沒有扣回評估表現。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

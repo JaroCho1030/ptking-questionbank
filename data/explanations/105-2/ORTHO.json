@@ -993,27 +993,34 @@
    "id": "105-2-ORTHO-044",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "圖中近端指間關節（PIP）屈曲，遠端指間關節（DIP）過度伸直，是扣眼畸形（boutonniere deformity）。常因中央腱束斷裂，側腱束滑向掌側所致。",
+   "why_correct": "看圖中伸出的食指：近端指間關節（PIP）屈曲，遠端指間關節（DIP）伸直並略為過伸，是鈕扣指畸形（boutonniere deformity），由伸肌中央腱束受損造成。",
    "why_others": {
-    "B": "天鵝頸畸形為近端指間關節過度伸直、遠端指間關節屈曲，與圖相反。",
-    "C": "杜普宜特朗攣縮（Dupuytren's contracture）是掌腱膜增厚使手指屈曲攣縮，且遠端關節不會過伸。",
-    "D": "Bishop's hand 是尺神經麻痺的爪形手，不是此種姿勢。"
+    "B": "天鵝頸畸形相反，是PIP過度伸直、DIP屈曲。",
+    "C": "掌腱膜攣縮多使無名指、小指彎向掌心，DIP不會過伸。",
+    "D": "Bishop's hand是尺神經病變，以無名指、小指屈曲為主。"
    },
-   "takeaway": "PIP 屈曲加 DIP 過伸為扣眼；PIP 過伸加 DIP 屈曲為天鵝頸。",
+   "takeaway": "鈕扣指：PIP屈、DIP伸；天鵝頸：PIP伸、DIP屈。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "附圖是一指伸直、其餘手指屈曲捲向掌心，看不出詳解所說的 PIP 屈曲加 DIP 過伸，所以無法確認詳解對圖的描述。",
+    "verdict": "pass",
+    "reason": "圖中食指PIP屈曲、DIP伸直略過伸，符合鈕扣指與中央腱束受損，其他畸形的區分正確；C的「DIP不會過伸」說得稍絕對，寫「通常不會」較穩妥，不影響判斷。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "附圖是一指伸直、其餘手指屈曲捲向掌心，看不出詳解所說的 PIP 屈曲加 DIP 過伸，所以無法確認詳解對圖的描述。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1076,27 +1083,34 @@
    "id": "105-2-ORTHO-047",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "開放鏈膝伸展時，髕股關節壓迫力隨屈曲角度改變，在膝屈曲較小角度附近較大，約在 75 度時達到高峰的說法為此題承認的答案。",
+   "why_correct": "開放鏈伸膝時，髕股關節的壓迫力在膝屈曲中段最大，約在75度附近；接近伸直時，髕骨與股骨的接觸面變小，壓迫力也下降。",
    "why_others": {
-    "A": "開放鏈在膝屈曲較大時並非脛股壓迫力較大，說法與此題不符。",
-    "C": "閉鎖鏈時後十字韌帶張力隨屈曲增加，但其值並非單純等於體重。",
-    "D": "閉鎖鏈時前十字韌帶承受的拉力很小，並非在小於 25 度時最大。"
+    "A": "開放鏈的脛股壓迫力在接近伸直時較大；屈曲超過70度較大的是閉鎖鏈。",
+    "C": "深蹲時後十字韌帶受力隨屈曲增加，峰值可超過體重，不是固定等於體重。",
+    "D": "前十字韌帶在小於25度受力最大，是開放鏈伸膝的特徵。"
    },
-   "takeaway": "開放鏈與閉鎖鏈的髕股壓迫與十字韌帶受力，隨屈曲角度改變而不同。",
+   "takeaway": "小角度伸膝：開放鏈前十字韌帶受力大；大角度屈膝：閉鎖鏈後十字韌帶受力大。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.35,
-    "verdict": "reasoning_error",
-    "reason": "why_correct 先說髕股壓迫在屈曲小角度附近較大，又說在 75 度達到高峰，前後矛盾，而且只拿「承認答案」當理由，沒有提出實際依據。",
+    "verdict": "pass",
+    "reason": "開放鏈髕股壓迫力在屈曲中段最大、脛股壓迫力近伸直較大，前十字韌帶受力出現在開放鏈近伸直，後十字韌帶在深蹲時峰值可超過體重，皆符合已知生物力學結果。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "why_correct 先說髕股壓迫在屈曲小角度附近較大，又說在 75 度達到高峰，前後矛盾，而且只拿「承認答案」當理由，沒有提出實際依據。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

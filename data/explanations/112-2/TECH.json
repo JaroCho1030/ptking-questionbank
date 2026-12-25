@@ -1237,27 +1237,34 @@
    "id": "112-2-TECH-054",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "向左側彎與向左轉受限，代表左側小面關節無法向下滑動閉合。因此應增加左側小面關節的向下滑動。",
+   "why_correct": "頸部向左側彎與向左旋轉時，左側小面關節的上位關節面要向下、向後滑動。兩個動作都受限，問題在左側無法向下滑動，所以鬆動術應增加左側向下滑動。",
    "why_others": {
-    "B": "右側不需增加向下滑動，左側是向上而非向下。",
-    "C": "右側並無受限，不需處理。",
-    "D": "向上滑動是頸部張開動作，與受限方向不符。"
+    "B": "左側需要的是向下滑動，方向相反；右側沒有向下滑動的問題。",
+    "C": "兩側一起向下滑動是伸直動作，本題只有左側受限。",
+    "D": "兩側一起向上滑動是屈曲動作，和受限方向不符。"
    },
-   "takeaway": "同側側彎與轉頭受限：同側小面關節向下滑動受限。",
+   "takeaway": "側彎與旋轉：同側小面關節向下滑，對側向上滑。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "解釋 B 時寫「左側是向上而非向下」，方向說反了：左側應該是需要向下滑動，不是向上。",
+    "verdict": "pass",
+    "reason": "左側彎與左旋時左側小面關節向下向後滑動，兩者皆受限時增加左側向下滑動正確；伸直雙側下滑、屈曲雙側上滑也正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "解釋 B 時寫「左側是向上而非向下」，方向說反了：左側應該是需要向下滑動，不是向上。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

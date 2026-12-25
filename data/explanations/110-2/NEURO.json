@@ -960,27 +960,34 @@
    "id": "110-2-NEURO-042",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "T11 損傷髖部肌力正常但心肺耐力差，需耗能較低的方式。HKAFO 提供髖與軀幹穩定，搭配擺盪至枴步態，每步都落在枴杖線以內，耗能較低且安全。",
+   "why_correct": "T11的ASIA B運動完全損傷，髖部與下肢肌肉都沒有自主收縮，HKAFO可以幫忙穩定髖部。擺盪至枴步態的雙腳只落到枴杖後方，比擺盪過枴更穩、較不費力，適合心肺耐力差的人。",
    "why_others": {
-    "A": "兩點式步態需交替步行，耗能與平衡要求高，不適合心肺差者。",
-    "B": "兩點式步態耗能高，且 KAFO 不控制髖，不夠安全。",
-    "D": "擺盪過枴耗能最高、平衡要求最高，不適合心肺耐力差者。"
+    "A": "兩點式步態要左右腳交替前進，他的下肢沒有主動肌力。",
+    "B": "下肢沒有肌力，做不到交替步態；KAFO也沒有控制髖部。",
+    "D": "擺盪過枴速度快，但最耗能，也需要很好的平衡。"
    },
-   "takeaway": "心肺耐力差者選耗能低的擺盪至枴；擺盪過枴耗能最高。",
+   "takeaway": "擺盪至枴：慢、穩；擺盪過枴：快、耗能高、平衡要求高。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "詳解稱 T11 損傷「髖部肌力正常」與事實不符，T11 運動完全損傷髖部肌群無神經支配，正因如此才需 HKAFO，推理自相矛盾。",
+    "verdict": "pass",
+    "reason": "T11 B級下肢無自主運動，HKAFO可控制髖部，擺盪至枴較穩且耗能低於擺盪過枴，兩點式需下肢交替動作故不適合，推理正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解稱 T11 損傷「髖部肌力正常」與事實不符，T11 運動完全損傷髖部肌群無神經支配，正因如此才需 HKAFO，推理自相矛盾。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1010,27 +1017,34 @@
    "id": "110-2-NEURO-044",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "C7 損傷者伸肘與肩胛穩定能力尚可，長期目標可達不需轉位板或吊環的不等高獨立轉位，並能獨立推動手動輪椅。",
+   "why_correct": "C7有肱三頭肌可以伸肘撐起身體，而C級表示損傷平面以下還保留部分運動功能，預後比完全損傷好。最佳的長期目標可以設為不靠輔具做不等高轉位，並自行推手動輪椅。",
    "why_others": {
-    "A": "此為高位頸髓損傷的狀態，C7 預期功能遠高於此。",
-    "B": "需輔具轉位與電動輪椅，低估 C7 的能力。",
-    "D": "C7 通常等高、不等高轉位皆可獨立，不需輔具，此選項反而低估。"
+    "A": "需要他人協助轉位與推輪椅，接近高位頸髓損傷。",
+    "B": "用電動輪椅、靠轉位板或吊環，低估了C7的能力。",
+    "D": "不等高轉位仍需輔具，較接近C7完全損傷的預期，他還可以更好。"
    },
-   "takeaway": "C7 可獨立不等高轉位，並獨立使用手動輪椅。",
+   "takeaway": "C7能伸肘，撐起轉位是關鍵；不完全損傷的目標可以訂得更高。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "詳解未提及 AIS C（運動不完全）是能超越一般 C7 預期的關鍵，且稱 C7 通常不等高轉位皆可獨立不需輔具，與一般 C7 完全損傷預期（不等高轉位常需輔具或協助）不符。",
+    "verdict": "pass",
+    "reason": "C7有肱三頭肌可伸肘撐起，C級保留部分損傷平面以下運動，以不靠輔具的不等高轉位與手動輪椅為最佳長期目標合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解未提及 AIS C（運動不完全）是能超越一般 C7 預期的關鍵，且稱 C7 通常不等高轉位皆可獨立不需輔具，與一般 C7 完全損傷預期（不等高轉位常需輔具或協助）不符。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

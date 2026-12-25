@@ -649,27 +649,34 @@
    "id": "108-1-ORTHO-029",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "急性小面關節發炎時，垂直牽引使關節面分離，通常引發疼痛；韌帶或椎間盤問題則多不會。",
+   "why_correct": "垂直牽引會把胸椎小面關節拉開，同時牽張關節囊。關節囊急性發炎時，一拉就容易引發疼痛，所以D正確。",
    "why_others": {
-    "A": "測試姿勢應為坐姿，雙手交叉於胸前，非仰臥。",
-    "B": "測試者站在受測者後方環抱胸廓牽引，非半蹲。",
-    "C": "縱韌帶受傷牽引時多反而加重疼痛，並非減緩。"
+    "A": "患者採坐姿，雙手交叉抱在胸前，不是仰臥。",
+    "B": "測試者站在患者後方環抱，再往上抬，不是蹲在疼痛側。",
+    "C": "牽引會拉長縱韌帶，韌帶受傷時疼痛通常增加。"
    },
-   "takeaway": "牽引引發疼痛提示小面關節發炎。",
+   "takeaway": "垂直牽引：減輕多為受壓的問題，加重想到韌帶或關節囊受傷。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "why_correct稱韌帶問題牽引多不會引發疼痛，卻在C稱縱韌帶受傷牽引多加重疼痛，前後自相矛盾。",
+    "verdict": "pass",
+    "reason": "坐姿抱胸、測試者在後方上抬、縱韌帶受傷會因牽張增痛，均正確；胸椎小面關節近額狀面，牽引其實以滑動為主，「拉開」用詞稍粗，但牽張發炎關節囊引痛的結論成立。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "why_correct稱韌帶問題牽引多不會引發疼痛，卻在C稱縱韌帶受傷牽引多加重疼痛，前後自相矛盾。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

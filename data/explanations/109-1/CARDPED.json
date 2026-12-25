@@ -1706,27 +1706,34 @@
    "id": "109-1-CARDPED-075",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "意象訓練只靠想像，不符合以實際操作練習為主的任務導向原則，兒童必須親身練習動作，因此此敘述被視為錯誤。",
+   "why_correct": "動作意象訓練可以用在發展性協調障礙，但重點是在腦中演練「做動作的過程與感覺」。B寫成想像動作的結果，沒有練到動作計畫，所以敘述錯誤。",
    "why_others": {
-    "A": "任務導向的功能性活動是常用原則。",
-    "C": "在不同感覺環境練習動作屬可採用的方法。",
-    "D": "透過多種活動讓兒童發現動作策略，屬認知學習概念。"
+    "A": "任務導向訓練直接練丟接球等功能活動，是常用方法。",
+    "C": "可以在不同感覺情境下練習動作，屬感覺整合取向。",
+    "D": "讓兒童自己找出完成任務的策略，屬認知取向。"
    },
-   "takeaway": "DCD 以實際操作的任務導向練習為主。",
+   "takeaway": "動作意象：想像的是動作過程與感覺，不是只想結果。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "動作意象訓練在 DCD 有實證支持，詳解稱其只靠想像、不符合原則而錯誤，事實有誤，未說明 B 被判錯的真正依據。",
+    "verdict": "pass",
+    "reason": "動作意象重點在演練動作過程與感覺，B寫成想像結果故錯；任務導向、感覺整合、認知取向的說明皆正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "動作意象訓練在 DCD 有實證支持，詳解稱其只靠想像、不符合原則而錯誤，事實有誤，未說明 B 被判錯的真正依據。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

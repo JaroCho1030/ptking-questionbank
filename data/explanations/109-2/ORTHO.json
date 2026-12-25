@@ -507,27 +507,34 @@
    "id": "109-2-ORTHO-023",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "多裂肌（multifidus）是跨越腰椎各節段的深層穩定肌，對腰椎與骨盆帶提供節段性穩定。",
+   "why_correct": "多裂肌（multifidus）緊貼脊椎後方，跨過少數幾個椎節，並延伸到薦骨，能直接穩定腰椎節段與骨盆帶，屬於深層組織。",
    "why_others": {
-    "B": "髂肋肌屬於表層的豎脊肌。",
-    "C": "胸腰筋膜是結締組織，不是肌肉，且題意取肌肉。",
-    "D": "腰最長肌屬於表層豎脊肌。"
+    "B": "髂肋肌是豎脊肌最外側的部分，位置較淺，主要產生大動作。",
+    "C": "胸腰筋膜的後層包在背肌外面，位置比多裂肌淺。",
+    "D": "最長肌屬於豎脊肌，比多裂肌淺，主要負責伸直軀幹。"
    },
-   "takeaway": "深層穩定肌：多裂肌，豎脊肌屬表層。",
+   "takeaway": "腰椎深層穩定：多裂肌、腹橫肌；豎脊肌較淺，負責大動作。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "題目問的是「深層組織」而非肌肉，詳解以「題意取肌肉」排除胸腰筋膜是曲解題意，未提出排除C的正當理由。",
+    "verdict": "pass",
+    "reason": "多裂肌深層、跨少數節段並附著至薦骨，髂肋肌與最長肌屬較淺的豎脊肌，胸腰筋膜後層在背肌外，解剖敘述正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "題目問的是「深層組織」而非肌肉，詳解以「題意取肌肉」排除胸腰筋膜是曲解題意，未提出排除C的正當理由。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

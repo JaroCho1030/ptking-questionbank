@@ -1661,27 +1661,34 @@
    "id": "108-2-ORTHO-073",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "跗骨隧道症候群為脛神經在內踝後方受壓，疼痛與感覺異常位於腳跟內側與縱足弓內側。",
+   "why_correct": "跗骨隧道症候群是脛神經在內踝後下方受壓，疼痛、麻木沿神經分布到腳跟內側、足弓內側與足底。",
    "why_others": {
-    "A": "被動背屈外翻可能拉緊神經而誘發症狀。",
-    "B": "阻力等長動作可能誘發症狀，並非必然正常。",
-    "D": "早晨最痛是足底筋膜炎的特徵，不是此症。"
+    "A": "被動把足背屈並外翻，會拉緊神經而誘發症狀。",
+    "B": "神經受壓較嚴重時，足底肌肉會無力，阻力測試不一定正常。",
+    "D": "早晨下床第一步最痛，是足底筋膜炎的典型表現。"
    },
-   "takeaway": "跗骨隧道症候群：脛神經受壓，足跟與足弓內側痛。",
+   "takeaway": "跗骨隧道：脛神經受壓、內側痛麻；早晨第一步痛則想足底筋膜炎。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "神經卡壓的阻力等長收縮測試通常正常，詳解說阻力等長可能誘發症狀、以此駁斥 B，缺乏依據，B 很可能也是正確敘述。",
+    "verdict": "pass",
+    "reason": "脛神經在內踝後下方受壓、症狀分布於腳跟內側與足弓，背屈外翻可誘發症狀，早晨第一步痛屬足底筋膜炎，皆正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "神經卡壓的阻力等長收縮測試通常正常，詳解說阻力等長可能誘發症狀、以此駁斥 B，缺乏依據，B 很可能也是正確敘述。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

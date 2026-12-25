@@ -823,27 +823,34 @@
    "id": "112-2-INTRO-036",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "C 的收費做法與部分負擔規定不符，需要後續修正，故為本題錯誤選項。",
+   "why_correct": "李阿姨做了關節鬆動術、運動治療與牽拉運動，中度治療達3項且超過50分鐘，屬「中度－複雜」治療。這一級免收50元部分負擔，所以向她收費需要更正。",
    "why_others": {
-    "A": "榮民免收部分負擔，簡單治療處理無誤。",
-    "B": "尚未取得重大傷病證明，視為一般民眾而收費，處理無誤。",
-    "D": "此情況不收部分負擔，處理無誤。"
+    "A": "榮民依規定免部分負擔，不收費是對的。",
+    "B": "還沒有重大傷病證明，傾斜床屬中度項目，應該收取。",
+    "D": "行走訓練屬複雜治療，免收這項部分負擔。"
    },
-   "takeaway": "部分負擔看身分、證明與申報項目。",
+   "takeaway": "復健的50元部分負擔：「中度－複雜」與「複雜」治療免收。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "詳解未說明 C 違反哪項部分負擔規定，D 只稱「此情況不收」而未給依據（一般車禍骨折並非免部分負擔身分），推理不足以支持結論。",
+    "verdict": "pass",
+    "reason": "三項中度治療且超過50分鐘屬中度－複雜，免收50元部分負擔，故C收費需更正；其餘三項處理也一致。支付標準與部分負擔規定未查證原文。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解未說明 C 違反哪項部分負擔規定，D 只稱「此情況不收」而未給依據（一般車禍骨折並非免部分負擔身分），推理不足以支持結論。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

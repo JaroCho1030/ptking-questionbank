@@ -866,27 +866,34 @@
    "id": "109-1-ORTHO-038",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "外轉、外展與內轉皆受限，但外轉受限未達典型的最大受限，不符合單純囊狀模式，可能是關節囊緊縮或肌肉保護性痙攣所致。",
+   "why_correct": "肩關節囊受限模式應是外轉受限最多，其次外展，再其次內轉。本例內轉只剩20度，受限比例最大，不符合這個順序。多方向都受限，較可能是關節囊部分緊縮，或合併周邊肌肉痙攣。",
    "why_others": {
-    "A": "典型囊狀模式是外轉最受限，其次外展，再其次內轉，此例不典型。",
-    "B": "只有外轉肌痙攣無法解釋外展與內轉都受限。",
-    "C": "只有內轉肌痙攣無法解釋外轉受限。"
+    "A": "典型模式的外轉應受限最多，本例卻是內轉。",
+    "B": "外轉肌群痙攣主要限制內轉，不能解釋外轉也受限。",
+    "C": "內轉肌群痙攣主要限制外轉，不能解釋內轉也受限。"
    },
-   "takeaway": "活動受限不符典型比例：關節囊或肌肉痙攣皆可能。",
+   "takeaway": "肩關節囊模式：外轉＞外展＞內轉；順序不符就想其他原因。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.8,
-    "verdict": "reasoning_error",
-    "reason": "C的說明錯誤：內轉肌群痙攣恰會限制外轉（拮抗方向），不是無法解釋外轉受限。",
+    "verdict": "pass",
+    "reason": "內轉剩20度受限比例最大，不符外轉大於外展大於內轉的關節囊模式；單一肌群痙攣也無法解釋多方向受限，推理正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "C的說明錯誤：內轉肌群痙攣恰會限制外轉（拮抗方向），不是無法解釋外轉受限。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

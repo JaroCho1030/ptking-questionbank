@@ -1412,27 +1412,34 @@
    "id": "105-1-TECH-062",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "深層摩擦按摩是以指腹貼緊皮膚，在深層組織上做橫向滑動，使皮膚、皮下組織與深部結構之間產生移動，以處理沾黏。",
+   "why_correct": "深層摩擦按摩時，指腹要貼緊皮膚，讓皮膚跟著手指一起移動，在較深的組織之間產生滑動，用來鬆開沾黏。手指不可在皮膚表面滑動。",
    "why_others": {
-    "A": "此為推撫法或一般性按摩。",
-    "C": "此為杯狀叩擊法。",
-    "D": "畫圈推動較接近揉捻式的技術。"
+    "A": "手掌在皮膚表面大範圍推動，是撫摩法。",
+    "C": "手指併攏微彎成杯狀敲擊，是叩擊法。",
+    "D": "深層摩擦通常橫越纖維來回施力，不以畫圓推動為主。"
    },
-   "takeaway": "深層摩擦：指腹橫向摩擦，不在表面滑動。",
+   "takeaway": "深層摩擦：指腹帶著皮膚一起動，不在皮膚表面滑。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.7,
-    "verdict": "reasoning_error",
-    "reason": "詳解把選項 B 沒寫的「橫向」加進去說明，並把 D 指尖畫圈推動說成揉捻式技術，缺乏依據（揉捏是用手掌抓握），排除 D 的理由不成立。",
+    "verdict": "pass",
+    "reason": "深層摩擦是指腹帶動皮膚、在深層組織間橫向滑動，手指不在皮膚表面滑；撫摩、叩擊與畫圓推動的區分正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解把選項 B 沒寫的「橫向」加進去說明，並把 D 指尖畫圈推動說成揉捻式技術，缺乏依據（揉捏是用手掌抓握），排除 D 的理由不成立。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

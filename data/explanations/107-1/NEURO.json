@@ -1666,27 +1666,34 @@
    "id": "107-1-NEURO-073",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:50+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "依承認答案，難度由①到④遞增：從穩定檯面上的橋式開始，逐步改成腳放在球上、單腳支撐，以及撤去手臂支持，支撐面越不穩、支撐越少就越難。",
+   "why_correct": "①單腳踩在穩定床面、另一腳抬起；②雙腳改放在不穩的球上；③單腳撐球、另一腳抬起；④在球上再加入軀幹旋轉。支撐面由穩到不穩，控制要求逐漸增加，所以是①②③④。",
    "why_others": {
-    "B": "以②為最簡單，順序與承認答案不符。",
-    "C": "以④為最簡單，順序與承認答案不符。",
-    "D": "①③②④順序不符，③比②難。"
+    "B": "①的腳踩在穩定床面，不是最難的。",
+    "C": "④在球上還要控制軀幹旋轉，不是最簡單的。",
+    "D": "②是雙腳撐球，比③單腳撐球容易，順序顛倒。"
    },
-   "takeaway": "橋式進階：穩定面到不穩定球，雙腳到單腳。",
+   "takeaway": "橋式進階：先看支撐面穩不穩，再看撐幾隻腳、有沒有加旋轉。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "詳解描述與附圖不符：圖①已是單腳支撐且雙手未撐檯面，圖③反而雙手置於檯面提供支持，並非依「穩定雙腳→球→單腳→撤去手臂支持」遞進，未能依圖說明難度順序。",
+    "verdict": "pass",
+    "reason": "看圖①單腳踩床面、②雙腳置於球上、③單腳撐球另一腳抬起、④在球上加軀幹旋轉，詳解描述與圖相符，由穩定到不穩定再加旋轉的進階推理成立。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "附圖①是單腳踩床、另一腳抬離床面的單腳橋式，詳解只寫「腳踩在穩定床面」，沒交代單腳，卻把「只用單腳」當成③才有的難度特徵，易與圖不符；應寫明①雖為單腳支撐，但床面穩定所以列為最易。順序與②③④的描述無誤。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

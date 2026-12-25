@@ -399,27 +399,35 @@
    "id": "109-2-CARDPED-018",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "心房顫動時心室率不規則且常過快，心率不能準確反映運動強度，運動測試時心率不是適切指標，常改用自覺用力係數等評估，所以 D 錯誤。",
+   "why_correct": "心房顫動時心室反應快慢不一，心率波動大，不能準確反映運動強度，所以運動測試不適合用心率當指標，應改看自覺用力程度、血壓與症狀。",
    "why_others": {
-    "A": "Af 的心電圖特徵是無明顯 P 波且 R-R 不規則。",
-    "B": "高血壓、糖尿病都是 Af 的危險因子。",
-    "C": "Af 易形成血栓，與腦血管意外密切相關。"
+    "A": "典型表現是看不到明顯P波，QRS波的間距也不規則。",
+    "B": "高血壓、糖尿病都會增加心房顫動的風險。",
+    "C": "心房容易形成血栓，脫落後可能造成腦中風。"
    },
-   "takeaway": "Af 心率不規則，運動強度不宜單看心率。",
+   "takeaway": "心房顫動：無P波、節律不規則；運動強度改看自覺用力程度。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "A選項原文寫「QRS波組不正常」，但Af的QRS型態通常正常僅節律不規則，詳解改寫成R-R不規則而未說明此敘述為何可視為正確。",
+    "verdict": "answer_disputed",
+    "reason": "D確為錯誤敘述，但A的「QRS波組不正常」照字面也錯：心房顫動不規則的是R-R間距，QRS波形通常正常；詳解把A改寫成間距不規則而未指出此問題，會讓考生誤以為QRS波組異常是特徵；未查證原文。",
     "fails": [
      "blind_mismatch",
-     "reasoning_error"
-    ]
+     "answer_disputed"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "A選項原文寫「QRS波組不正常」，但Af的QRS型態通常正常僅節律不規則，詳解改寫成R-R不規則而未說明此敘述為何可視為正確。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -542,35 +550,25 @@
   },
   {
    "id": "109-2-CARDPED-024",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "第二階段在監測下進行運動訓練，主要目標是增加運動耐受力；第三階段則是維持規律適度運動並建立良好生活型態，故③④正確。",
+   "why_correct": "第二階段是出院後在監測下運動，目的是增加運動耐受力（③）；第三階段是長期維持規律運動與良好生活型態（④），所以③④正確。",
    "why_others": {
-    "A": "減少不活動弊害屬第一階段目標，②與①皆不正確。",
-    "C": "第一階段重點在減少臥床弊害、穩定病情，①不正確。",
-    "D": "②把第一階段的減少不活動弊害錯置於第二階段。"
+    "A": "①的減少危險因子是出院後的重點；②是第一階段的目的。",
+    "C": "③正確，但①把減少危險因子放到第一階段，不正確。",
+    "D": "③正確，但②減少不活動的弊害是住院期的目的。"
    },
-   "takeaway": "一期減少不活動弊害，二期增耐力，三期維持運動與生活型態。",
+   "takeaway": "第一階段防臥床弊害，第二階段增耐力、控危險因子，第三階段長期維持。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.75,
-    "verdict": "reasoning_error",
-    "reason": "C的說明稱第一階段重點在穩定病情，與①前半相同卻判①不正確，未指出①錯在何處，推理自相矛盾。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "減少不活動弊害屬第一階段目標，詳解卻把它列為第二階段目標，與選②錯誤相矛盾，D選項分析亦語意不通。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "第一階段防臥床弊害、第二階段增加運動耐受力並控制危險因子、第三階段長期維持，各組合的排除理由都對應正確。"
    }
   },
   {

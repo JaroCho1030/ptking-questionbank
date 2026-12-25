@@ -1814,27 +1814,34 @@
    "id": "107-2-CARDPED-079",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "歐勃氏麻痺主要影響肩部與肘部肌群，俯臥雙手承重並把身體抬高需要肩部穩定與上肢支撐，最容易無法完成。",
+   "why_correct": "歐勃氏麻痺傷到C5、C6，肩外展、外轉與屈肘無力。俯臥用雙手把身體撐高時，患側肩部必須穩定並承受體重，最難用其他動作代償。",
    "why_others": {
-    "A": "堆疊積木主要用手指與腕的控制，不受影響。",
-    "B": "從地板坐起主要靠軀幹與下肢，影響較小。",
-    "D": "伸手取物可用手與肘部代償，相對容易完成。"
+    "A": "堆積木主要靠手部抓放，手內肌功能大多保留。",
+    "B": "坐起可以靠軀幹、下肢與健側手完成。",
+    "D": "伸手取物也會受影響，但可以靠軀幹或聳肩代償，不必承重。"
    },
-   "takeaway": "Erb 麻痺難做肩負重與上舉相關動作。",
+   "takeaway": "Erb氏麻痺（C5、C6）：肩肘無力、手部較好，患側承重最困難。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "Erb 麻痺肩外展屈曲與屈肘（C5-6）皆受損，伸手取物同樣明顯受影響，詳解說可用手與肘部代償、相對容易完成不正確。",
+    "verdict": "pass",
+    "reason": "C5、C6損傷使肩外展外轉與屈肘無力、手部功能多保留，俯臥雙手承重需患側肩穩定而難代償，推理合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "Erb 麻痺肩外展屈曲與屈肘（C5-6）皆受損，伸手取物同樣明顯受影響，詳解說可用手與肘部代償、相對容易完成不正確。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

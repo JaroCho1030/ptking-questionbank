@@ -653,27 +653,34 @@
    "id": "105-2-INTRO-029",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "31c9bf9e281c",
-   "why_correct": "依物理治療師法，物理治療師接受轉介時應依醫師開具之診斷、照會或醫囑為之，此為與物理治療生不同之處。",
+   "why_correct": "物理治療師法對兩者的規定不同：物理治療師依醫師開具之「診斷、照會或醫囑」執行業務；物理治療生依醫師開具之「診斷及書面指示」。C與法條相符。",
    "why_others": {
-    "A": "與法條文字不符，治療師依據不是「診斷及書面指示」。",
-    "B": "與法條規定的轉介依據不符。",
-    "D": "治療生的轉介依據與治療師不同，不能照搬此文字。"
+    "A": "「診斷及書面指示」是對物理治療生的規定。",
+    "B": "法條是診斷「及」書面指示，兩者都要，不是「或」。",
+    "D": "「診斷、照會或醫囑」是對物理治療師的規定。"
    },
-   "takeaway": "治療師接受轉介：診斷、照會或醫囑。",
+   "takeaway": "治療師：診斷、照會或醫囑；治療生：診斷及書面指示。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.3,
-    "verdict": "reasoning_error",
-    "reason": "物理治療生同樣須依醫師診斷、照會或醫囑，差別在須受物理治療師指導，D的說明稱轉介依據不同且未說出治療生的實際依據，與法條不符。",
+    "verdict": "pass",
+    "reason": "治療師依「診斷、照會或醫囑」與物理治療師法第12條相符，答案C成立；詳解引用治療生為「診斷及書面指示」，未查證原文，建議匯入前核對第13條用字。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "物理治療生同樣須依醫師診斷、照會或醫囑，差別在須受物理治療師指導，D的說明稱轉介依據不同且未說出治療生的實際依據，與法條不符。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

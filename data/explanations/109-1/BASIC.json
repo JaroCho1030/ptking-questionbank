@@ -1582,27 +1582,34 @@
    "id": "109-1-BASIC-069",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "腹肌與背伸肌都麻痺時，軀幹前彎、骨盆後傾，把重力線移到髖關節軸後方並靠胸腰筋膜的張力維持站立。",
+   "why_correct": "腹肌與背伸肌都麻痺時，只能靠被動組織撐住軀幹。軀幹微向前彎、骨盆後傾，會把腰背拉長，使胸腰筋膜產生被動張力，擋住軀幹繼續前倒。",
    "why_others": {
-    "A": "腹肌已麻痺，無法靠增加其張力穩定。",
-    "B": "後仰並非靠髂腰肌張力穩定軀幹。",
-    "C": "背伸肌已麻痺，無法增加其張力。"
+    "A": "後仰要靠腹側拉住，但腹肌已經麻痺，無法主動出力。",
+    "B": "骨盆後傾會使髂腰肌拉長，但後仰時腹側沒有足夠的支撐。",
+    "C": "背伸肌已經麻痺，骨盆前傾也會讓腰背側放鬆。"
    },
-   "takeaway": "腹背肌麻痺：前彎加骨盆後傾，靠胸腰筋膜。",
+   "takeaway": "肌肉麻痺時靠被動張力站立：前彎＋骨盆後傾→拉緊胸腰筋膜。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.7,
-    "verdict": "reasoning_error",
-    "reason": "詳解稱軀幹前彎可把重力線移到髖關節軸後方，與力學相反，前彎使重力線前移，推理自相矛盾。",
+    "verdict": "pass",
+    "reason": "前彎加骨盆後傾會拉長腰背、使胸腰筋膜產生被動張力，骨盆前傾則使腰背側放鬆，力學推理成立；A若補上為何腹肌被動張力不足會更完整。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解稱軀幹前彎可把重力線移到髖關節軸後方，與力學相反，前彎使重力線前移，推理自相矛盾。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

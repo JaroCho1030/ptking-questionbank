@@ -143,27 +143,34 @@
    "id": "112-2-CARDPED-007",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "正常安靜呼吸由橫膈與胸廓肌群共同完成，胸部與橫膈各占約一半，以橫膈為主要但並非單獨作用。",
+   "why_correct": "這種記法把一次呼吸的動作分成四份，正常安靜呼吸時，腹部隆起（橫膈）與胸廓擴張（胸部）會一起出現，各占約二份。",
    "why_others": {
-    "A": "完全只靠橫膈不是正常比例。",
-    "C": "頸部副呼吸肌安靜時不應主導。",
-    "D": "胸部占比過高、橫膈不足，是過度依賴上胸的異常型態。"
+    "A": "完全只有腹部動作、胸廓不動，可能是肋間肌無力。",
+    "C": "安靜呼吸時頸部的呼吸副肌不應明顯參與。",
+    "D": "以胸部動作為主、橫膈參與不足，不是正常型態。"
    },
-   "takeaway": "正常呼吸胸部與橫膈各占一半，頸部肌不該用力。",
+   "takeaway": "正常呼吸：胸、腹一起動，各二份；頸部不應用力。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.3,
-    "verdict": "reasoning_error",
-    "reason": "詳解一邊說胸部與橫膈各占約一半，一邊又說以橫膈為主要，前後矛盾，也沒有交代這個比例的依據。",
+    "verdict": "pass",
+    "reason": "四分記法下正常安靜呼吸為胸部與橫膈各二分，頸部副肌不應明顯參與，三個排除理由都合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解一邊說胸部與橫膈各占約一半，一邊又說以橫膈為主要，前後矛盾，也沒有交代這個比例的依據。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

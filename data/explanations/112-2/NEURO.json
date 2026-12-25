@@ -1365,27 +1365,34 @@
    "id": "112-2-NEURO-060",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "此題問不適合的訓練策略。單純坐姿下快速重心前後轉移，缺乏針對坐到站控制的循序漸進，且速度加快會增加失控風險，不如先慢慢練習，因此不適合。",
+   "why_correct": "小腦失調患者做慢速動作時，需要持續微調，反而比快速動作更難控制。所以速度進階應由快到慢；D由慢到快，方向相反，不適合。",
    "why_others": {
-    "A": "推拉治療球可訓練前傾與拉回的控制。",
-    "B": "從高處逐漸降低是合理的漸進難度。",
-    "C": "雙手支撐再逐漸減少，是循序漸進的做法。"
+    "A": "推拉治療球可以練習軀幹前傾與回正的控制。",
+    "B": "座位較高時站起較省力，逐漸降低就是增加難度。",
+    "C": "先用雙手支撐、再慢慢減少，可以安全練習重心前移。"
    },
-   "takeaway": "小腦失調訓練宜循序漸進，不要一開始就加快速度。",
+   "takeaway": "小腦失調：快→慢、支撐多→少、座位高→低。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.3,
-    "verdict": "reasoning_error",
-    "reason": "D本身就是由慢而快，詳解卻用「速度加快會失控，不如先慢慢練習」當不適合的理由，與選項內容矛盾；說它「缺乏坐到站的循序漸進」也不成立，因為A同樣是坐姿訓練。D不適合的真正原因是小腦失調患者的速度進階應由快到慢（慢速控制較難），詳解沒有點出。",
+    "verdict": "pass",
+    "reason": "小腦失調者慢速動作較難控制，速度進階由快到慢，D方向相反；其餘三項的進階方式都合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "D本身就是由慢而快，詳解卻用「速度加快會失控，不如先慢慢練習」當不適合的理由，與選項內容矛盾；說它「缺乏坐到站的循序漸進」也不成立，因為A同樣是坐姿訓練。D不適合的真正原因是小腦失調患者的速度進階應由快到慢（慢速控制較難），詳解沒有點出。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

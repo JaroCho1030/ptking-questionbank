@@ -1392,27 +1392,34 @@
    "id": "108-1-NEURO-061",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "巴金森氏病第III期患者學習新動作時，以集中練習（blocked practice）同一動作並搭配充足休息較合適。A選項每動作練習五次，穿插休息，負荷與疲勞都較易控制。",
+   "why_correct": "巴金森氏病患者以區塊練習（blocked practice）學動作較容易：同一動作連續做幾次，再換另一個動作。A每組只做5次就休息2分鐘，也能避免疲勞，較安全。",
    "why_others": {
-    "B": "同一動作連續十次且缺乏足夠休息，容易疲勞。",
-    "C": "隨機且變化多，認知負荷高，對此類患者學習較困難。",
-    "D": "隨機交替且休息少，不利動作學習與安全。"
+    "B": "雖是區塊練習，但連續做10次才休息，較容易疲勞。",
+    "C": "兩種動作隨機交錯，要不斷切換動作，認知負荷較高。",
+    "D": "動作隨機交錯，而且連續做10次才休息。"
    },
-   "takeaway": "巴金森氏病學新動作，宜分段集中練習並充分休息。",
+   "takeaway": "巴金森氏病：區塊練習、少量多組、組間充分休息。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "詳解把blocked practice稱為「集中練習」，混淆區塊練習與集中練習（massed practice）概念，且A選項本身穿插休息、並非集中練習。",
+    "verdict": "pass",
+    "reason": "A為每組5次、休息2分鐘的區塊練習，B、D連續10次才休息，C、D為交錯練習，次數計算與選項相符，巴金森氏病採區塊練習的理由合理。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "詳解把blocked practice稱為「集中練習」，混淆區塊練習與集中練習（massed practice）概念，且A選項本身穿插休息、並非集中練習。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

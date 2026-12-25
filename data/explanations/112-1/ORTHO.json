@@ -1325,27 +1325,34 @@
    "id": "112-1-ORTHO-058",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "閉鎖鏈髕股壓力雖隨屈曲增加，但此敘述中最大壓力出現在大於120度的界定不正確，故為錯誤敘述。",
+   "why_correct": "閉鎖鏈深蹲時，髕股關節壓力隨屈曲增加，大約在90度附近達到高峰；角度更大時，股四頭肌腱也會接觸股骨分擔受力，所以最大值不在超過120度時。",
    "why_others": {
-    "A": "開放鏈髕股壓力描述符合考點，敘述正確。",
-    "C": "開放鏈小角度時脛股關節壓力較大，敘述正確。",
-    "D": "閉鎖鏈大角度時脛股壓力與穩定度較大，敘述正確。"
+    "A": "開放鏈的髕股應力與壓力在屈曲中段最大，約60到75度。",
+    "C": "開放鏈接近伸直時，脛股關節壓迫力較大，有助於穩定。",
+    "D": "閉鎖鏈屈曲較大時，肌肉共同收縮使脛股壓迫力與穩定性增加。"
    },
-   "takeaway": "開放鏈與閉鎖鏈的髕股壓力峰值角度不同。",
+   "takeaway": "髕股壓力高峰：開放鏈約60到75度，閉鎖鏈約90度。",
    "review": {
     "blind_answer": [
      "C"
     ],
     "blind_confidence": 0.4,
-    "verdict": "reasoning_error",
-    "reason": "B只說「界定不正確」，沒交代閉鎖鏈髕股壓力峰值約在90度；A、C只寫「符合考點」或照抄題幹，C開放鏈小角度「穩定性較大」的說法也有疑義且沒有說明。",
+    "verdict": "pass",
+    "reason": "閉鎖鏈髕股壓力約在屈曲90度達高峰，更深時股四頭肌腱接觸股骨分擔受力，故B錯；開放鏈60至75度及脛股壓迫的說明與選項相符。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "B只說「界定不正確」，沒交代閉鎖鏈髕股壓力峰值約在90度；A、C只寫「符合考點」或照抄題幹，C開放鏈小角度「穩定性較大」的說法也有疑義且沒有說明。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

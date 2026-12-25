@@ -74,27 +74,34 @@
    "id": "106-1-ORTHO-004",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "上頸椎穩定主要靠橫韌帶、翼狀韌帶與頂韌帶。方形韌帶（quadrate ligament）不是上頸椎的主要穩定結構，重要性最低。",
+   "why_correct": "方形韌帶（quadrate ligament）位於前臂的近端橈尺關節，連接尺骨與橈骨頸，根本不在頸椎，所以對上頸椎穩定最不重要。",
    "why_others": {
-    "A": "頂韌帶連接齒突尖與枕骨，屬上頸椎韌帶。",
-    "B": "橫韌帶固定齒突於寰椎前弓，最重要。",
-    "C": "翼狀韌帶限制過度旋轉與側彎，屬重要結構。"
+    "A": "頂韌帶連接齒突尖與枕骨，作用雖小，仍屬上頸椎構造。",
+    "B": "橫韌帶把齒突固定在寰椎前弓後方，是最重要的穩定結構。",
+    "C": "翼狀韌帶連接齒突與枕髁，限制旋轉與側彎。"
    },
-   "takeaway": "上頸椎穩定看橫韌帶、翼狀韌帶，不是方形韌帶。",
+   "takeaway": "上頸椎靠橫韌帶、翼狀韌帶穩定；方形韌帶在近端橈尺關節。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.45,
-    "verdict": "reasoning_error",
-    "reason": "頂韌帶對上頸椎穩定貢獻甚小，詳解卻列為主要穩定結構；且方形韌帶位於近端橈尺關節而非上頸椎，詳解未說明。",
+    "verdict": "pass",
+    "reason": "方形韌帶在近端橈尺關節，連接尺骨與橈骨頸，與頸椎無關；頂韌帶、橫韌帶、翼狀韌帶的位置與功能敘述正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "頂韌帶對上頸椎穩定貢獻甚小，詳解卻列為主要穩定結構；且方形韌帶位於近端橈尺關節而非上頸椎，詳解未說明。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {

@@ -1363,35 +1363,25 @@
   },
   {
    "id": "109-2-NEURO-059",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "輪替運動障礙（dysdiadochokinesia）是小腦損傷的徵象。遲發性運動障礙（tardive dyskinesia）是長期使用抗精神病藥造成的基底核相關不自主動作問題，不會出現小腦性的輪替動作困難。",
+   "why_correct": "輪替運動障礙（dysdiadochokinesia）是小腦損傷的表現。遲發性運動障礙是長期使用抗精神病藥引起的不自主動作，和基底核有關，不以小腦症狀表現。",
    "why_others": {
-    "A": "口臉部不自主動作是遲發性運動障礙最典型的表現。",
-    "B": "常合併肌張力不全，出現不正常的姿勢性張力。",
-    "C": "合併的肌張力不全使肌肉張力增加，可表現為肢體僵硬。"
+    "A": "咀嚼、吐舌、噘嘴等口臉部不自主動作最典型。",
+    "B": "可以合併肌張力不全，出現不正常的姿勢。",
+    "C": "長期用抗精神病藥也常造成類巴金森症狀，可以同時看到肢體僵硬。"
    },
-   "takeaway": "輪替運動障礙是小腦徵象，不屬遲發性運動障礙。",
+   "takeaway": "遲發性運動障礙：抗精神病藥、口臉部不自主動作；輪替困難想小腦。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.6,
-    "verdict": "reasoning_error",
-    "reason": "C 的說明把肌張力不全（dystonia）等同於僵硬（rigidity），兩者是不同的現象，推理不正確。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "C 的說明以「藥物引起的類巴金森表現」解釋僵硬，混淆了藥物性巴金森症與遲發性運動障礙，未說明僵硬為何屬遲發性運動障礙的表現。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "輪替運動障礙屬小腦徵象，遲發性運動障礙以口臉部不自主動作為主、可合併肌張力不全，僵硬說明為並存的藥物性類巴金森症狀，皆正確。"
    }
   },
   {

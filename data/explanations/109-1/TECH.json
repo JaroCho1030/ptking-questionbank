@@ -1053,27 +1053,35 @@
    "id": "109-1-TECH-046",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T14:05:56+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "早發性類風濕性關節炎病程較長、累積的關節破壞較多，通常功能受限不會較少，故A錯誤。",
+   "why_correct": "類風濕性關節炎在發病早期就可能因發炎、疼痛、腫脹與晨間僵硬而影響日常生活；較年輕發病的人，患病時間也更長。所以不能說早發性患者的功能受限通常較少。",
    "why_others": {
-    "B": "約半數患者有日常生活功能受限，符合描述。",
-    "C": "功能受限可導致失業與經濟來源喪失，屬嚴重後果。",
-    "D": "關節變形是造成功能受限的主要原因，符合描述。"
+    "B": "約有半數患者的日常生活功能受到影響，敘述合理。",
+    "C": "功能受限會影響工作能力，嚴重時會失去經濟來源。",
+    "D": "關節變形使抓握、行走等動作困難，是功能受限的重要原因。"
    },
-   "takeaway": "類風濕性關節炎的功能受限主要來自關節變形與破壞。",
+   "takeaway": "類風濕性關節炎早期就會因發炎而功能受限，之後再加上變形。",
    "review": {
     "blind_answer": [
      "D"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "將「早發性」解為病程較長、關節破壞累積較多並不正確；早期RA的功能受限主要來自發炎活性，此推理與題意不符。",
+    "verdict": "answer_disputed",
+    "reason": "D稱功能受限「主要原因」為關節變形，但早期主要來自疼痛、發炎與僵硬，敘述可疑，詳解只改說成「重要原因」且與takeaway相左；A的「早發性」也有較年輕發病或疾病早期兩種解讀，較年輕發病者相較高齡發病者功能受限未必較多，答案非唯一；未查證原文，須查證。",
     "fails": [
      "blind_mismatch",
-     "reasoning_error"
-    ]
+     "answer_disputed"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "將「早發性」解為病程較長、關節破壞累積較多並不正確；早期RA的功能受限主要來自發炎活性，此推理與題意不符。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
@@ -1239,35 +1247,25 @@
   },
   {
    "id": "109-1-TECH-054",
-   "status": "rejected",
+   "status": "pass",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "9941b1ab3b19",
-   "why_correct": "使用者坐姿平衡良好、上肢功能正常，且要自行開車、把輪椅收進車內，不需要椅背後躺功能；後躺骨架較重、較長，不易收納上車，顯然不適合。",
+   "why_correct": "他坐姿平衡與移位都很好，不需要靠椅背後躺來減壓或休息。後躺式骨架又大又重，也不好收進小型轎車，對每天獨自開車的人顯然不適合。",
    "why_others": {
-    "A": "24吋後輪利於自行推動，合適。",
-    "C": "鋁合金折合式骨架輕便，便於收進車內，合適。",
-    "D": "近桌型利於靠近桌面，但不可移除會妨礙側移位上車，宜選可拆式。"
+    "A": "24吋後輪是成人自行推動常用的尺寸。",
+    "C": "鋁合金折合式骨架重量輕，可以折起來放上車。",
+    "D": "扶手不能拆會讓移位較不方便，但他移位能力好，近桌型也方便工作。"
    },
-   "takeaway": "獨立開車的輪椅使用者需要輕便好收納的輪椅，不需後躺。",
+   "takeaway": "獨立開車的手動輪椅使用者：選輕便、好收折，不選後躺式。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.5,
-    "verdict": "reasoning_error",
-    "reason": "D的說明實際指出不可移除扶手會妨礙移位上車、宜選可拆式，等於說D也不適合，未解釋為何D不是答案。",
-    "fails": [
-     "reasoning_error"
-    ],
-    "previous": {
-     "verdict": "reasoning_error",
-     "reason": "D的說明只談近桌型、忽略「無法後掀或移除」會妨礙此人獨立側移位上車，判為「合適」的理由不成立。",
-     "fails": [
-      "reasoning_error"
-     ]
-    }
+    "verdict": "pass",
+    "reason": "後躺式骨架重且難收折，對坐姿平衡與移位良好、每天獨自開車者最不適合；24吋後輪、折合式骨架與近桌型扶手的說明合理，並有交代固定扶手的缺點。"
    }
   },
   {

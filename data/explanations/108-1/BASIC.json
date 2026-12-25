@@ -511,29 +511,29 @@
    "id": "108-1-BASIC-023",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=opus review=opus (retry)",
-   "generated_at": "2026-11-04T08:58:24+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "f64048da0d30",
-   "why_correct": "阻力訓練初期肌力快速增加，主要來自神經適應，例如運動單位召集增加與同步化；此時肌肉橫截面積變化還很小。",
+   "why_correct": "阻力訓練最初幾週，肌肉還來不及明顯變大，肌力進步主要來自神經適應，例如徵召更多運動單位、放電頻率提高、協調變好。",
    "why_others": {
-    "B": "肌肥大要較長期訓練才逐漸成為主因，6週即以肌肉為主的界定偏早。",
-    "C": "神經與肌肉的貢獻隨時間而變，並非等量。",
-    "D": "訓練6週後肌力仍可持續進步，並無固定平原期。"
+    "B": "肌肥大的貢獻是逐漸增加，沒有第6週一到就成為主因的明確分界。",
+    "C": "兩者的比重會隨時間改變，初期以神經適應為主。",
+    "D": "持續漸進超負荷時，6週後肌力仍會進步。"
    },
-   "takeaway": "阻力訓練初期肌力增加以神經適應為主，肌肥大較晚才明顯。",
+   "takeaway": "初期靠神經適應，之後肌肥大的貢獻逐漸增加。",
    "review": {
     "blind_answer": [
      "A"
     ],
     "blind_confidence": 0.55,
-    "verdict": "reasoning_error",
-    "reason": "詳解稱6週即以肌肉適應為主「偏早」並無依據，常用教科書多指出約6～8週後肌肥大逐漸成為主因，未正確說明B錯在何處。",
+    "verdict": "answer_disputed",
+    "reason": "A正確，但B「後期（6週後）肌力增加主因是肌肉適應」也是教科書常見的正確敘述（初期神經、後期肌肥大為主），不只一個選項成立；詳解僅以「沒有明確分界」排除B，理由不足，且同樣的分界問題也適用於A的前2週。",
     "fails": [
-     "reasoning_error"
+     "answer_disputed"
     ],
     "previous": {
      "verdict": "reasoning_error",
-     "reason": "B選項（後期肌力增加以肌肥大為主）在教科書中一般視為正確，詳解僅以「說法太絕對」「以A為標準答案」排除，沒有實質依據且屬循環論證。",
+     "reason": "詳解稱6週即以肌肉適應為主「偏早」並無依據，常用教科書多指出約6～8週後肌肥大逐漸成為主因，未正確說明B錯在何處。",
      "fails": [
       "reasoning_error"
      ]

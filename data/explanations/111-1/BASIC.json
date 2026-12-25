@@ -1117,27 +1117,34 @@
    "id": "111-1-BASIC-048",
    "status": "rejected",
    "source": "llm",
-   "model": "subagent writer=sonnet review=opus",
-   "generated_at": "2026-11-03T04:05:46+00:00",
+   "model": "subagent writer=opus review=opus (rewrite)",
+   "generated_at": "2026-12-25T08:09:01+00:00",
    "answers_hash": "1d1e75d81c49",
-   "why_correct": "提物角度（carrying angle）是肘伸直、前臂旋後時，上臂與前臂在額狀面形成的外翻角；健康兒童隨年齡成長，此角度逐漸增加。",
+   "why_correct": "提物角度是手肘伸直、前臂旋後時，上臂與前臂在額狀面形成的外翻角。兒童成長過程中，這個角度會隨年齡逐漸增加，所以D正確。",
    "why_others": {
-    "A": "是在額狀面的外翻角，不是矢狀面。",
-    "B": "成因敘述不符本題認定。",
-    "C": "成人約十度出頭，遠小於30度。"
+    "A": "外翻角要在額狀面看，不是矢狀面。",
+    "B": "滑車是肱骨的構造，不是尺骨；內唇較長造成外翻的部分是對的。",
+    "C": "正常成人大約10到15度，30度明顯過大。"
    },
-   "takeaway": "提物角度是額狀面外翻角，兒童隨年齡增加。",
+   "takeaway": "提物角度：額狀面外翻，成因是肱骨滑車內唇較長，隨年齡增加。",
    "review": {
     "blind_answer": [
      "B"
     ],
     "blind_confidence": 0.7,
-    "verdict": "reasoning_error",
-    "reason": "B 錯在把滑車寫成尺骨的構造（滑車屬肱骨），內唇較長確實是提物角度的成因；詳解只寫「成因不符本題認定」，會讓考生誤以為這個成因本身是錯的。",
+    "verdict": "pass",
+    "reason": "提物角為肘伸直前臂旋後時額狀面外翻角，成人約10至15度、兒童隨年齡增加，滑車屬肱骨且內唇較長，皆正確。",
     "fails": [
-     "blind_mismatch",
-     "reasoning_error"
-    ]
+     "blind_mismatch"
+    ],
+    "previous": {
+     "verdict": "reasoning_error",
+     "reason": "B 錯在把滑車寫成尺骨的構造（滑車屬肱骨），內唇較長確實是提物角度的成因；詳解只寫「成因不符本題認定」，會讓考生誤以為這個成因本身是錯的。",
+     "fails": [
+      "blind_mismatch",
+      "reasoning_error"
+     ]
+    }
    }
   },
   {
