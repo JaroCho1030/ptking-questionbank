@@ -223,10 +223,11 @@ def fetch(roc_years: list[int], refresh: str, refresh_rounds: int, dry_run: bool
     for e in exams:
         key = C.exam_dirname(e["roc_year"], e["round"])
         entry = index["exams"].get(key)
+        expected = C.subjects_in(e["roc_year"], e["round"])
         do_refresh = refresh == "all" or (refresh == "recent" and key in recent_keys)
 
         # 已完整抓過且不需 refresh → 跳過結果頁，省請求
-        complete = entry and entry["exam_code"] == e["exam_code"] and len(entry["subjects"]) == len(C.SUBJECTS) and all(
+        complete = entry and entry["exam_code"] == e["exam_code"] and len(entry["subjects"]) == len(expected) and all(
             sub.get("q") and sub.get("s_file") for sub in entry["subjects"].values())
         if complete and not do_refresh:
             print(f"{key}: 已完整，略過")
@@ -240,7 +241,7 @@ def fetch(roc_years: list[int], refresh: str, refresh_rounds: int, dry_run: bool
             print(f"[info] {key} 結果頁沒有{C.CLASS_NAME}，略過")
             continue
         entry = index["exams"][key]
-        if len(rows) != len(C.SUBJECTS):
+        if len(rows) != len(expected):
             print(f"[warn] {key} 只找到 {len(rows)} 科：{[r['subject_code'] for r in rows]}", file=sys.stderr)
 
         for row in rows:

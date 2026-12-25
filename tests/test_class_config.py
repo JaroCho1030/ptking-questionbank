@@ -26,7 +26,7 @@ def test_pt_config_matches_exam_rules():
     assert [s["sort"] for s in C.SUBJECTS] == [1, 2, 3, 4, 5, 6]
     assert {s["code"] for s in C.SUBJECTS if s.get("min_score") == 60} == {"NEURO", "ORTHO", "CARDPED"}
     assert (C.PASS_SCORE, C.ZERO_FAILS) == (60, True)
-    assert C.paper_rule(105, 1, "BASIC") == C.paper_rule(115, 2, "CARDPED") == {"questions": 80, "minutes": 60}
+    assert C.paper_rule(105, 1, "BASIC") == C.paper_rule(115, 2, "CARDPED") == {"questions": 80, "minutes": 60, "essay_points": 50}
     assert C.EXAM_TITLE_RE.search("105年第一次專技高考物理職能呼吸治療師")
     assert C.subject_code_for("物理治療基礎學（包括解剖學）") == "BASIC"
 
@@ -43,8 +43,8 @@ def test_paper_overrides(monkeypatch):
     assert C.paper_rule(111, 2, "BASIC")["questions"] == 50
     assert C.paper_rule(112, 2, "INTRO")["questions"] == 80
     assert C.paper_rule(112, 3, "INTRO")["questions"] == 50
-    assert C.paper_rule(105, 2, "TECH") == {"questions": 80, "minutes": 90}
-    assert C.paper_rule(106, 1, "TECH") == {"questions": 80, "minutes": 60}
+    assert C.paper_rule(105, 2, "TECH") == {"questions": 80, "minutes": 90, "essay_points": 50}
+    assert C.paper_rule(106, 1, "TECH") == {"questions": 80, "minutes": 60, "essay_points": 50}
 
 
 @pytest.mark.parametrize("change, msg", [
@@ -52,7 +52,7 @@ def test_paper_overrides(monkeypatch):
     (lambda c: c["subjects"].append(dict(c["subjects"][0])), "科目代碼重複"),
     (lambda c: c["subjects"][0].update(code="A-B"), "不可含 -"),
     (lambda c: c["subjects"][0].pop("short_name"), "缺 short_name"),
-    (lambda c: c["paper"].update(overrides=[{"from": "112-3"}]), "questions 或 minutes"),
+    (lambda c: c["paper"].update(overrides=[{"from": "112-3"}]), "questions、minutes 或 essay_points"),
     (lambda c: c["paper"].update(overrides=[{"subjects": ["NOPE"], "questions": 50}]), "不在 subjects"),
     (lambda c: c["paper"].update(overrides=[{"from": "112-3", "questions": "50"}]), "正整數"),
     (lambda c: c["paper"].update(questions=0), "paper.questions 要是正整數"),
@@ -160,3 +160,34 @@ def test_excluded_exam_code(monkeypatch):
     html = ('<select id="x_ddlExamCode"><option value="106111">106年第二次測試師考試...</option>'
             '<option value="106110">106年第二次測試師考試...</option></select>')
     assert [e["exam_code"] for e in parse_exam_options(html)] == ["106110"]
+
+
+def test_subject_match_prefers_longest(monkeypatch):
+    # 一科的名稱是另一科的開頭：不能因為排在前面就先對到
+    monkeypatch.setattr(C, "SUBJECTS", [{"code": "SHORT", "match": "社會工作"}, {"code": "LONG", "match": "社會工作直接服務"}])
+    assert C.subject_code_for("社會工作") == "SHORT"
+    assert C.subject_code_for("社會工作直接服務") == "LONG"
+    assert C.subject_code_for("國文（作文）") is None
+
+
+def test_discontinued_subject(monkeypatch):
+    from pipeline.validate import missing_papers
+    subjects = [{"code": "A"}, {"code": "OLD", "until": "114-2"}]
+    monkeypatch.setattr(C, "SUBJECTS", subjects)
+    monkeypatch.setattr(C, "SUBJECT_BY_CODE", {s["code"]: s for s in subjects})
+    monkeypatch.setattr(C, "EXPECTED_ROUNDS", ["114-2", "115-1"])
+    papers = {("114-2", "A"), ("114-2", "OLD"), ("115-1", "A")}
+    assert missing_papers(papers) == []
+    assert len(missing_papers(papers - {("114-2", "OLD")})) == 1      # 停考前缺卷照樣要報
+    assert len(missing_papers(papers | {("115-1", "OLD")})) == 1      # 停考後不該有
+
+
+def test_essay_points_override(monkeypatch):
+    """申論配分中途改制（50 → 40）：依回合套用，前後都不能互相放行。"""
+    from pipeline.validate import check_essays
+    monkeypatch.setitem(C.CLASS, "paper", {"questions": 40, "minutes": 120, "overrides": [{"from": "115-1", "essay_points": 40}]})
+    def errors(year, points):
+        essays = [{"id": f"E{i}", "number": i, "stem": "題目", "points": p, "review_flags": []} for i, p in enumerate(points, 1)]
+        return check_essays({"id": "x", "roc_year": year, "round": 1, "subject_code": "NEURO"}, essays)[1]
+    assert errors(114, [25, 25]) == [] and errors(115, [20, 20]) == []
+    assert errors(114, [20, 20]) and errors(115, [25, 25])

@@ -61,6 +61,8 @@ def load_class_config(path: Path) -> dict:
     for k in ("questions", "minutes"):
         if not positive_int(cfg["paper"].get(k)):
             raise ValueError(f"{path}: paper.{k} 要是正整數")
+    if "essay_points" in cfg["paper"] and not positive_int(cfg["paper"]["essay_points"]):
+        raise ValueError(f"{path}: paper.essay_points 要是正整數")
     if not positive_int(cfg["passing"].get("pass_score")):
         raise ValueError(f"{path}: passing.pass_score 要是正整數")
     if not isinstance(cfg["passing"].get("zero_fails"), bool):
@@ -71,12 +73,14 @@ def load_class_config(path: Path) -> dict:
         for k in ("code", "match", "name", "full_name", "short_name"):
             if not s.get(k):
                 raise ValueError(f"{path}: 科目 {s.get('code')} 缺 {k}")
+        if s.get("until") is not None and not re.fullmatch(r"\d{3}-\d", str(s["until"])):
+            raise ValueError(f"{path}: 科目 {s.get('code')} 的 until 要是「年-次」，例 \"114-2\"")
         if "-" in s["code"]:
             raise ValueError(f"{path}: 科目代碼不可含 -：{s['code']}")
     for o in cfg["paper"].get("overrides") or []:
-        if not ({"questions", "minutes"} & o.keys()):
-            raise ValueError(f"{path}: overrides 每筆要有 questions 或 minutes：{o}")
-        for k in ("questions", "minutes"):
+        if not ({"questions", "minutes", "essay_points"} & o.keys()):
+            raise ValueError(f"{path}: overrides 每筆要有 questions、minutes 或 essay_points：{o}")
+        for k in ("questions", "minutes", "essay_points"):
             if k in o and not positive_int(o[k]):
                 raise ValueError(f"{path}: overrides 的 {k} 要是正整數：{o}")
         for s in o.get("subjects") or []:
@@ -117,20 +121,24 @@ SUBJECTS: list[dict] = [{**s, "sort": i} for i, s in enumerate(CLASS["subjects"]
 SUBJECT_BY_CODE = {s["code"]: s for s in SUBJECTS}
 QUESTIONS_PER_PAPER: int = CLASS["paper"]["questions"]   # 沒有 overrides 時的每卷題數
 MINUTES_PER_PAPER: int = CLASS["paper"]["minutes"]
-ESSAY_POINTS = 50          # 混合卷的申論題配分：2026-12 查過 129 份原卷都是 50（validate 用來抓切錯題）
+ESSAY_POINTS: int = CLASS["paper"].get("essay_points", 50)   # 混合卷的申論題配分合計（validate 用來抓切錯題）；沒寫就是 50
 
 
 def subject_code_for(name: str) -> str | None:
-    """把考選部的科目名稱（可能含括號補充）對到科目代碼。"""
-    for s in SUBJECTS:
-        if name.startswith(s["match"]):
-            return s["code"]
-    return None
+    """把考選部的科目名稱（可能含括號補充）對到科目代碼。
+    一科的名稱可能是另一科的開頭（「社會工作」和「社會工作直接服務」），取對得最長的。"""
+    hits = [s for s in SUBJECTS if name.startswith(s["match"])]
+    return max(hits, key=lambda s: len(s["match"]))["code"] if hits else None
+
+
+def subjects_in(roc_year: int, rnd: int) -> list[dict]:
+    """這一次考試應有的科目；科目有寫 until 的，那次之後就停考。"""
+    return [s for s in SUBJECTS if not s.get("until") or (roc_year, rnd) <= _exam_key(s["until"])]
 
 
 def paper_rule(roc_year: int, rnd: int, subject_code: str) -> dict:
-    """這份試卷的 {"questions": 題數, "minutes": 考試時間}；overrides 依序套用，後面的蓋前面的。"""
-    rule = {"questions": QUESTIONS_PER_PAPER, "minutes": MINUTES_PER_PAPER}
+    """這份試卷的 {"questions": 題數, "minutes": 考試時間, "essay_points": 混合卷的申論配分}；overrides 依序套用，後面的蓋前面的。"""
+    rule = {"questions": QUESTIONS_PER_PAPER, "minutes": MINUTES_PER_PAPER, "essay_points": ESSAY_POINTS}
     key = (roc_year, rnd)
     for o in CLASS["paper"].get("overrides") or []:
         if o.get("subjects") and subject_code not in o["subjects"]:
@@ -139,7 +147,7 @@ def paper_rule(roc_year: int, rnd: int, subject_code: str) -> dict:
             continue
         if "until" in o and key > _exam_key(o["until"]):
             continue
-        rule.update({k: o[k] for k in ("questions", "minutes") if k in o})
+        rule.update({k: o[k] for k in ("questions", "minutes", "essay_points") if k in o})
     return rule
 
 

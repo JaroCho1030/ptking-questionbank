@@ -7,7 +7,7 @@
 檢查項目：
     - 每科 80 題、題號連續、四個選項都有文字、題幹不空
     - 應有的試卷都在、沒有多的回合（class.yaml 有寫 moex.rounds 才查）
-    - 申論題（混合卷才有 essays）：至少一題、題號連續、每題都有配分而且合計等於 ESSAY_POINTS
+    - 申論題（混合卷才有 essays）：至少一題、題號連續、每題都有配分而且合計等於 class.yaml 的 essay_points（預設 50）
     - 答案：非送分題沒有 accepted_answers 是結構錯誤；字母只在 A-D
     - 試卷的 exam.warnings：一則一列進審核清單，id 是試卷 id
     - 同一科內重複題（題幹與選項都相同，通常代表解析把兩題黏在一起）
@@ -80,7 +80,10 @@ def missing_papers(papers: set[tuple[str, str]]) -> list[str]:
     """papers：現有的 (回合, 科目)。和 moex.rounds × 科目比，回傳缺卷與多出來的回合；沒寫 rounds 就不查。"""
     if C.EXPECTED_ROUNDS is None:
         return []
-    errors = [f"{key}-{s['code']}: 缺這份試卷" for key in C.EXPECTED_ROUNDS for s in C.SUBJECTS if (key, s["code"]) not in papers]
+    errors = [f"{key}-{s['code']}: 缺這份試卷" for key in C.EXPECTED_ROUNDS
+              for s in C.subjects_in(*map(int, key.split("-"))) if (key, s["code"]) not in papers]
+    errors += [f"{key}-{code}: 這科只考到 {C.SUBJECT_BY_CODE[code]['until']}（class.yaml 的 until）" for key, code in sorted(papers)
+               if code in C.SUBJECT_BY_CODE and C.SUBJECT_BY_CODE[code] not in C.subjects_in(*map(int, key.split("-")))]
     return errors + [f"{key}: 不在 class.yaml 的 moex.rounds" for key in sorted({k for k, _ in papers} - set(C.EXPECTED_ROUNDS))]
 
 
@@ -92,8 +95,9 @@ def check_essays(exam: dict, essays: list[dict]) -> tuple[list[dict], list[str]]
     if [e["number"] for e in essays] != list(range(1, len(essays) + 1)):
         errors.append(f"{label}: 申論題的題號不連續")
     points = [e["points"] for e in essays]
-    if sum(points) != C.ESSAY_POINTS or not all(points):
-        errors.append(f"{label}: 申論題配分 {points}，合計要 {C.ESSAY_POINTS} 而且每題都有")
+    want = C.paper_rule(exam["roc_year"], exam["round"], exam["subject_code"])["essay_points"]
+    if sum(points) != want or not all(points):
+        errors.append(f"{label}: 申論題配分 {points}，合計要 {want} 而且每題都有")
     rows = []
     for e in essays:
         reasons = list(e["review_flags"])
