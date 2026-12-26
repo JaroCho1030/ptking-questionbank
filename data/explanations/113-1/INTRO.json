@@ -1551,16 +1551,16 @@
   },
   {
    "id": "113-1-INTRO-067",
-   "status": "rejected",
-   "source": "llm",
+   "status": "pass",
+   "source": "human",
    "model": "claude-opus-5-5",
-   "generated_at": "2026-11-03T03:12:08+00:00",
+   "generated_at": "2026-12-26T03:38:05+00:00",
    "answers_hash": "9941b1ab3b19",
    "why_correct": "肺癌早期常沒有症狀，多數病人確診時已是晚期或已轉移，加上容易遠端轉移，整體5年存活率很低，是癌症死亡的主要原因之一。依本題承認的答案，肺癌的5年存活預後比食道癌差。",
    "why_others": {
     "A": "食道癌最常見的最初表徵是進行性吞嚥困難（dysphagia），不是吐血。",
     "C": "肺癌以非小細胞肺癌（NSCLC）為主；小細胞癌的治療以化學治療和放射治療為主。",
-    "D": "說「一定」太絕對；氣胸不一定會惡化成壓力性氣胸，要看症狀和穩定度來決定處置方式。"
+    "D": "說「一定」太絕對，針對症狀輕微（無明顯疼痛、呼吸困難，且無生理機能受損）或無症狀的成人原發性自發性氣胸（PSP），無論氣胸大小，指引建議均可考慮採取保守治療。只有在評估不適合保守治療或門診追蹤治療時，才考慮以針刺抽吸（needle aspiration）或胸管引流（tube drainage）作為初始處置。\n另外，針對自發性或醫源性氣胸，通常可使用小於 14F 的細孔胸管（small-bore drains）進行處置。"
    },
    "takeaway": "食道癌：吞嚥困難；肺癌：以非小細胞癌為主，小細胞癌以化放療為主。",
    "review": {
@@ -1574,7 +1574,16 @@
      "blind_mismatch",
      "answer_disputed"
     ]
-   }
+   },
+   "label": "human",
+   "references": [
+    {
+     "title": "Roberts ME, Rahman NM, Maskell NA, et al. British Thoracic Society Guideline for pleural disease. Thorax. 2023;78(suppl 3):1-42. doi:10.1136/thorax-2022-219784",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/37433578/",
+     "locator": "BTS Guideline for Pleural Disease: Summary of recommendations and good practice points → Spontaneous pneumothorax → Acute management for spontaneous pneumothorax; Clinical question A1; BTS Clinical Statement on Pleural Procedures: Summary of clinical practice points → Intercostal drain insertion; Drain size",
+     "note": ""
+    }
+   ]
   },
   {
    "id": "113-1-INTRO-068",
