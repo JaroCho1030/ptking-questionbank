@@ -62,6 +62,9 @@ App 端怎麼使用題庫（篩選、統計、更新）不在這裡。
 - **申論題**：混合卷的試卷 JSON 多一個 `essays`，沒有申論題的卷沒有這個欄位。每題 `id`、`number`、`stem`（含小題，段落以換行分開）、`points`（配分）、`has_figure`、`figure`、`figure_kind`、`page`、`review_flags`。
   - SQLite：題庫裡有申論題才加 `essay_questions` 表（附圖直接放 `figure` 欄；`key_points` 是參考要點，還沒整理是 NULL）與 `exams.essay_points`（申論配分，選擇題滿分＝100 減它）；沒有申論題的題庫結構不變，`schema_version` 維持 1。
   - 參考要點寫在 `data/key_points/{年-次}.md`，一期一檔：`## 題目ID` 開始一題，`# ` 是分組標題（小題或面向，可省），其餘一行一點、不折行、不加項目符號；`> ` 開頭是出處與審核備註，不進題庫。`build` 把去掉備註的文字放進 `key_points`。ID 不存在、放錯考期、標題底下沒有要點、兩點相同，`validate` 是結構錯誤、`build` 會停下（`pipeline/key_points.py`）。
+  - 主題：欄位和選擇題相同（`topic`、`secondary_topics`、`tags`、`topic_confidence`、`topic_source`、`alt_topic`），還沒標的題沒有這些欄位；`parse` 重跑會保留。SQLite 放 `essay_question_topics(question_id, topic_code, rank)`，和 `essay_questions` 一起建，不進 `question_topics`。
+    - 標記：`tag --export-batches <資料夾> --essays` 一科一個批次檔 `essays_{科目}.md`（跨全部考期），`--check-results`、`--import-results`、`--apply-overrides` 照用；`validate` 的主題檢查也相同。
+    - 規則同選擇題，另加：主要主題選配分最多的考點，配分相同或沒寫就選最核心的；其他小題真的在考別的主題才放次要主題。附圖給路徑，讓代理打開看。
   - `question_count`、`question_catalog.json`、`battle_pool.json`、全文搜尋都不含申論題。
 
 ## 對戰題目池（`battle_pool.json`）

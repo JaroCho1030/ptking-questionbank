@@ -953,11 +953,14 @@ def _find_question_y(page, number: int, body_x: float | None = None, min_y: floa
 
 # ---------------------------------------------------------------- 主流程
 
+TAG_FIELDS = ("topic", "tags", "topic_confidence", "topic_source", "secondary_topics", "alt_topic")
+
+
 def _load_existing_tags(json_path: Path) -> dict[str, dict]:
     if not json_path.exists():
         return {}
     data = json.loads(json_path.read_text("utf-8"))
-    return {q["id"]: {k: q.get(k) for k in ("topic", "tags", "topic_confidence", "topic_source", "secondary_topics", "alt_topic")} for q in data.get("questions", [])}
+    return {q["id"]: {k: q.get(k) for k in TAG_FIELDS} for q in data.get("questions", []) + (data.get("essays") or [])}
 
 
 def manual_pages(text: str, pdf_sha256: str) -> list[list[Line]]:
@@ -1089,9 +1092,15 @@ def assemble(header: dict, questions: list[dict], answer_map: dict, warnings: li
         "questions": result_questions,
         **({} if header.get("essays") is None else {"essays": [
             {"id": C.essay_id(roc_year, rnd, subj, e["number"]),
-             **{k: e[k] for k in ("number", "stem", "points", "has_figure", "figure", "figure_kind", "page", "review_flags")}}
+             **{k: e[k] for k in ("number", "stem", "points", "has_figure", "figure", "figure_kind", "page", "review_flags")},
+             **_kept_tags(keep.get(C.essay_id(roc_year, rnd, subj, e["number"])))}
             for e in header["essays"]]}),
     }
+
+
+def _kept_tags(tags: dict | None) -> dict:
+    """申論題沿用的主題標記；還沒標過就不加欄位。"""
+    return dict(tags) if tags and tags.get("topic") else {}
 
 
 def load_text_overrides() -> list[dict]:

@@ -12,6 +12,9 @@
         → 檢查（主題 code 必須在分類表、次要主題 clean_secondary、缺題列出）後寫回 data/json；
           誤植的 code 同樣先自動改回（normalize_code）
 
+申論題（混合卷才有）：同一套流程，匯出時加 --essays，一科一個批次檔 essays_<科目>.md（跨全部考期）；收件、匯入、人工覆寫的指令相同
+    python -m pipeline.tag --export-batches <資料夾> --essays
+
 跨科重判（2026-10-19，跨科規則修訂後用；docs/PIPELINE.md「複數主題的規則」）：
     python -m pipeline.tag --export-rejudge data/tagging/rejudge/batches --rejudge-conf 0.5,0.6
         → 主要主題與 alt_topic 一個本科一個別科的題目，子代理只選 A（維持）或 B（改用第二候選）
@@ -94,6 +97,13 @@ secondary_topics（次要主題）是可選的，預設給空陣列；全部題�
 
 
 SYSTEM_PROMPT = build_system_prompt(_tag_prompt_examples())
+
+# 申論題沿用同一份規則，只補申論題才有的情況
+ESSAY_PROMPT = SYSTEM_PROMPT.replace("多道選擇題", "多道申論題") + """
+申論題補充（和上面衝突時以這裡為準）：
+- 一題可能有好幾個小題。主要主題選配分最多的考點；配分相同或沒寫，選題目最核心的那個。
+- 其他小題真的在考另一個主題，才放進 secondary_topics（最多 2 個）；「不到十分之一」的比例不適用申論題，但各小題同屬一個主題時仍給空陣列。
+- 考選部不公布申論題答案，依題目判斷。"""
 
 TOOL_NAME = "tag_questions"
 
@@ -309,6 +319,11 @@ def select_todo(args):
                 break
 
 
+def all_items(data: dict) -> list[dict]:
+    """一份試卷裡可以標主題的題目：選擇題＋申論題。"""
+    return data["questions"] + (data.get("essays") or [])
+
+
 def tag(args) -> None:
     import anthropic
     client = anthropic.Anthropic()
@@ -364,6 +379,41 @@ def export_batches(args, out_dir: Path) -> None:
         print(f"{name}: {len(todo)} 題")
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), "utf-8")
     print(f"共 {total} 題，批次檔在 {out_dir}")
+
+
+def format_essays(topics: list[dict], other_topics: list[dict], essays: list[dict], name: str) -> str:
+    """分類表沿用 format_batch 的寫法，題目換成申論題（沒有選項與答案）；附圖給路徑，看得到圖的代理自己打開。"""
+    head = format_batch(topics, [], other_topics=other_topics, closing="").rstrip()
+    lines = []
+    for e in essays:
+        lines.append(f"\n### {e['id']}（{e['points']} 分）")
+        if e.get("figure"):
+            lines.append(f"（附圖，請打開看：{(C.DATA_DIR / e['figure']).resolve()}）")
+        lines.append(e["stem"])
+    return "\n".join([head, *lines, "", batch_closing(name, len(essays))])
+
+
+def export_essays(args, out_dir: Path) -> None:
+    """一科一個批次：申論題一份試卷只有兩三題，照試卷分會讓分類表重複幾十次。"""
+    tax = load_taxonomy()
+    todo: dict[str, list[dict]] = {}
+    for _, data in iter_files(args.only, args.subject):
+        todo.setdefault(data["exam"]["subject_code"], []).extend(
+            e for e in data.get("essays") or [] if e.get("topic_source") != "human" and (args.force or not e.get("topic")))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = out_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
+    for subj, essays in todo.items():
+        essays = essays[:args.limit]
+        if not essays:
+            continue
+        name = f"essays_{subj}"
+        body = format_essays(subject_topics(tax, subj), other_subject_topics(tax, subj), essays, name)
+        (out_dir / f"{name}.md").write_text(f"# 批次 {name}\n\n## 任務說明\n{ESSAY_PROMPT}\n\n{body}\n", "utf-8")
+        manifest[name] = {"subject": subj, "ids": [e["id"] for e in essays]}
+        print(f"{name}: {len(essays)} 題")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), "utf-8")
+    print(f"批次檔在 {out_dir}")
 
 
 REJUDGE_PROMPT = f"""你是台灣{C.CLASS_NAME}國家考試的資深出題委員與教師。
@@ -554,27 +604,29 @@ def import_results(results_dir: Path, batches_dir: Path) -> None:
         except (ValueError, KeyError, TypeError) as e:
             problems.append(f"{name}: 結果檔格式錯誤（{e}）")
             continue
-        jp = C.JSON_DIR / f"{m['json']}.json"
-        data = json.loads(jp.read_text("utf-8"))
         expected = set(m["ids"])
-        for q in data["questions"]:
-            if q["id"] not in expected:
-                continue
-            if q.get("topic_source") == "human":
-                continue
-            r = results.get(q["id"])
-            if r:
-                n_fixed += len(fix_result_codes(r, valid_codes, m.get("subject")))
-            err = apply_result(q, r, valid_codes) if r else "沒有結果"
-            if err:
-                problems.append(f"{q['id']}: {err}")
-                continue
-            n_ok += 1
-            n_secondary += bool(q["secondary_topics"])
+        # 申論批次跨很多份試卷，檔案由題目 ID 推得；選擇題批次就是 m["json"] 那一份
+        for key in sorted({"{}-{}/{}".format(*i.split("-")) for i in expected}):
+            jp = C.JSON_DIR / f"{key}.json"
+            data = json.loads(jp.read_text("utf-8"))
+            for q in all_items(data):
+                if q["id"] not in expected:
+                    continue
+                if q.get("topic_source") == "human":
+                    continue
+                r = results.get(q["id"])
+                if r:
+                    n_fixed += len(fix_result_codes(r, valid_codes, m.get("subject")))
+                err = apply_result(q, r, valid_codes) if r else "沒有結果"
+                if err:
+                    problems.append(f"{q['id']}: {err}")
+                    continue
+                n_ok += 1
+                n_secondary += bool(q["secondary_topics"])
+            save(jp, data)
         extra = set(results) - expected
         if extra:
             problems.append(f"{name}: 多出不在批次裡的 id {sorted(extra)[:5]}")
-        save(jp, data)
     print(f"匯入 {n_ok} 題；帶次要主題 {n_secondary} 題（{n_secondary / max(n_ok, 1):.0%}）"
           + (f"；誤植 code 自動改回 {n_fixed} 處" if n_fixed else ""))
     for line in problems:
@@ -596,7 +648,7 @@ def apply_overrides() -> None:
     n = 0
     for p, data in iter_files(None, None):
         changed = False
-        for q in data["questions"]:
+        for q in all_items(data):
             o = overrides.get(q["id"])
             if o:
                 q["topic"] = o["topic"].strip()
@@ -623,7 +675,7 @@ def remap(spec: str) -> None:
     n = 0
     for p, data in iter_files(None, None):
         changed = False
-        for q in data["questions"]:
+        for q in all_items(data):
             if q.get("topic") == old:
                 q["topic"] = new
                 changed = True
@@ -646,6 +698,7 @@ def main(argv=None):
     ap.add_argument("--apply-overrides", action="store_true")
     ap.add_argument("--remap", help="OLD=NEW")
     ap.add_argument("--export-batches", metavar="DIR", help="產生子代理批次檔（一份試卷一檔）")
+    ap.add_argument("--essays", action="store_true", help="--export-batches 時改匯出申論題（一科一檔）")
     ap.add_argument("--import-results", metavar="DIR", help="匯入子代理結果")
     ap.add_argument("--check-results", metavar="DIR", help="收件檢查子代理結果（不寫 data/json；有問題結束碼 1）")
     ap.add_argument("--fix", action="store_true", help="--check-results 時把誤植的 code 改回結果檔")
@@ -662,7 +715,7 @@ def main(argv=None):
     elif args.import_rejudge:
         import_rejudge(Path(args.import_rejudge), Path(args.batches_dir))
     elif args.export_batches:
-        export_batches(args, Path(args.export_batches))
+        (export_essays if args.essays else export_batches)(args, Path(args.export_batches))
     elif args.check_results:
         sys.exit(1 if check_results(Path(args.check_results), Path(args.batches_dir), args.fix) else 0)
     elif args.import_results:

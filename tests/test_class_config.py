@@ -190,7 +190,7 @@ def test_essay_points_override(monkeypatch):
     monkeypatch.setitem(C.CLASS, "paper", {"questions": 40, "minutes": 120, "overrides": [{"from": "115-1", "essay_points": 40}]})
     def errors(year, points):
         essays = [{"id": f"E{i}", "number": i, "stem": "題目", "points": p, "review_flags": []} for i, p in enumerate(points, 1)]
-        return check_essays({"id": "x", "roc_year": year, "round": 1, "subject_code": "NEURO"}, essays)[1]
+        return check_essays({"id": "x", "roc_year": year, "round": 1, "subject_code": "NEURO"}, essays, {})[1]
     assert errors(114, [25, 25]) == [] and errors(115, [20, 20]) == []
     assert errors(114, [20, 20]) and errors(115, [25, 25])
 

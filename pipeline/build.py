@@ -172,6 +172,15 @@ CREATE TABLE essay_questions (
     key_points   TEXT                -- 參考要點；還沒整理是 NULL
 );
 CREATE INDEX idx_essay_questions_exam ON essay_questions(exam_id, number);
+
+-- 申論題的主題，rank 同 question_topics；分開存，主題題數與正確率才不會算進申論題
+CREATE TABLE essay_question_topics (
+    question_id TEXT NOT NULL REFERENCES essay_questions(id),
+    topic_code  TEXT NOT NULL REFERENCES topics(code),
+    rank        INTEGER NOT NULL,
+    PRIMARY KEY (question_id, topic_code)
+);
+CREATE INDEX idx_essay_question_topics_topic ON essay_question_topics(topic_code);
 """
 
 
@@ -275,7 +284,16 @@ def read_figure(q: dict) -> bytes | None:
     return fig.read_bytes() if fig.exists() else None
 
 
-def _insert_essays(con: sqlite3.Connection, papers: list[tuple[dict, list[dict]]], key_points: dict[str, str]) -> int:
+def topic_rows(q: dict, valid: set[str]) -> list[tuple[str, str, int]]:
+    """一題的 (題目, 主題, rank)：rank 0 是主要主題，1–2 是次要；沒標主題就沒有。"""
+    if not q.get("topic"):
+        return []
+    extra = [c for c in dict.fromkeys((q.get("secondary_topics") or [])[:2]) if c in valid and c != q["topic"]]
+    return [(q["id"], c, i) for i, c in enumerate([q["topic"], *extra])]
+
+
+def _insert_essays(con: sqlite3.Connection, papers: list[tuple[dict, list[dict]]], key_points: dict[str, str],
+                   valid_topics: set[str]) -> int:
     """papers：[(exam, essays)]，只有混合卷；key_points：{id: 參考要點}。沒有申論題時什麼都不改。回傳題數。"""
     if not papers:
         return 0
@@ -286,6 +304,7 @@ def _insert_essays(con: sqlite3.Connection, papers: list[tuple[dict, list[dict]]
             con.execute("INSERT INTO essay_questions VALUES (?,?,?,?,?,?,?,?,?)",
                         (e["id"], ex["id"], ex["subject_code"], e["number"], e["stem"], e["points"],
                          read_figure(e) if e.get("figure") else None, e.get("figure_kind"), key_points.get(e["id"])))
+            con.executemany("INSERT INTO essay_question_topics VALUES (?,?,?)", topic_rows(e, valid_topics))
     return sum(len(essays) for _, essays in papers)
 
 
@@ -346,13 +365,7 @@ def build(version: str, release_base_url: str | None) -> None:
                  q["options"]["A"], q["options"]["B"], q["options"]["C"], q["options"]["D"],
                  ",".join(q["accepted_answers"]), q.get("official_answer"), int(q["is_voided"]),
                  q.get("correction_note"), int(bool(q.get("figure"))), q.get("group_id"), q.get("group_pos"), json.dumps(q.get("tags") or [], ensure_ascii=False)))
-            if q.get("topic"):
-                seen = {q["topic"]}
-                con.execute("INSERT INTO question_topics VALUES (?,?,0)", (q["id"], q["topic"]))
-                for c in (q.get("secondary_topics") or [])[:2]:
-                    if c in valid_topics and c not in seen:
-                        seen.add(c)
-                        con.execute("INSERT INTO question_topics VALUES (?,?,?)", (q["id"], c, len(seen) - 1))
+            con.executemany("INSERT INTO question_topics VALUES (?,?,?)", topic_rows(q, valid_topics))
             con.execute("INSERT INTO questions_fts VALUES (?,?,?,?,?,?)",
                         (q["id"], q["stem"], q["options"]["A"], q["options"]["B"], q["options"]["C"], q["options"]["D"]))
             if q.get("figure") and (image := read_figure(q)) is not None:
@@ -374,7 +387,7 @@ def build(version: str, release_base_url: str | None) -> None:
         for i, t in enumerate(tax_s["topics"], start=1):
             con.execute("INSERT INTO topics VALUES (?,?,?,?,?)", (t["code"], s["code"], t["name"], t.get("group"), i))
 
-    n_essays = _insert_essays(con, essay_papers, key_points)
+    n_essays = _insert_essays(con, essay_papers, key_points, valid_topics)
     catalog = make_question_catalog(version, catalog_entries)
     n_expl, n_flag, n_stale = _insert_explanations(con, all_questions)
     if n_stale:
@@ -413,7 +426,7 @@ def build(version: str, release_base_url: str | None) -> None:
     (C.DIST_DIR / "question_catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), "utf-8")
     print(f"question_catalog → {C.DIST_DIR / 'question_catalog.json'}（{catalog['question_count']} 題）")
     print(f"questions.sqlite {db_path.stat().st_size / 1e6:.1f} MB，{q_total} 題（詳解 {n_expl} 題），版本 {version}"
-          + (f"，申論 {n_essays} 題（有要點 {sum(e['id'] in key_points for _, es in essay_papers for e in es)} 題）" if n_essays else ""))
+          + (f"，申論 {n_essays} 題（有要點 {sum(e['id'] in key_points for _, es in essay_papers for e in es)} 題、有主題 {sum(bool(e.get('topic')) for _, es in essay_papers for e in es)} 題）" if n_essays else ""))
     print(f"manifest → {C.DIST_DIR / 'manifest.json'}")
     print(f"battle_pool → {C.DIST_DIR / 'battle_pool.json'}（{battle_pool['question_count']} 題）")
 

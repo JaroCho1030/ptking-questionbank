@@ -92,7 +92,30 @@ def missing_papers(papers: set[tuple[str, str]]) -> list[str]:
     return errors + [f"{key}: 不在 class.yaml 的 moex.rounds" for key in sorted({k for k, _ in papers} - set(C.EXPECTED_ROUNDS))]
 
 
-def check_essays(exam: dict, essays: list[dict]) -> tuple[list[dict], list[str]]:
+def topic_reasons(q: dict, topics: dict) -> list[str]:
+    """主題標記要人看的原因；選擇題與申論題共用。"""
+    reasons = []
+    if q.get("topic"):
+        if q["topic"] not in topics:
+            reasons.append(f"topic 不在分類表：{q['topic']}")
+        elif (q.get("topic_confidence") or 0) < C.TAG_LOW_CONFIDENCE and q.get("topic_source") == "llm":
+            reasons.append(f"主題信心低 {q['topic_confidence']:.2f}")
+    sec = q.get("secondary_topics") or []
+    if sec and not q.get("topic"):
+        reasons.append("有次要主題但沒有主要主題")
+    if len(sec) > 2:
+        reasons.append(f"次要主題超過 2 個：{sec}")
+    if len(set(sec)) != len(sec):
+        reasons.append(f"次要主題重複：{sec}")
+    for c in sec:
+        if c not in topics:
+            reasons.append(f"次要主題不在分類表：{c}")
+        elif c == q.get("topic"):
+            reasons.append(f"次要主題與主要主題相同：{c}")
+    return reasons
+
+
+def check_essays(exam: dict, essays: list[dict], topics: dict) -> tuple[list[dict], list[str]]:
     """混合卷的申論題 → (審核列, 結構錯誤)。題號或配分不對通常是切錯題。"""
     label, errors = exam["id"], []
     if not essays:
@@ -110,9 +133,10 @@ def check_essays(exam: dict, essays: list[dict]) -> tuple[list[dict], list[str]]
             reasons.append("題目空白")
         if leftovers := sorted({ch for ch in e["stem"] if _is_radical(ch)}):
             reasons.append(f"部首字殘留 {''.join(leftovers)}")
+        reasons += topic_reasons(e, topics)
         if reasons:
             rows.append({"id": e["id"], "reasons": "；".join(dict.fromkeys(reasons)), "stem": e["stem"][:60], "answer": "",
-                         "topic": "", "alt_topic": "", "note": "", "source_q": exam.get("source_q") or ""})
+                         "topic": e.get("topic") or "", "alt_topic": e.get("alt_topic") or "", "note": "", "source_q": exam.get("source_q") or ""})
     return rows, errors
 
 
@@ -142,7 +166,7 @@ def validate_file(data: dict, topics: dict,
             errors.append(f"{label}: 重複題幹 x{n}: {stem[:30]}…")
 
     if "essays" in data:
-        r, e = check_essays(exam, data["essays"])
+        r, e = check_essays(exam, data["essays"], topics)
         rows += r
         errors += e
 
@@ -174,23 +198,7 @@ def validate_file(data: dict, topics: dict,
             reasons.append(f"部首字殘留 {''.join(leftovers)}")
         if q["has_figure"] and not q.get("figure"):
             reasons.append("疑似附圖但沒有裁到圖")
-        if q.get("topic"):
-            if q["topic"] not in topics:
-                reasons.append(f"topic 不在分類表：{q['topic']}")
-            elif (q.get("topic_confidence") or 0) < C.TAG_LOW_CONFIDENCE and q.get("topic_source") == "llm":
-                reasons.append(f"主題信心低 {q['topic_confidence']:.2f}")
-        sec = q.get("secondary_topics") or []
-        if sec and not q.get("topic"):
-            reasons.append("有次要主題但沒有主要主題")
-        if len(sec) > 2:
-            reasons.append(f"次要主題超過 2 個：{sec}")
-        if len(set(sec)) != len(sec):
-            reasons.append(f"次要主題重複：{sec}")
-        for c in sec:
-            if c not in topics:
-                reasons.append(f"次要主題不在分類表：{c}")
-            elif c == q.get("topic"):
-                reasons.append(f"次要主題與主要主題相同：{c}")
+        reasons += topic_reasons(q, topics)
         if q["id"] in explanations:
             r, e = check_explanation(q, explanations[q["id"]])
             reasons += r
@@ -212,7 +220,7 @@ def main(argv=None):
 
     tax = load_taxonomy()
     all_rows, all_errors = [], []
-    total, tagged, voided, figures, grouped, group_ids, n_essays = 0, 0, 0, 0, 0, set(), 0
+    total, tagged, voided, figures, grouped, group_ids, n_essays, n_essay_topics = 0, 0, 0, 0, 0, set(), 0, 0
     expl = {(d, s): entries for d, s, entries in iter_explanation_files()}
     seen_papers = set()
     for path, data in iter_json_files():
@@ -225,6 +233,7 @@ def main(argv=None):
         all_rows += rows
         all_errors += errors
         n_essays += len(data.get("essays") or [])
+        n_essay_topics += sum(bool(e.get("topic")) for e in data.get("essays") or [])
         for q in data["questions"]:
             total += 1
             tagged += bool(q.get("topic"))
@@ -251,7 +260,7 @@ def main(argv=None):
         w.writerows(all_rows)
 
     print(f"題目總數 {total}，已標主題 {tagged}，送分 {voided}，附圖 {figures}，題組 {len(group_ids)} 組 {grouped} 題，詳解 {n_expl} 則（通過 {n_pass}）"
-          + (f"，申論 {n_essays} 題（有要點 {len(key_points)} 題）" if n_essays else ""))
+          + (f"，申論 {n_essays} 題（有要點 {len(key_points)} 題、有主題 {n_essay_topics} 題）" if n_essays else ""))
     print(f"待審核 {len(all_rows)} 題 → {out}（已審略過 {n_reviewed} 題）")
     for e in all_errors:
         print("[error]", e)

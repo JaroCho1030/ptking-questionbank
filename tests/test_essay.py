@@ -5,9 +5,9 @@ import sqlite3
 import pymupdf
 import pytest
 
-from pipeline import build as B, config as C
+from pipeline import build as B, config as C, tag as T
 from pipeline.paper_format import Line, split_essays
-from pipeline.parse import assemble, crop_figures, parse_pages
+from pipeline.parse import _load_existing_tags, assemble, crop_figures, parse_pages
 from pipeline.validate import validate_file
 from tests.test_battle_pool import question
 
@@ -195,3 +195,70 @@ def test_build_without_essays_keeps_the_schema(tmp_path, monkeypatch):
 def test_essay_figure_outside_folder_is_rejected(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="figure"):
         built(tmp_path, monkeypatch, mixed(figure="../secret.txt"))
+
+
+# ---------------------------------------------------------------- 主題
+
+TAGGED = {"topic": "NEURO-STROKE", "secondary_topics": ["NEURO-SCI"], "tags": ["甲"], "topic_confidence": 0.8, "topic_source": "llm", "alt_topic": None}
+
+
+def two_topics():
+    return [t["code"] for t in C.load_taxonomy()["subjects"][0]["topics"][:2]]
+
+
+def test_build_writes_essay_topics_apart(tmp_path, monkeypatch):
+    a, b = two_topics()
+    data = mixed()
+    data["essays"][0].update(TAGGED, topic=a, secondary_topics=[b, a])
+    con = built(tmp_path, monkeypatch, data)
+    assert con.execute("SELECT * FROM essay_question_topics ORDER BY rank").fetchall() == [
+        ("113-2-NEURO-E01", a, 0), ("113-2-NEURO-E01", b, 1)]
+    assert con.execute("SELECT count(*) FROM question_topics").fetchone() == (0,)
+
+
+def test_bad_essay_topics_enter_review_queue():
+    data = mixed()
+    data["essays"][0].update(TAGGED, topic_confidence=0.3)
+    data["essays"][1].update(TAGGED, topic="NOPE", secondary_topics=[])
+    rows, errors = validate_file(data, {"NEURO-STROKE": {}, "NEURO-SCI": {}})
+    assert errors == [] and [r["reasons"] for r in rows] == ["主題信心低 0.30", "topic 不在分類表：NOPE"]
+
+
+def test_reparse_keeps_essay_topics(tmp_path):
+    header, questions, _ = parse_pages(computer_paper(), 1)
+    data = assemble(header, questions, {}, [], 113, 2, "NEURO", {}, "1")
+    data["essays"][0].update(TAGGED)
+    path = tmp_path / "NEURO.json"
+    path.write_text(json.dumps(data), "utf-8")
+    header, questions, _ = parse_pages(computer_paper(), 1)
+    again = assemble(header, questions, {}, [], 113, 2, "NEURO", {}, "1", _load_existing_tags(path))
+    assert again["essays"] == data["essays"]
+    assert "topic" not in again["essays"][1]
+
+
+def test_tag_essays_round_trip(tmp_path, monkeypatch):
+    """匯出一科一檔（跨考期）→ 收件 → 匯入 → 人工覆寫；選擇題不動。"""
+    a, b = two_topics()
+    monkeypatch.setattr(C, "JSON_DIR", tmp_path / "json")
+    monkeypatch.setattr(C, "REVIEW_DIR", tmp_path)
+    for year in (112, 113):
+        data = json.loads(json.dumps(mixed()).replace("113-2-", f"{year}-2-"))
+        (tmp_path / f"json/{year}-2").mkdir(parents=True)
+        (tmp_path / f"json/{year}-2/NEURO.json").write_text(json.dumps(data), "utf-8")
+    batches, results = tmp_path / "batches", tmp_path / "results"
+    T.main(["--export-batches", str(batches), "--essays"])
+    ids = json.loads((batches / "manifest.json").read_text())["essays_NEURO"]["ids"]
+    assert ids == [f"{y}-2-NEURO-E0{n}" for y in (112, 113) for n in (1, 2)]
+    text = (batches / "essays_NEURO.md").read_text()
+    assert "申論題補充" in text and "答案：" not in text and all(f"### {i}（" in text for i in ids)
+    results.mkdir()
+    (results / "essays_NEURO.json").write_text(json.dumps({"batch": "essays_NEURO", "results": [
+        {"id": i, "topic": a, "confidence": 0.8, "tags": ["x"], "alt_topic": b, "secondary_topics": []} for i in ids]}))
+    assert T.check_results(results, batches) == 0
+    T.main(["--import-results", str(results), "--batches-dir", str(batches)])
+    (tmp_path / "topic_overrides.csv").write_text(f"id,topic,tags,secondary\n113-2-NEURO-E02,{b},,\n")
+    T.main(["--apply-overrides"])
+    got = {e["id"]: (e["topic"], e["topic_source"]) for y in (112, 113)
+           for e in json.loads((tmp_path / f"json/{y}-2/NEURO.json").read_text())["essays"]}
+    assert got == {**{i: (a, "llm") for i in ids[:3]}, ids[3]: (b, "human")}
+    assert not any(q["topic"] for q in json.loads((tmp_path / "json/113-2/NEURO.json").read_text())["questions"])
