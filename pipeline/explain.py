@@ -213,11 +213,11 @@ def reference_problems(e: dict) -> list[str]:
     refs = e.get("references")
     if not isinstance(refs, list) or not refs:
         return problems + ["【爭議】題 references 須為非空陣列"]
-    return problems + reference_entry_problems(refs)
+    return problems + reference_entry_problems(refs, need_note=True)
 
 
-def reference_entry_problems(refs) -> list[str]:
-    """逐筆檢查參考資料：四欄都要有，網址要完整。"""
+def reference_entry_problems(refs, need_note: bool = False) -> list[str]:
+    """逐筆檢查參考資料：名稱、網址、章節都要有，網址要完整；說明只有【爭議】題必填。"""
     if not isinstance(refs, list):
         return ["references 須為陣列"]
     problems = []
@@ -227,6 +227,8 @@ def reference_entry_problems(refs) -> list[str]:
             continue
         for key in REFERENCE_FIELDS:
             value = ref.get(key)
+            if key == "note" and not need_note and (value is None or isinstance(value, str)):
+                continue
             if not isinstance(value, str) or not value.strip():
                 problems.append(f"references[{i}].{key} 須為非空文字")
             elif key == "url" and not _source_url(value):
@@ -240,11 +242,11 @@ def is_human(e: dict) -> bool:
 
 
 def shown_references(e: dict) -> list[dict] | None:
-    """要在 App 顯示的參考資料，每筆只留固定四欄；沒開顯示或沒有資料回 None。"""
+    """要在 App 顯示的參考資料，每筆只留固定四欄（沒寫說明存空字串）；沒開顯示或沒有資料回 None。"""
     refs = e.get("references")
     if e.get("show_references") is not True or not refs:
         return None
-    return [{k: r[k] for k in REFERENCE_FIELDS} for r in refs]
+    return [{k: r.get(k) or "" for k in REFERENCE_FIELDS} for r in refs]
 
 
 def extras_problems(e: dict) -> list[str]:
@@ -263,10 +265,11 @@ def extras_problems(e: dict) -> list[str]:
 
 def format_problems(q: dict, e: dict) -> list[str]:
     """檢查一則詳解的欄位與字數（explain 的 apply 與 validate 共用）。回傳問題清單，空 = 合格。
-    字數超過上限但在容許範圍（EXPLAIN_LENGTH_TOLERANCE）內算合格。"""
+    字數超過上限但在容許範圍（EXPLAIN_LENGTH_TOLERANCE）內算合格；人工詳解（is_human）不限字數，上限只當建議值。"""
     probs = reference_problems(e)
     wc, wo, tk = e.get("why_correct"), e.get("why_others"), e.get("takeaway")
-    max_wc, max_tk, max_wo = hard_limit(correct_limit(q)), hard_limit(C.EXPLAIN_MAX_TAKEAWAY), hard_limit(C.EXPLAIN_MAX_OTHER)
+    limits = correct_limit(q), C.EXPLAIN_MAX_TAKEAWAY, C.EXPLAIN_MAX_OTHER
+    max_wc, max_tk, max_wo = (float("inf") if is_human(e) else hard_limit(n) for n in limits)
     if not isinstance(wc, str) or not wc.strip():
         probs.append("why_correct 空白")
     elif text_len(wc) > max_wc:

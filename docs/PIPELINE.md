@@ -162,7 +162,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 
 - 範圍：全部收錄年份（`EXPLAIN_MIN_YEAR = 105`，2026-11-03 起）。送分題、多正解、題組、附圖題都生成。
 - 三段（JSON 欄位）：`why_correct`（為什麼是這個答案，2–3 句、≤ 120 字；多正解 ≤ 160 字）、`why_others`（其他每個選項各一句為什麼不對，`{"A": "…"}`，只含非正解選項、每項 ≤ 40 字）、`takeaway`（考點或記法一句，≤ 50 字）。
-  - 字數算法（`explain.text_len`）：中文字與標點各算 1，一個英文單字或一串數字算 1，空白不算。上限常數在 `config.py`（`EXPLAIN_MAX_*`）。格式檢查容許超過上限 20%（`EXPLAIN_LENGTH_TOLERANCE`；120 → 144、160 → 192、40 → 48、50 → 60），給寫手的提示仍寫原上限。只因格式不通過的題，規則放寬後變合格的會自動重跑（沒審過，不能直接改成通過）。
+  - 字數算法（`explain.text_len`）：中文字與標點各算 1，一個英文單字或一串數字算 1，空白不算。上限常數在 `config.py`（`EXPLAIN_MAX_*`）。格式檢查容許超過上限 20%（`EXPLAIN_LENGTH_TOLERANCE`；120 → 144、160 → 192、40 → 48、50 → 60），給寫手的提示仍寫原上限。人工詳解（`source = human` 且 `label` 不是 `ai`）不限字數，上限只當建議值。只因格式不通過的題，規則放寬後變合格的會自動重跑（沒審過，不能直接改成通過）。
 - 精確細節（量表第幾項、清單項數、天數或年齡範圍）沒把握就不寫；考點不列不完整的清單（試跑時審稿者擋下的錯多半是這類）。
 - 繁體中文，專有名詞第一次出現附英文；一般詳解不引用書名、頁碼、指引年份。標示【爭議】的詳解依下節附上已查證的出處。詳解不出現「AI」「我」「考選部指出」。
 - 特殊題：送分題 `why_correct` 寫「考選部公告一律給分」＋爭議點、`why_others` 可空；多正解每個承認答案各說一遍、`why_others` 只含未承認的選項；答案被更正的以 `accepted_answers` 為準、可提一句原公布答案為何不對；題組整組題幹背景一起給、每題各一則；附圖題把圖一起給（寫手與審稿者都看），題組裡掛在前面題目的附圖也一起給、標「同組第 N 題的附圖」（`explain.figure_sources`；2026-11-04 補，之前後面的題看不到前題的圖，19 題重做後 18 題通過）。
@@ -170,7 +170,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 ### 【爭議】詳解的參考資料
 
 - 凡標示【爭議】的詳解，初稿、改寫與人工修訂都必須附來源。多正解或送分本身不代表有爭議。
-- 在 `why_correct` 先交代官方採計方式，再用【爭議】說明有疑義的選項與理由，緊接 `〔來源：…〕`。簡短出處須能離線辨識，例如論文 DOI，或規範名稱及條號，並計入原字數上限。保留 `accepted_answers` 與 `is_voided`，不因爭議改變計分。
+- 在 `why_correct` 先交代官方採計方式，再用【爭議】說明有疑義的選項與理由，緊接 `〔來源：…〕`。簡短出處須能離線辨識，例如論文 DOI，或規範名稱及條號，並計入原字數上限（人工詳解不限）。保留 `accepted_answers` 與 `is_voided`，不因爭議改變計分。
 - 詳解 JSON 另以 `references` 陣列保存至少一筆完整來源。每筆包含 `title`（資料名稱）、`url`（原文或 DOI 永久連結）、`locator`（適用版本及章節、條號、頁碼或研究段落）、`note`（支持哪項主張及其限制）。每個爭議點都要能對應到來源。
 - 離線檢查涵蓋三段詳解。任何一段出現【爭議】，都會檢查 `why_correct` 的標示順序與簡短出處、`references` 每筆必填文字及 HTTP(S) 網址格式。缺漏時，生成與匯入判為格式錯誤；已標 `pass` 的詳解會使 `validate --strict` 和直接執行 `build` 失敗。完整來源保存在詳解 JSON，SQLite 沿用三段文字，保留簡短出處。
 - 離線檢查不連線。審稿時逐筆核對原文，優先使用主管機關公告、原始研究或專業教材。法規題核對考試當時適用的版本。官方答案只能證明採計方式，不能單獨作為爭議主張的依據。
@@ -227,11 +227,11 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
 - `status`：`pass`／`rejected`／`pending`（寫了還沒審完）。人工改寫：直接改三段、`source` 設 `human`、`status` 設 `pass`（答案被更正後要人工改內容並更新 `answers_hash`）；`source = human` 的題 AI 不會重寫。
 - 人工改寫另有兩個選填欄位：
   - `label`：`human`＝App 標「人工詳解」；`ai`＝人工只改了錯字，App 照舊標 AI 產生。沒有這欄的 `source = human` 視為人工詳解。
-  - `show_references`：`true` 才把 `references` 放進題庫給 App 顯示，沒有這欄視為 `false`。一般詳解（不只【爭議】）也可以附參考資料；開了顯示就要至少一筆，而且名稱、網址、章節、說明四欄都有。
+  - `show_references`：`true` 才把 `references` 放進題庫給 App 顯示，沒有這欄視為 `false`。一般詳解（不只【爭議】）也可以附參考資料；開了顯示就要至少一筆，而且名稱、網址、章節都有。`note`（說明）選填，沒寫時 `refs` 裡是空字串；【爭議】題每筆仍必填。
 - `build` 只把 `status = pass` 且 `answers_hash` 與現況一致（答案沒被更正過）的題寫進 SQLite `explanations(question_id, why_correct, why_others, takeaway, model, generated_at)`；`why_others` 存 JSON 字串。`schema_version` 維持 1（舊 App 不讀這張表照常可用）。manifest 加 `explanation_count`。
 - 不通過、但 `review.fails` 只有 `blind_mismatch`／`answer_disputed` 的（人工結論不是 `exclude`、`rewrite`）寫進另一張 `explanations_flagged`，多一欄 `flags`（逗號分隔），App 顯示時加標示；`reasoning_error`、`format` 照舊不收錄（`explain.display_flags`）。答案被更正的一樣不收錄。數量記在 `meta.flagged_explanation_count`，manifest 不加欄位。Release 說明的詳解題數與增減算兩張表的合計。
 - 人工詳解或開了參考資料的題，另寫進 `explanation_extras(question_id, is_human, refs)`；`refs` 是 JSON 陣列 `[{title,url,locator,note}]`，沒開顯示就是 NULL。只放 App 看得到詳解的題；舊 App 不讀這張表，`schema_version` 不變。
-- `validate` 檢查：會顯示的詳解（含帶標示）的 `label`、`show_references` 與開了顯示的參考資料；status 合法、題目存在；`status = pass` 的欄位齊、字數上限、`why_others` 的 key 都是該題存在且非正解的選項、非送分題每個非正解選項都有（以上錯了算結構錯誤，`--strict` 會失敗）；`pass` 的 `answers_hash` 與現況不一致 → 審核清單（原因 `explanation_stale`）。
+- `validate` 檢查：會顯示的詳解（含帶標示）的 `label`、`show_references` 與開了顯示的參考資料；status 合法、題目存在；`status = pass` 的欄位齊、字數上限（人工詳解不檢查）、`why_others` 的 key 都是該題存在且非正解的選項、非送分題每個非正解選項都有（以上錯了算結構錯誤，`--strict` 會失敗）；`pass` 的 `answers_hash` 與現況不一致 → 審核清單（原因 `explanation_stale`）。
 
 ## 考選部網站與 PDF（2026-10 觀察）
 

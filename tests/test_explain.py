@@ -150,6 +150,11 @@ def test_format_problems():
     gm = {"why_correct": "字" * 192, "why_others": {"C": "c", "D": "d"}, "takeaway": "記。"}
     assert X.format_problems(multi, gm) == []
     assert any("why_correct 193 字 > 192" in p for p in X.format_problems(multi, dict(gm, why_correct="字" * 193)))
+    # 人工詳解的字數只是建議值，其他檢查照舊；label = ai（只改錯字）照 AI 的上限
+    long = dict(why_correct="字" * 500, takeaway="字" * 200, why_others={k: "字" * 200 for k in "ABD"}, source="human")
+    assert X.format_problems(q, long) == X.format_problems(q, dict(long, label="human")) == []
+    assert len(X.format_problems(q, dict(long, label="ai"))) == len(X.format_problems(q, dict(long, source="llm"))) == 5
+    assert X.format_problems(q, dict(long, takeaway=" ")) == ["takeaway 空白"]
     voided = _q("114-2-NEURO-043", accepted=(), voided=True)
     assert X.format_problems(voided, dict(good, why_others={})) == []
 
@@ -564,7 +569,8 @@ def test_explanation_row_skips_what_app_cannot_see():
 
 
 BAD_SHOWN = [dict(references=[{**REF, "url": "javascript:alert(1)"}], show_references=True),
-             dict(references=[{**REF, "note": ""}], show_references=True),
+             dict(references=[{**REF, "locator": ""}], show_references=True),
+             dict(references=[{**REF, "note": 5}], show_references=True),
              dict(show_references=True), dict(references=[], show_references=True)]
 
 
@@ -578,6 +584,18 @@ def test_shown_references_must_be_complete(tmp_path, monkeypatch, bad, flagged):
     with pytest.raises(ValueError, match="references"):
         B.build("2026.12.26-1", None)
     assert any("references" in p for p in V.check_explanation(qs[0], _entry(qs[0], **state, **bad))[1])
+
+
+@pytest.mark.parametrize("ref", [{**REF, "note": ""}, {**REF, "note": None}, {k: v for k, v in REF.items() if k != "note"}])
+def test_note_is_optional_except_disputes(ref):
+    """說明選填，題庫裡一律存空字串；【爭議】題每筆都要寫支持哪個論點。"""
+    from pipeline import validate as V
+    from pipeline.build import explanation_row
+    q = _q("114-2-NEURO-001")
+    e = _entry(q, references=[ref], show_references=True)
+    assert V.check_explanation(q, e)[1] == []
+    assert json.loads(explanation_row(q, e)["extra"][2]) == [{**REF, "note": ""}]
+    assert X.reference_problems({**_disputed(q), "references": [ref]}) == ["references[0].note 須為非空文字"]
 
 
 @pytest.mark.parametrize("bad", [dict(label="robot"), dict(show_references="yes")])
