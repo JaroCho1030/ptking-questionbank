@@ -61,6 +61,7 @@ App 端怎麼使用題庫（篩選、統計、更新）不在這裡。
 - 考試規則（13.4，`class.yaml` 來的）：`exam_rules(class_code, class_name, pass_score, zero_fails)` 一列；`subjects` 加 `min_score`（單科門檻，NULL＝沒有）、`paper_questions`、`paper_minutes`（題庫裡最新一次考試的每卷題數與分鐘，隨機組卷用）；`exams` 加 `duration_minutes`（那份試卷的考試時間）。舊卷的題數以 `exams.question_count` 為準。
 - **申論題**：混合卷的試卷 JSON 多一個 `essays`，沒有申論題的卷沒有這個欄位。每題 `id`、`number`、`stem`（含小題，段落以換行分開）、`points`（配分）、`has_figure`、`figure`、`figure_kind`、`page`、`review_flags`。
   - SQLite：題庫裡有申論題才加 `essay_questions` 表（附圖直接放 `figure` 欄；`key_points` 是參考要點，還沒整理是 NULL）與 `exams.essay_points`（申論配分，選擇題滿分＝100 減它）；沒有申論題的題庫結構不變，`schema_version` 維持 1。
+  - 參考要點寫在 `data/key_points/{年-次}.md`，一期一檔：`## 題目ID` 開始一題，`# ` 是分組標題（小題或面向，可省），其餘一行一點、不折行、不加項目符號；`> ` 開頭是出處與審核備註，不進題庫。`build` 把去掉備註的文字放進 `key_points`。ID 不存在、放錯考期、標題底下沒有要點、兩點相同，`validate` 是結構錯誤、`build` 會停下（`pipeline/key_points.py`）。
   - `question_count`、`question_catalog.json`、`battle_pool.json`、全文搜尋都不含申論題。
 
 ## 對戰題目池（`battle_pool.json`）

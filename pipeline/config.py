@@ -24,6 +24,7 @@ FIGURE_WEBP_QUALITY = 85            # 2026-10 實測：113 年 29 張 6.6 MB(PNG
 MANUAL_DIR = DATA_DIR / "manual_text"   # 掃描卷的人工謄本 {年-次}/{科目}.txt（進 git）
 REVIEW_DIR = DATA_DIR / "review"    # 待人工檢查清單（進 git）
 EXPLANATION_DIR = DATA_DIR / "explanations"  # AI 詳解（進 git；.batches/ 是 explain 的中間檔，不進 git）
+KEY_POINTS_DIR = DATA_DIR / "key_points"      # 申論題參考要點 {年-次}.md（進 git）
 DIST_DIR = CLASS_DIR / "dist"       # build 產物（gitignore）
 TAXONOMY_PATH = CLASS_DIR / "taxonomy" / "taxonomy.yaml"
 TAXONOMY_DOC_PATH = CLASS_DIR / "docs" / "TAXONOMY.md"

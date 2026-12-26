@@ -8,6 +8,7 @@
     - 每科 80 題、題號連續、四個選項都有文字、題幹不空
     - 應有的試卷都在、沒有多的回合（class.yaml 有寫 moex.rounds 才查）
     - 申論題（混合卷才有 essays）：至少一題、題號連續、每題都有配分而且合計等於 class.yaml 的 essay_points（預設 50）
+    - 申論題參考要點 data/key_points/*.md：題目存在、放對考期、格式合格（沒有要點的題不算錯）
     - 答案：非送分題沒有 accepted_answers 是結構錯誤；字母只在 A-D
     - 試卷的 exam.warnings：一則一列進審核清單，id 是試卷 id
     - 同一科內重複題（題幹與選項都相同，通常代表解析把兩題黏在一起）
@@ -34,6 +35,7 @@ from pathlib import Path
 
 from . import config as C
 from .explain import answers_hash, display_flags, extras_problems, format_problems, iter_explanation_files, STATUSES
+from .key_points import essay_ids, load_key_points
 from .textnorm import _is_radical
 
 def load_reviewed(path: Path | None = None) -> set[tuple[str, str]]:
@@ -233,6 +235,8 @@ def main(argv=None):
                 group_ids.add(q["group_id"])
 
     all_errors += missing_papers(seen_papers)
+    key_points, errors = load_key_points(essay_ids())
+    all_errors += errors
     for d, s in sorted(set(expl) - seen_papers):
         all_errors.append(f"data/explanations/{d}/{s}.json: 沒有對應的試卷")
     n_pass = sum(e.get("status") == "pass" for entries in expl.values() for e in entries.values())
@@ -247,7 +251,7 @@ def main(argv=None):
         w.writerows(all_rows)
 
     print(f"題目總數 {total}，已標主題 {tagged}，送分 {voided}，附圖 {figures}，題組 {len(group_ids)} 組 {grouped} 題，詳解 {n_expl} 則（通過 {n_pass}）"
-          + (f"，申論 {n_essays} 題" if n_essays else ""))
+          + (f"，申論 {n_essays} 題（有要點 {len(key_points)} 題）" if n_essays else ""))
     print(f"待審核 {len(all_rows)} 題 → {out}（已審略過 {n_reviewed} 題）")
     for e in all_errors:
         print("[error]", e)

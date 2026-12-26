@@ -27,6 +27,7 @@ from pathlib import Path
 from . import config as C
 from .explain import (answers_hash, display_flags, extras_problems, is_human, iter_explanation_files, reference_problems,
                       shown_references)
+from .key_points import essay_ids, load_key_points
 
 SCHEMA_VERSION = 1
 BATTLE_MAX_CHARS = 150
@@ -274,17 +275,17 @@ def read_figure(q: dict) -> bytes | None:
     return fig.read_bytes() if fig.exists() else None
 
 
-def _insert_essays(con: sqlite3.Connection, papers: list[tuple[dict, list[dict]]]) -> int:
-    """papers：[(exam, essays)]，只有混合卷。沒有申論題時什麼都不改。回傳題數。"""
+def _insert_essays(con: sqlite3.Connection, papers: list[tuple[dict, list[dict]]], key_points: dict[str, str]) -> int:
+    """papers：[(exam, essays)]，只有混合卷；key_points：{id: 參考要點}。沒有申論題時什麼都不改。回傳題數。"""
     if not papers:
         return 0
     con.executescript(ESSAY_SQL)
     for ex, essays in papers:
         con.execute("UPDATE exams SET essay_points = ? WHERE id = ?", (sum(e["points"] for e in essays), ex["id"]))
         for e in essays:
-            con.execute("INSERT INTO essay_questions VALUES (?,?,?,?,?,?,?,?,NULL)",
+            con.execute("INSERT INTO essay_questions VALUES (?,?,?,?,?,?,?,?,?)",
                         (e["id"], ex["id"], ex["subject_code"], e["number"], e["stem"], e["points"],
-                         read_figure(e) if e.get("figure") else None, e.get("figure_kind")))
+                         read_figure(e) if e.get("figure") else None, e.get("figure_kind"), key_points.get(e["id"])))
     return sum(len(essays) for _, essays in papers)
 
 
@@ -303,6 +304,9 @@ def build(version: str, release_base_url: str | None) -> None:
                 problems = list(dict.fromkeys(reference_problems(entry) + extras_problems(entry)))
                 if problems:
                     raise ValueError(f"{qid}: " + "；".join(problems))
+    key_points, problems = load_key_points(essay_ids())
+    if problems:
+        raise ValueError("；".join(problems))
     C.DIST_DIR.mkdir(parents=True, exist_ok=True)
     db_path = C.DIST_DIR / "questions.sqlite"
     # 連同殘留的 -journal／-wal／-shm 一起刪，否則新檔開啟時會被當成 hot journal 回滾
@@ -370,7 +374,7 @@ def build(version: str, release_base_url: str | None) -> None:
         for i, t in enumerate(tax_s["topics"], start=1):
             con.execute("INSERT INTO topics VALUES (?,?,?,?,?)", (t["code"], s["code"], t["name"], t.get("group"), i))
 
-    n_essays = _insert_essays(con, essay_papers)
+    n_essays = _insert_essays(con, essay_papers, key_points)
     catalog = make_question_catalog(version, catalog_entries)
     n_expl, n_flag, n_stale = _insert_explanations(con, all_questions)
     if n_stale:
@@ -409,7 +413,7 @@ def build(version: str, release_base_url: str | None) -> None:
     (C.DIST_DIR / "question_catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), "utf-8")
     print(f"question_catalog → {C.DIST_DIR / 'question_catalog.json'}（{catalog['question_count']} 題）")
     print(f"questions.sqlite {db_path.stat().st_size / 1e6:.1f} MB，{q_total} 題（詳解 {n_expl} 題），版本 {version}"
-          + (f"，申論 {n_essays} 題" if n_essays else ""))
+          + (f"，申論 {n_essays} 題（有要點 {sum(e['id'] in key_points for _, es in essay_papers for e in es)} 題）" if n_essays else ""))
     print(f"manifest → {C.DIST_DIR / 'manifest.json'}")
     print(f"battle_pool → {C.DIST_DIR / 'battle_pool.json'}（{battle_pool['question_count']} 題）")
 
