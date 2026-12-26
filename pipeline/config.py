@@ -46,6 +46,20 @@ def _exam_key(spec: str) -> tuple[int, int]:
     return int(y), int(r)
 
 
+# AI 詳解的字數上限（字數算法見 explain.text_len）；類科可用 class.yaml 的 explain_limits 蓋過
+EXPLAIN_LIMITS_DEFAULT = {
+    "why_correct": 120,
+    "why_correct_multi": 160,   # 多正解題的 why_correct（每個承認答案都要說）
+    "why_others": 40,           # why_others 每個選項的上限
+    "takeaway": 50,
+}
+
+
+def explain_limits(cfg: dict) -> dict[str, int]:
+    """這個類科的詳解字數上限；沒寫的項目用預設。"""
+    return {**EXPLAIN_LIMITS_DEFAULT, **(cfg.get("explain_limits") or {})}
+
+
 def load_class_config(path: Path) -> dict:
     """讀類科設定檔並檢查必要欄位；格式錯就直接丟錯，不讓管線帶著錯的規則跑。"""
     cfg = yaml.safe_load(path.read_text("utf-8"))
@@ -89,6 +103,10 @@ def load_class_config(path: Path) -> dict:
         for k in ("from", "until"):
             if k in o:
                 _exam_key(o[k])
+    limits = cfg.get("explain_limits")
+    if limits is not None and (not isinstance(limits, dict) or not limits.keys() <= EXPLAIN_LIMITS_DEFAULT.keys()
+                               or not all(positive_int(v) for v in limits.values())):
+        raise ValueError(f"{path}: explain_limits 只能有 {'、'.join(EXPLAIN_LIMITS_DEFAULT)}，值是正整數")
     skip = cfg["moex"].get("exclude_exam_codes")
     if skip is not None and (not isinstance(skip, list) or not all(isinstance(c, str) for c in skip)):
         raise ValueError(f"{path}: moex.exclude_exam_codes 要是加引號的考試代碼清單，例 [\"106111\"]")
@@ -178,10 +196,12 @@ TAG_LOW_CONFIDENCE = 0.45          # 2026-10-19：只審「可能標錯」的（
 EXPLAIN_MODEL = os.environ.get("EXPLAIN_MODEL", "claude-opus-5-5")
 EXPLAIN_EFFORT = os.environ.get("EXPLAIN_EFFORT", "medium")   # low／medium／high／xhigh／max；試跑看品質與用量再調
 EXPLAIN_MIN_YEAR = 105              # 105-1 起（2026-11-03 起全部年份都做）
-EXPLAIN_MAX_CORRECT = 120           # why_correct 字數上限（字數算法見 explain.text_len）
-EXPLAIN_MAX_CORRECT_MULTI = 160     # 多正解題的 why_correct（每個承認答案都要說）
-EXPLAIN_MAX_OTHER = 40              # why_others 每個選項的上限
-EXPLAIN_MAX_TAKEAWAY = 50           # takeaway 上限
+EXPLAIN_LIMITS = explain_limits(CLASS)
+EXPLAIN_MAX_CORRECT = EXPLAIN_LIMITS["why_correct"]
+EXPLAIN_MAX_CORRECT_MULTI = EXPLAIN_LIMITS["why_correct_multi"]
+EXPLAIN_MAX_OTHER = EXPLAIN_LIMITS["why_others"]
+EXPLAIN_MAX_TAKEAWAY = EXPLAIN_LIMITS["takeaway"]
+EXPLAIN_LONG = EXPLAIN_MAX_CORRECT > EXPLAIN_LIMITS_DEFAULT["why_correct"]   # 放寬的類科：提示詞不限句數，改要求寫清楚推理
 EXPLAIN_LENGTH_TOLERANCE = 0.20     # 格式檢查容許超過上限 20%（給寫手的提示仍是上面的上限）
 EXPLAIN_MAX_TOKENS = 16000          # 含思考的輸出上限
 EXPLAIN_POLL_SEC = 60               # 輪詢批次狀態的間隔

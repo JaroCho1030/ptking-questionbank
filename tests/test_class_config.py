@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 import yaml
 
-from pipeline import build as B, config as C
+from pipeline import build as B, config as C, explain as X
 from pipeline.fetch import parse_exam_options
 from pipeline.parse import exam_minutes
 from tests.test_battle_pool import question
@@ -60,6 +60,8 @@ def test_paper_overrides(monkeypatch):
     (lambda c: c["passing"].update(zero_fails="false"), "true 或 false"),
     (lambda c: c["passing"].update(pass_score=60.5), "pass_score"),
     (lambda c: c["subjects"][3].update(min_score="60"), "min_score"),
+    (lambda c: c.update(explain_limits={"why_correct": 0}), "explain_limits"),
+    (lambda c: c.update(explain_limits={"summary": 80}), "explain_limits"),
     (lambda c: c["moex"].update(rounds=["106-1", "1062"]), "moex.rounds"),
     (lambda c: c["moex"].update(rounds=["106-1", "106-1"]), "moex.rounds"),
     (lambda c: c["moex"].update(exclude_exam_codes=[106111]), "exclude_exam_codes"),
@@ -191,3 +193,14 @@ def test_essay_points_override(monkeypatch):
         return check_essays({"id": "x", "roc_year": year, "round": 1, "subject_code": "NEURO"}, essays)[1]
     assert errors(114, [25, 25]) == [] and errors(115, [20, 20]) == []
     assert errors(114, [20, 20]) and errors(115, [25, 25])
+
+
+def test_explain_limits_override():
+    base = {"why_correct": 120, "why_correct_multi": 160, "why_others": 40, "takeaway": 50}
+    assert C.EXPLAIN_LIMITS == C.explain_limits({}) == base and not C.EXPLAIN_LONG
+    limits = C.explain_limits({"explain_limits": {"why_correct": 200}})
+    assert limits == {**base, "why_correct": 200}
+    q = {"accepted_answers": ["A"], "is_voided": False}
+    e = {"why_correct": "字" * 200, "why_others": {k: "不對" for k in "BCD"}, "takeaway": "記得"}
+    assert X.format_problems(q, e) == ["why_correct 200 字 > 144"]
+    assert X.format_problems(q, e, limits) == []

@@ -39,19 +39,25 @@ CHECK_TOOL = "submit_review"
 VERDICTS = ("pass", "reasoning_error", "answer_disputed")
 STATUSES = ("pass", "rejected", "pending")
 
+# 上限放寬的類科不限句數，但多出來的字要用在推理與辨析，不是重述
+CORRECT_STYLE = ("先講判斷依據，再說明題幹線索怎麼對到答案，必要時補一句相關概念" if C.EXPLAIN_LONG else "2–3 句")
+OTHERS_STYLE = ("說明為什麼不對：先講該選項實際上指什麼，再講和題目差在哪裡" if C.EXPLAIN_LONG else "各一句為什麼不對")
+LENGTH_STYLE = ("上限不是目標：簡單的題照樣寫短，不要重述題目、不要為了寫滿而加沒把握的內容。" if C.EXPLAIN_LONG
+                else "寧可短，不要超過上限。")
+
 WRITER_SYSTEM = f"""你是{C.DISCIPLINE}系的資深教師，替準備台灣{C.CLASS_NAME}國家考試的考生寫選擇題詳解。
 你會拿到一道題目（可能附圖、可能是題組）、這題承認的正確答案與主題。依給定的答案寫詳解，不要質疑答案；答案本身有沒有問題由另外的審稿者判斷。
 
 格式（用 {WRITER_TOOL} 工具回傳）：
-- why_correct：為什麼是這個答案，2–3 句，最多 {C.EXPLAIN_MAX_CORRECT} 字（多個承認答案的題最多 {C.EXPLAIN_MAX_CORRECT_MULTI} 字）。
-- why_others：每個「非正解」選項各一句為什麼不對，每項最多 {C.EXPLAIN_MAX_OTHER} 字。正解選項不要寫，非正解選項一個都不能漏。
+- why_correct：為什麼是這個答案，{CORRECT_STYLE}，最多 {C.EXPLAIN_MAX_CORRECT} 字（多個承認答案的題最多 {C.EXPLAIN_MAX_CORRECT_MULTI} 字）。
+- why_others：每個「非正解」選項{OTHERS_STYLE}，每項最多 {C.EXPLAIN_MAX_OTHER} 字。正解選項不要寫，非正解選項一個都不能漏。
 - takeaway：這題的考點或記法，一句，最多 {C.EXPLAIN_MAX_TAKEAWAY} 字。
 
 寫法：
 - 繁體中文（台灣用語）。專有名詞第一次出現時附英文，例：小洞中風（lacunar stroke）。
 - 一般詳解不引用書名、頁碼、指引、年份等出處；不寫「AI」「我」「考選部指出」這類字眼。直接講道理。
 - 標示【爭議】時，why_correct 先交代官方採計，再寫【爭議】、理由與〔來源：可辨識的簡短出處〕，出處計入字數。references 逐筆列 title（名稱）、url（原文或 DOI 網址）、locator（適用版本與引用位置）、note（支持的論點與限制）。未查證不可編造或移除標示規避審核，沒有來源時填空陣列交人工處理。
-- 字數的算法：中文字與標點各算 1 字，一個英文單字或一串數字算 1 字。寧可短，不要超過上限。
+- 字數的算法：中文字與標點各算 1 字，一個英文單字或一串數字算 1 字。{LENGTH_STYLE}
 - 只寫有把握的內容：量表第幾項、清單有幾項、天數或年齡範圍這類精確細節，沒把握就不寫，改用不帶數字的說法；考點不要列不完整的清單（例如寫「十原則」卻只列九項）。
 
 特殊題：
@@ -100,10 +106,10 @@ WRITER_TOOL_DEF = {
                           "properties": {key: {"type": "string"} for key in REFERENCE_FIELDS},
                           "required": list(REFERENCE_FIELDS)},
             },
-            "why_correct": {"type": "string", "description": f"為什麼是這個答案，2–3 句，≤ {C.EXPLAIN_MAX_CORRECT} 字（多正解 ≤ {C.EXPLAIN_MAX_CORRECT_MULTI} 字）"},
+            "why_correct": {"type": "string", "description": f"為什麼是這個答案，{CORRECT_STYLE}，≤ {C.EXPLAIN_MAX_CORRECT} 字（多正解 ≤ {C.EXPLAIN_MAX_CORRECT_MULTI} 字）"},
             "why_others": {
                 "type": "array",
-                "description": f"每個非正解選項一筆，各一句為什麼不對，≤ {C.EXPLAIN_MAX_OTHER} 字",
+                "description": f"每個非正解選項一筆，{OTHERS_STYLE}，≤ {C.EXPLAIN_MAX_OTHER} 字",
                 "items": {
                     "type": "object",
                     "properties": {
@@ -179,8 +185,9 @@ def hard_limit(limit: int) -> int:
     return int(limit * (1 + C.EXPLAIN_LENGTH_TOLERANCE) + 1e-9)
 
 
-def correct_limit(q: dict) -> int:
-    return C.EXPLAIN_MAX_CORRECT_MULTI if len(q.get("accepted_answers") or []) > 1 else C.EXPLAIN_MAX_CORRECT
+def correct_limit(q: dict, limits: dict | None = None) -> int:
+    limits = limits or C.EXPLAIN_LIMITS
+    return limits["why_correct_multi" if len(q.get("accepted_answers") or []) > 1 else "why_correct"]
 
 
 def _source_url(value: str) -> bool:
@@ -263,13 +270,15 @@ def extras_problems(e: dict) -> list[str]:
     return problems
 
 
-def format_problems(q: dict, e: dict) -> list[str]:
+def format_problems(q: dict, e: dict, limits: dict | None = None) -> list[str]:
     """檢查一則詳解的欄位與字數（explain 的 apply 與 validate 共用）。回傳問題清單，空 = 合格。
-    字數超過上限但在容許範圍（EXPLAIN_LENGTH_TOLERANCE）內算合格；人工詳解（is_human）不限字數，上限只當建議值。"""
+    字數超過上限但在容許範圍（EXPLAIN_LENGTH_TOLERANCE）內算合格；人工詳解（is_human）不限字數，上限只當建議值。
+    limits 預設是目前類科的上限；一個程序要檢查別的類科時自己傳（config.explain_limits）。"""
+    limits = limits or C.EXPLAIN_LIMITS
     probs = reference_problems(e)
     wc, wo, tk = e.get("why_correct"), e.get("why_others"), e.get("takeaway")
-    limits = correct_limit(q), C.EXPLAIN_MAX_TAKEAWAY, C.EXPLAIN_MAX_OTHER
-    max_wc, max_tk, max_wo = (float("inf") if is_human(e) else hard_limit(n) for n in limits)
+    caps = correct_limit(q, limits), limits["takeaway"], limits["why_others"]
+    max_wc, max_tk, max_wo = (float("inf") if is_human(e) else hard_limit(n) for n in caps)
     if not isinstance(wc, str) or not wc.strip():
         probs.append("why_correct 空白")
     elif text_len(wc) > max_wc:
