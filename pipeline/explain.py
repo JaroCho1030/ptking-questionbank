@@ -213,6 +213,14 @@ def reference_problems(e: dict) -> list[str]:
     refs = e.get("references")
     if not isinstance(refs, list) or not refs:
         return problems + ["【爭議】題 references 須為非空陣列"]
+    return problems + reference_entry_problems(refs)
+
+
+def reference_entry_problems(refs) -> list[str]:
+    """逐筆檢查參考資料：四欄都要有，網址要完整。"""
+    if not isinstance(refs, list):
+        return ["references 須為陣列"]
+    problems = []
     for i, ref in enumerate(refs):
         if not isinstance(ref, dict):
             problems.append(f"references[{i}] 須為物件")
@@ -223,6 +231,33 @@ def reference_problems(e: dict) -> list[str]:
                 problems.append(f"references[{i}].{key} 須為非空文字")
             elif key == "url" and not _source_url(value):
                 problems.append(f"references[{i}].url 須為完整 HTTP(S) 網址")
+    return problems
+
+
+def is_human(e: dict) -> bool:
+    """App 要不要寫「人工詳解」；只改錯字的 label 是 ai，舊資料沒有 label 的算人工。"""
+    return e.get("source") == "human" and e.get("label") != "ai"
+
+
+def shown_references(e: dict) -> list[dict] | None:
+    """要在 App 顯示的參考資料，每筆只留固定四欄；沒開顯示或沒有資料回 None。"""
+    refs = e.get("references")
+    if e.get("show_references") is not True or not refs:
+        return None
+    return [{k: r[k] for k in REFERENCE_FIELDS} for r in refs]
+
+
+def extras_problems(e: dict) -> list[str]:
+    """label、show_references 的值，以及開了顯示的參考資料（build 與 validate 共用）。"""
+    problems = []
+    if "label" in e and e["label"] not in ("human", "ai"):
+        problems.append(f"label 只能是 human 或 ai：{e['label']!r}")
+    show = e.get("show_references", False)
+    if not isinstance(show, bool):
+        problems.append(f"show_references 只能是 true 或 false：{show!r}")
+    elif show:
+        refs = e.get("references")
+        problems += reference_entry_problems(refs) if refs else ["開了顯示但 references 沒有資料"]
     return problems
 
 

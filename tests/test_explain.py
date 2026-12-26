@@ -525,3 +525,64 @@ def test_build_flagged_explanations(tmp_path, monkeypatch):
     manifest = json.loads((dist_dir / "manifest.json").read_text("utf-8"))
     assert manifest["explanation_count"] == 1 and "flagged_explanation_count" not in manifest   # manifest 欄位不變
     assert con.execute("SELECT value FROM meta WHERE key='flagged_explanation_count'").fetchone()[0] == "2"
+
+
+# ---------------------------------------------------------------- 人工詳解與 App 顯示的參考資料（explanation_extras）
+
+REF = {"title": "指引", "url": "https://example.com/a", "locator": "第 2 節", "note": "支持正解"}
+
+
+def test_build_extras(tmp_path, monkeypatch):
+    from pipeline import build as B
+
+    def mutate(qs):
+        e = [_entry(q) for q in qs[:6]]
+        e[1].update(source="human")                                        # 舊資料沒有 label
+        e[2].update(source="human", label="ai")
+        e[3].update(references=[REF], show_references=True)
+        e[4].update(references=[REF])                                      # 沒開
+        e[5].update(source="human", label="human", status="rejected", review={"fails": ["blind_mismatch"]})
+        return {x["id"]: x for x in e}
+
+    qs, dist, _ = _with_explanations(tmp_path, monkeypatch, mutate)
+    B.build("2026.12.26-1", None)
+    rows = dict((r[0], r[1:]) for r in sqlite3.connect(dist / "questions.sqlite").execute(
+        "SELECT question_id, is_human, refs FROM explanation_extras"))
+    assert rows == {qs[1]["id"]: (1, None), qs[3]["id"]: (0, json.dumps([REF], ensure_ascii=False)), qs[5]["id"]: (1, None)}
+
+
+def test_explanation_row_skips_what_app_cannot_see():
+    from pipeline.build import explanation_row
+    q = _q("114-2-NEURO-001")
+    human = dict(source="human", references=[REF], show_references=True)
+    assert explanation_row(None, _entry(q, **human)) is None
+    assert explanation_row(q, _entry(q, stale=True, **human)) is None
+    assert explanation_row(q, _entry(q, status="rejected", review={"fails": ["format"]}, **human)) is None
+    got = explanation_row(q, _entry(q, references=[dict(REF, checked="x")], show_references=True))
+    assert got["table"] == "explanations" and got["row"][0] == q["id"]
+    assert got["extra"] == (q["id"], 0, json.dumps([REF], ensure_ascii=False))   # 只留固定四欄
+
+
+BAD_SHOWN = [dict(references=[{**REF, "url": "javascript:alert(1)"}], show_references=True),
+             dict(references=[{**REF, "note": ""}], show_references=True),
+             dict(show_references=True), dict(references=[], show_references=True)]
+
+
+@pytest.mark.parametrize("bad", BAD_SHOWN)
+@pytest.mark.parametrize("flagged", [False, True])
+def test_shown_references_must_be_complete(tmp_path, monkeypatch, bad, flagged):
+    from pipeline import build as B
+    from pipeline import validate as V
+    state = dict(status="rejected", review={"fails": ["blind_mismatch"]}) if flagged else {}
+    qs, _, _ = _with_explanations(tmp_path, monkeypatch, lambda qs: {qs[0]["id"]: _entry(qs[0], **state, **bad)})
+    with pytest.raises(ValueError, match="references"):
+        B.build("2026.12.26-1", None)
+    assert any("references" in p for p in V.check_explanation(qs[0], _entry(qs[0], **state, **bad))[1])
+
+
+@pytest.mark.parametrize("bad", [dict(label="robot"), dict(show_references="yes")])
+def test_new_fields_have_fixed_values(bad):
+    from pipeline import validate as V
+    q = _q("114-2-NEURO-001")
+    assert V.check_explanation(q, _entry(q, **bad))[1]
+    assert V.check_explanation(q, _entry(q, label="human", show_references=False))[1] == []

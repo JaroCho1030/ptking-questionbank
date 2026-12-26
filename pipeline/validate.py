@@ -17,6 +17,7 @@
     - 題幹／選項殘留部首區段的字（textnorm 沒對照到的 ⻑ 之類）
     - AI 詳解（data/explanations）：status 合法、題目存在；status = pass 的欄位齊、字數上限、why_others 只含存在且非正解的選項
       （錯了算結構錯誤）；通過的 answers_hash 與現況不符（答案被更正）→ 審核清單，原因 explanation_stale
+    - 會顯示的詳解（含帶標示）：label、show_references 的值，開了顯示的參考資料要完整
 
 已審紀錄 data/review/reviewed.csv（id,reasons,reviewed_at,note）：同一題、同樣原因審過就不再列入；
 原因變了（例如重新 parse 後多了新問題）會再出現。
@@ -32,7 +33,7 @@ from pathlib import Path
 
 
 from . import config as C
-from .explain import answers_hash, format_problems, iter_explanation_files, STATUSES
+from .explain import answers_hash, display_flags, extras_problems, format_problems, iter_explanation_files, STATUSES
 from .textnorm import _is_radical
 
 def load_reviewed(path: Path | None = None) -> set[tuple[str, str]]:
@@ -68,8 +69,10 @@ def check_explanation(q: dict, e: dict) -> tuple[list[str], list[str]]:
     reasons, errors = [], []
     if e.get("status") not in STATUSES:
         errors.append(f"{q['id']}: 詳解 status 不合法 {e.get('status')!r}")
+    if e.get("status") == "pass" or display_flags(e):   # 會顯示的才檢查
+        errors += [f"{q['id']}: 詳解{p}" for p in extras_problems(e)]
     if e.get("status") == "pass":
-        errors += [f"{q['id']}: 詳解{p}" for p in format_problems(q, e)]
+        errors += [f"{q['id']}: 詳解{p}" for p in format_problems(q, e) if f"{q['id']}: 詳解{p}" not in errors]
         # 通過的詳解答案被更正：build 不收錄，explain 下次會重寫（人工寫的要人工改）
         if e.get("answers_hash") != answers_hash(q):
             reasons.append("explanation_stale")

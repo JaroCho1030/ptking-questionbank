@@ -25,7 +25,8 @@ from pathlib import Path
 
 
 from . import config as C
-from .explain import answers_hash, display_flags, iter_explanation_files, reference_problems
+from .explain import (answers_hash, display_flags, extras_problems, is_human, iter_explanation_files, reference_problems,
+                      shown_references)
 
 SCHEMA_VERSION = 1
 BATTLE_MAX_CHARS = 150
@@ -140,6 +141,13 @@ CREATE TABLE explanations_flagged (
     flags        TEXT NOT NULL       -- answer_disputed、blind_mismatch，逗號分隔
 );
 
+-- 人工詳解與參考資料：只放 App 看得到詳解、而且是人工詳解或開了參考資料的題；舊 App 不讀這張表
+CREATE TABLE explanation_extras (
+    question_id TEXT PRIMARY KEY REFERENCES questions(id),
+    is_human    INTEGER NOT NULL,   -- 1＝人工詳解
+    refs        TEXT                -- JSON 陣列 [{title,url,locator,note}]；沒開顯示就是 NULL
+);
+
 -- 全文搜尋：trigram 讓中文子字串搜尋不用斷詞；iOS 17 內建 SQLite 支援 FTS5 + trigram
 CREATE VIRTUAL TABLE questions_fts USING fts5(
     id UNINDEXED, stem, option_a, option_b, option_c, option_d,
@@ -220,27 +228,40 @@ def _sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
+def explanation_row(q: dict | None, e: dict) -> dict | None:
+    """一則詳解要寫進題庫的內容；App 看不到的（題目不存在、不通過、答案被更正）回 None。
+    status = pass 進 explanations；不通過但可帶標示顯示的（display_flags）進 explanations_flagged。"""
+    flags = display_flags(e)
+    if q is None or (e.get("status") != "pass" and flags is None) or e.get("answers_hash") != answers_hash(q):
+        return None
+    qid = q["id"]
+    row = (qid, e["why_correct"], json.dumps(e.get("why_others") or {}, ensure_ascii=False, sort_keys=True),
+           e["takeaway"], e.get("model"), e.get("generated_at"))
+    human, refs = is_human(e), shown_references(e)
+    extra = (qid, int(human), json.dumps(refs, ensure_ascii=False) if refs else None) if human or refs else None
+    if flags is None:
+        return {"table": "explanations", "row": row, "extra": extra}
+    return {"table": "explanations_flagged", "row": (*row, flags), "extra": extra}
+
+
 def _insert_explanations(con: sqlite3.Connection, questions: dict[str, dict]) -> tuple[int, int, int]:
-    """status = pass 寫 explanations；不通過但可帶標示顯示的（display_flags）寫 explanations_flagged。
-    題目不存在、answers_hash 與現況不符（答案被更正）的都不寫。回傳 (正常數, 帶標示數, 因答案更正略過數)。"""
+    """照 explanation_row 寫進各表。回傳 (正常數, 帶標示數, 因答案更正略過數)。"""
     n = n_flag = stale = 0
     for _, _, entries in iter_explanation_files():
         for qid, e in sorted(entries.items()):
             q = questions.get(qid)
-            flags = display_flags(e)
-            if q is None or (e.get("status") != "pass" and flags is None):
+            out = explanation_row(q, e)
+            if out is None:
+                if q is not None and (e.get("status") == "pass" or display_flags(e)):
+                    stale += 1   # 本來會顯示，只差答案被更正
                 continue
-            if e.get("answers_hash") != answers_hash(q):
-                stale += 1
-                continue
-            row = (qid, e["why_correct"], json.dumps(e.get("why_others") or {}, ensure_ascii=False, sort_keys=True),
-                   e["takeaway"], e.get("model"), e.get("generated_at"))
-            if flags is None:
-                con.execute("INSERT INTO explanations VALUES (?,?,?,?,?,?)", row)
+            con.execute(f"INSERT INTO {out['table']} VALUES ({','.join('?' * len(out['row']))})", out["row"])
+            if out["table"] == "explanations":
                 n += 1
             else:
-                con.execute("INSERT INTO explanations_flagged VALUES (?,?,?,?,?,?,?)", (*row, flags))
                 n_flag += 1
+            if out["extra"]:
+                con.execute("INSERT INTO explanation_extras VALUES (?,?,?)", out["extra"])
     return n, n_flag, stale
 
 
@@ -275,11 +296,11 @@ def current_paper_rule(subject_code: str, latest: dict | None) -> dict:
 
 
 def build(version: str, release_base_url: str | None) -> None:
-    # 直接執行 build 也要擋下缺少出處的爭議詳解，並保留上次建置。
+    # 直接執行 build 也要擋下缺少出處的爭議詳解與不完整的參考資料，並保留上次建置。
     for _, _, entries in iter_explanation_files():
         for qid, entry in entries.items():
             if entry.get("status") == "pass" or display_flags(entry):   # 會顯示的都要檢查
-                problems = reference_problems(entry)
+                problems = list(dict.fromkeys(reference_problems(entry) + extras_problems(entry)))
                 if problems:
                     raise ValueError(f"{qid}: " + "；".join(problems))
     C.DIST_DIR.mkdir(parents=True, exist_ok=True)
