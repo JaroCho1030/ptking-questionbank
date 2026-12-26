@@ -229,7 +229,7 @@ App 的對戰模式只從這份清單出題，伺服器用它判分。`pipeline.
   - `label`：`human`＝App 標「人工詳解」；`ai`＝人工只改了錯字，App 照舊標 AI 產生。沒有這欄的 `source = human` 視為人工詳解。
   - `show_references`：`true` 才把 `references` 放進題庫給 App 顯示，沒有這欄視為 `false`。一般詳解（不只【爭議】）也可以附參考資料；開了顯示就要至少一筆，而且名稱、網址、章節都有。`note`（說明）選填，沒寫時 `refs` 裡是空字串；【爭議】題每筆仍必填。
 - `build` 只把 `status = pass` 且 `answers_hash` 與現況一致（答案沒被更正過）的題寫進 SQLite `explanations(question_id, why_correct, why_others, takeaway, model, generated_at)`；`why_others` 存 JSON 字串。`schema_version` 維持 1（舊 App 不讀這張表照常可用）。manifest 加 `explanation_count`。
-- 不通過、但 `review.fails` 只有 `blind_mismatch`／`answer_disputed` 的（人工結論不是 `exclude`、`rewrite`）寫進另一張 `explanations_flagged`，多一欄 `flags`（逗號分隔），App 顯示時加標示；`reasoning_error`、`format` 照舊不收錄（`explain.display_flags`）。答案被更正的一樣不收錄。數量記在 `meta.flagged_explanation_count`，manifest 不加欄位。Release 說明的詳解題數與增減算兩張表的合計。
+- 不通過、但 `review.fails` 只有 `blind_mismatch`／`answer_disputed` 的（人工結論不是 `exclude`、`rewrite`）寫進另一張 `explanations_flagged`，多一欄 `flags`（逗號分隔），App 顯示時加標示；`reasoning_error`、`format` 照舊不收錄（`explain.display_flags`）。答案被更正的一樣不收錄。數量記在 `meta.flagged_explanation_count`，manifest 不加欄位。Release 說明的詳解題數與增減算兩張表的合計。「本版更新」拿上一版的 SQLite 逐題比，寫出改了幾題題目、詳解、主題；人工詳解的題數分開寫。
 - 人工詳解或開了參考資料的題，另寫進 `explanation_extras(question_id, is_human, refs)`；`refs` 是 JSON 陣列 `[{title,url,locator,note}]`，沒開顯示就是 NULL。只放 App 看得到詳解的題；舊 App 不讀這張表，`schema_version` 不變。
 - `validate` 檢查：會顯示的詳解（含帶標示）的 `label`、`show_references` 與開了顯示的參考資料；status 合法、題目存在；`status = pass` 的欄位齊、字數上限（人工詳解不檢查）、`why_others` 的 key 都是該題存在且非正解的選項、非送分題每個非正解選項都有（以上錯了算結構錯誤，`--strict` 會失敗）；`pass` 的 `answers_hash` 與現況不一致 → 審核清單（原因 `explanation_stale`）。
 

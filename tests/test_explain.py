@@ -396,8 +396,8 @@ def test_build_only_pass_explanations(tmp_path, monkeypatch):
     stats = collect_stats(dist_dir / "questions.sqlite")
     assert stats["explanations"] == 2
     text = render(dict(manifest, bank_version="2026.11.03-1"), stats)
-    assert "**AI 詳解**：2 題" in text
-    assert "AI 詳解" not in render(dict(manifest, bank_version="x"), dict(stats, explanations=0))
+    assert "**詳解**：2 題" in text
+    assert "**詳解**" not in render(dict(manifest, bank_version="x"), dict(stats, explanations=0))
 
 
 def test_group_figure_on_earlier_question_is_passed_along(dirs):

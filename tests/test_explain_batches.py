@@ -120,9 +120,9 @@ def test_release_notes_mention_new_explanations():
     lines = R._changes(cur, prev)
     assert lines[0].startswith("新增 AI 詳解：5,197 題") and "收錄的考試不變" not in "".join(lines)
     more = R._changes({**cur, "explanation_count": 5300}, {**prev, "explanation_count": 5197})
-    assert more[0] == "AI 詳解增加 103 題，共 5,300 題。"
+    assert more[0] == "詳解增加 103 題，共 5,300 題。"
     same = R._changes({**cur, "explanation_count": 5197}, {**prev, "explanation_count": 5197})
-    assert same[0] == "收錄的考試不變，修正題目內容、答案或主題分類。"
+    assert same[0] == "收錄的考試不變，修正題目、答案、詳解或主題分類。"
 
 
 def test_release_notes_count_flagged_explanations(tmp_path):
@@ -140,7 +140,7 @@ def test_release_notes_count_flagged_explanations(tmp_path):
         con.close()
     assert (R.displayed_explanations(tmp_path / "old"), R.displayed_explanations(tmp_path / "new")) == (2, 5)
     m = {"bank_version": "2026.12.26-1", "question_count": 10, "explanation_count": 2, "exams": []}
-    assert "AI 詳解增加 3 題，共 5 題。" in R._changes(m, m, (2, 5))
+    assert "詳解增加 3 題，共 5 題。" in R._changes(m, m, (2, 5))
 
 
 def test_select_retry_and_export_retry(dirs):
