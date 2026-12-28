@@ -12,7 +12,7 @@
   <!-- 內容改了要一起改「生效日期」，中英文兩段都要改 -->
   <p class="app">我要成為物治王</p>
   <h1>隱私政策</h1>
-  <p class="meta">生效日期：2026 年 12 月 27 日</p>
+  <p class="meta">生效日期：2026 年 12 月 28 日</p>
   <nav class="lang"><a href="#zh">中文</a><a href="#en">English</a></nav>
 
   <div id="zh">
@@ -41,7 +41,7 @@
         <li><strong>題庫更新：</strong>向 GitHub 檢查與下載題庫更新（公開的題目檔案），不送出任何個人資料或作答紀錄；GitHub 和一般網站一樣可能記錄 IP 位址等連線資訊，適用 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隱私權聲明</a>。</li>
         <li><strong>開發者的伺服器：</strong>選項統計（第 4 節）、登入（第 3 節）、對戰與好友（第 5 節）、題目留言板（第 6 節）、讀書室（第 7 節）、許願詳解（第 8 節）連到開發者在 Cloudflare 上的伺服器（第 10 節）。</li>
         <li><strong>登入服務：</strong>你按「用 Apple 登入」或「用 Google 登入」時，由 Apple 或 Google 處理登入。</li>
-        <li><strong>推播：</strong>讀書室的敲一下與對戰邀請透過 Apple（APNs）或 Google（Firebase 雲端通訊）送到你的裝置（第 9 節）。</li>
+        <li><strong>推播：</strong>好友請求與同意、讀書室的敲一下、對戰邀請透過 Apple（APNs）或 Google（Firebase 雲端通訊）送到你的裝置（第 9 節）。</li>
         <li><strong>iCloud：</strong>作答紀錄同步（第 1 節）；認領搬家前的舊留言、處理搬家前的舊讀書室（第 6、7 節）。</li>
         <li><strong>打賞：</strong>透過 App Store 完成購買（第 11 節）。</li>
       </ul>
@@ -92,7 +92,7 @@
       <ul>
         <li><strong>公開顯示的內容：</strong>留言與回覆的內文、你的「暱稱 #短 ID」與頭像，所有使用者都看得到（不用登入也看得到）。回覆會標出你回的是誰（「@對方暱稱」）。改暱稱或頭像後，以前的留言也會一起換。請不要在留言裡寫真實姓名、聯絡方式等個人資料。</li>
         <li><strong>其他欄位：</strong>留言時間、題號、留言當時的題庫版本與正解（答案更正後用來標示「留言時正解為 B」）。</li>
-        <li><strong>有幫助、檢舉、封鎖：</strong>以你的帳號記在伺服器；App 不會顯示誰按了有幫助或檢舉了誰。封鎖名單存在你的帳號上，和對戰的封鎖是同一份。</li>
+        <li><strong>有幫助、檢舉、封鎖：</strong>以你的帳號記在伺服器；App 不會顯示誰按了有幫助或檢舉了誰。取消有幫助後，伺服器會留下你第一次按的時間（用來避免重複計算），直到那則留言或你的帳號刪除。封鎖名單存在你的帳號上，和對戰的封鎖是同一份。</li>
         <li><strong>登入時讀留言：</strong>App 會帶上你的登入狀態，讓伺服器標出你按過的有幫助、濾掉你封鎖的人；伺服器不記錄你讀了哪些留言。</li>
         <li><strong>存放位置：</strong>開發者的伺服器（第 10 節）。開發者看得到這些資料，只用於顯示留言板、處理檢舉與維護秩序。</li>
         <li><strong>保存期間：</strong>保留到你自己刪除、開發者依<a href="../support/#comments">社群規範</a>移除、你刪除帳號，或留言板停止服務為止。</li>
@@ -128,9 +128,9 @@
     <section class="card" id="zh-push">
       <h2>9. 推播通知</h2>
       <ul>
-        <li><strong>用途：</strong>只用來送讀書室的敲一下與房友的對戰邀請，不送廣告或行銷訊息。要你允許通知才會顯示。</li>
-        <li><strong>推播 token：</strong>登入帳號、而且「我的 › 設定 › 社群 › 讀書室」的「接收敲一下」開著時，App 會把系統給這台裝置的推播 token 存到伺服器，綁在這台裝置的登入狀態上。關掉「接收敲一下」、登出或刪除帳號時就刪除；Apple 或 Google 回報 token 失效時也會刪除。每台裝置的開關各自獨立。</li>
-        <li><strong>送出：</strong>iPhone／iPad 由伺服器直接透過 Apple 的推播服務（APNs）送出；Android 透過 Google 的 Firebase 雲端通訊（見第 15 節）。推播內容是寄件人的「暱稱 #短 ID」與那句話（或對戰邀請），手機暫時收不到時由 Apple／Google 暫存（敲一下最多 1 小時、對戰邀請到邀請過期）。</li>
+        <li><strong>用途：</strong>只用來送好友請求與同意、讀書室的敲一下、對戰邀請，不送廣告或行銷訊息。要你允許通知才會顯示。</li>
+        <li><strong>推播 token：</strong>登入帳號、而且「我的 › 設定 › 社群」的「接收推播」開著時，App 會把系統給這台裝置的推播 token 存到伺服器，綁在這台裝置的登入狀態上。關掉「接收推播」、登出或刪除帳號時就刪除；Apple 或 Google 回報 token 失效時也會刪除。每台裝置的開關各自獨立。</li>
+        <li><strong>送出：</strong>iPhone／iPad 由伺服器直接透過 Apple 的推播服務（APNs）送出；Android 透過 Google 的 Firebase 雲端通訊（見第 15 節）。敲一下與對戰邀請的推播含對方的「暱稱 #短 ID」與那句話（或對戰邀請），好友請求與同意只含對方的暱稱；手機暫時收不到時由 Apple／Google 暫存（敲一下最多 1 小時、對戰邀請到邀請過期、好友通知最多 1 天）。</li>
         <li><strong>不洩漏設定：</strong>你靜音或封鎖了某人時，他照樣看到「已敲」，不會知道你沒收到。</li>
       </ul>
     </section>
@@ -227,7 +227,7 @@
 
   <div id="en" lang="en">
     <h1>Privacy Policy</h1>
-    <p class="meta">Effective date: December 27, 2026</p>
+    <p class="meta">Effective date: December 28, 2026</p>
 
     <section class="card summary">
       <p><strong>Practice, mock exams, and the wrong-answer list need no account. Your study records are not uploaded, and the developer does not sell data or use it for advertising or tracking.</strong> There are no ads and no analytics or tracking tools. Your study records stay on your devices and in your own iCloud (on Android, your own Google backup); the developer cannot see them.</p>
@@ -254,7 +254,7 @@
         <li><strong>Question bank updates:</strong> checking for and downloading updates (public files) from GitHub. No personal data or study records are sent. Like any website, GitHub may log connection information such as IP addresses, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</li>
         <li><strong>The developer’s server:</strong> answer stats (section 4), sign-in (section 3), battles and friends (section 5), the comment board (section 6), study rooms (section 7), and explanation requests (section 8) connect to the developer’s server on Cloudflare (section 10).</li>
         <li><strong>Sign-in services:</strong> when you tap “Sign in with Apple” or “Sign in with Google”, Apple or Google handles the sign-in.</li>
-        <li><strong>Push notifications:</strong> study room nudges and battle invitations are delivered through Apple (APNs) or Google (Firebase Cloud Messaging); see section 9.</li>
+        <li><strong>Push notifications:</strong> friend requests and acceptances, study room nudges, and battle invitations are delivered through Apple (APNs) or Google (Firebase Cloud Messaging); see section 9.</li>
         <li><strong>iCloud:</strong> syncing study records (section 1); claiming comments posted before the move and handling old study rooms (sections 6 and 7).</li>
         <li><strong>Tips:</strong> purchases through the App Store (section 11).</li>
       </ul>
@@ -305,7 +305,7 @@
       <ul>
         <li><strong>Publicly visible content:</strong> the text of your comments and replies, your “nickname #ID”, and avatar, visible to all users (even without signing in). A reply shows who it answers (“@their nickname”). Changing your nickname or avatar updates your earlier comments too. Please don’t put your real name, contact details, or other personal information in comments.</li>
         <li><strong>Other fields:</strong> time posted, question number, and the question bank version and official answer at the time of posting (used to show “the answer was B when this was posted” after a correction).</li>
-        <li><strong>Helpful marks, reports, blocks:</strong> recorded on the server with your account; the app never shows who marked or reported what. Your block list is stored with your account and is the same list used for battles.</li>
+        <li><strong>Helpful marks, reports, blocks:</strong> recorded on the server with your account; the app never shows who marked or reported what. If you remove a helpful mark, the server keeps the time you first marked it (to avoid counting it twice) until the comment or your account is deleted. Your block list is stored with your account and is the same list used for battles.</li>
         <li><strong>Reading while signed in:</strong> the app sends your session so the server can mark your helpful votes and filter out people you block; the server does not record which comments you read.</li>
         <li><strong>Where it is stored:</strong> the developer’s server (section 10). The developer can see this data and uses it only to run the board, handle reports, and keep it in order.</li>
         <li><strong>How long it is kept:</strong> until you delete it, the developer removes it under the <a href="../support/#comments-en">community guidelines</a>, you delete your account, or the board is discontinued.</li>
@@ -341,9 +341,9 @@
     <section class="card" id="en-push">
       <h2>9. Push notifications</h2>
       <ul>
-        <li><strong>Purpose:</strong> only study room nudges and battle invitations from roommates—never ads or marketing. They appear only if you allow notifications.</li>
-        <li><strong>Push token:</strong> when you are signed in and “接收敲一下” (Receive nudges) in “我的 (Me) › 設定 (Settings) › 社群 (Community) › 讀書室 (Study room)” is on, the app stores the push token your system assigns to this device on the server, tied to this device’s session. It is deleted when you turn the switch off, sign out, or delete your account, or when Apple or Google reports it invalid. The switch is separate for each device.</li>
-        <li><strong>Delivery:</strong> on iPhone/iPad the server sends notifications directly through Apple’s push service (APNs); on Android through Google’s Firebase Cloud Messaging (see section 15). A notification contains the sender’s “nickname #ID” and the message (or the battle invitation); Apple/Google hold it briefly if your phone is unreachable (up to an hour for nudges, until the invitation expires for battles).</li>
+        <li><strong>Purpose:</strong> only friend requests and acceptances, study room nudges, and battle invitations—never ads or marketing. They appear only if you allow notifications.</li>
+        <li><strong>Push token:</strong> when you are signed in and “接收推播” (Receive notifications) in “我的 (Me) › 設定 (Settings) › 社群 (Community)” is on, the app stores the push token your system assigns to this device on the server, tied to this device’s session. It is deleted when you turn the switch off, sign out, or delete your account, or when Apple or Google reports it invalid. The switch is separate for each device.</li>
+        <li><strong>Delivery:</strong> on iPhone/iPad the server sends notifications directly through Apple’s push service (APNs); on Android through Google’s Firebase Cloud Messaging (see section 15). Nudges and battle invitations contain the sender’s “nickname #ID” and the message (or the invitation); friend requests and acceptances contain only the other person’s nickname. Apple/Google hold it briefly if your phone is unreachable (up to an hour for nudges, until the invitation expires for battles, and up to a day for friend updates).</li>
         <li><strong>Your settings stay private:</strong> if you mute or block someone, they still see “nudged” and are not told you didn’t receive it.</li>
       </ul>
     </section>
