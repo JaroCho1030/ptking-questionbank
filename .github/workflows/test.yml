@@ -1,8 +1,9 @@
-# push 或開 PR 時跑測試與結構檢查（發布用的 release.yml 只在打 tag 時跑）。
+# push 到 main 或開 PR 時跑測試與結構檢查（發布用的 release.yml 只在打 tag 時跑）。
+# 只列 main：PR 的分支由 pull_request 跑，不重複。
 name: test
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 jobs:
   test:
